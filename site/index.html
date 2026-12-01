@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' blob: data:; connect-src 'none';">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content =
+        localStorage.getItem('color-scheme') ?? 'light dark';
+    } catch {}
+  </script>
+  <title>BelegTresor — Offline E-Rechnungs-Prüfer, ZUGFeRD-Trojaner-Schutz &amp; DATEV-Export</title>
+  <meta name="description" content="100 % lokale Browser-Prüfung für ZUGFeRD, Factur-X und XRechnung. Entlarvt ZUGFeRD-Trojaner (PDF vs. XML), prüft EN-16931 / BR-DE und exportiert DATEV EXTF 700 + Belegpaket-ZIP ohne Cloud-Upload.">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          BelegTresor
+          <span class="brand-sub">E-Rechnung · Trojaner-Schutz · DATEV EXTF</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="trust-pill" title="Erzwungen durch Content-Security-Policy connect-src 'none'. Überprüfbar im Browser DevTools Network-Tab: 0 Bytes Upload.">
+          <span class="trust-dot" aria-hidden="true"></span>
+          100 % Lokal · 0 Bytes Upload
+        </span>
+
+        <button type="button" id="licenseStatusBtn" class="btn btn-sm">
+          🔑 Free · Pro freischalten
+        </button>
+
+        <button type="button" id="themeToggleBtn" class="btn btn-sm" aria-label="Farbschema umschalten">
+          <span class="theme-icon-dark" aria-hidden="true">☀️</span>
+          <span class="theme-icon-light" aria-hidden="true">🌙</span>
+          <span class="sr-only">Hell-/Dunkelmodus wechseln</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero & Dropzone -->
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-head">
+        <div>
+          <h1 id="heroTitle">E-Rechnungen prüfen, ZUGFeRD-Trojaner entlarven &amp; direkt nach DATEV exportieren</h1>
+          <p>
+            Jede PDF/A-3 (ZUGFeRD / Factur-X) und XRechnung XML (CII &amp; UBL) wird vollständig in Ihrem Browser verarbeitet.
+            Durch strikte <span class="mono">connect-src 'none'</span>-Richtlinie verlassen Ihre Belege niemals Ihren Rechner.
+          </p>
+          <div class="feature-chips">
+            <span class="chip">PDF/A-3 FlateDecode XML-Extraktion</span>
+            <span class="chip">ZUGFeRD-Trojaner-Abgleich (PDF vs. XML)</span>
+            <span class="chip">EN-16931 &amp; KoSIT BR-DE / BR-CO</span>
+            <span class="chip">DATEV EXTF 700 (116 Spalten) + ZIP v6</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="E-Rechnungen (PDF oder XML) hier ablegen oder zum Auswählen klicken">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--brand);" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        <div class="dropzone-title">ZUGFeRD-PDFs oder XRechnung-XMLs hier ablegen</div>
+        <p class="dropzone-sub">Einzelbeleg oder kompletter Monats-Stapel (Mehrfachauswahl möglich · .pdf &amp; .xml)</p>
+        <input type="file" id="fileInput" class="sr-only" multiple accept=".pdf,.xml,application/pdf,application/xml,text/xml">
+      </div>
+
+      <!-- 1-Click Real Offline Test Samples -->
+      <div class="samples-section">
+        <div class="samples-header">
+          <h2>Sofort testen mit 3 echten Beispieldateien (100 % offline gebündelt)</h2>
+          <button type="button" id="loadAllSamplesBtn" class="btn btn-sm">
+            ⚡ Alle 3 als Monats-Stapel laden
+          </button>
+        </div>
+        <div id="samplesGrid" class="samples-grid"></div>
+      </div>
+    </section>
+
+    <!-- Results Workspace (shown once >= 1 file is loaded) -->
+    <div id="resultsAnchor"></div>
+    <div id="resultsSection" class="hidden" style="display:flex; flex-direction:column; gap:20px;">
+      <!-- KPI Strip -->
+      <section id="kpiGrid" class="kpi-grid" aria-label="Prüf-Übersicht"></section>
+
+      <!-- Master-Detail Audit Inspector -->
+      <div class="workspace-grid">
+        <aside class="panel" aria-label="Geladene Rechnungen">
+          <div class="panel-header">
+            <h2>Beleg-Stapel</h2>
+            <button type="button" id="clearAllBtn" class="btn btn-ghost btn-sm">Leeren</button>
+          </div>
+          <ul id="invoiceList" class="invoice-list"></ul>
+        </aside>
+
+        <article class="panel" aria-label="Detail-Prüfbericht">
+          <div id="detailHeader" class="panel-header"></div>
+          <div id="detailBody" class="panel-body"></div>
+        </article>
+      </div>
+
+      <!-- DATEV EXTF 700 & Belegpaket-ZIP Console -->
+      <section class="panel" aria-labelledby="datevTitle">
+        <div class="panel-header">
+          <div>
+            <h2 id="datevTitle">DATEV Buchungsstapel &amp; Belegpaket-Export</h2>
+            <div id="datevStats" style="font-size:0.82rem; color:var(--text-muted); margin-top:2px;"></div>
+          </div>
+          <span class="badge badge-info">EXTF 700 · v13 · CP1252</span>
+        </div>
+
+        <div class="panel-body">
+          <div class="datev-controls">
+            <div class="field">
+              <label for="optSkr">Kontenrahmen</label>
+              <select id="optSkr">
+                <option value="03" selected>SKR03 (Standard KMU)</option>
+                <option value="04">SKR04 (Abschlussgliederung)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="optDirection">Belegart</label>
+              <select id="optDirection">
+                <option value="incoming" selected>Eingangsrechnungen (Kreditor 70000)</option>
+                <option value="outgoing">Ausgangsrechnungen (Debitor 10000)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="optBerater">Beraternummer</label>
+              <input id="optBerater" type="text" value="1001" maxlength="7" inputmode="numeric">
+            </div>
+            <div class="field">
+              <label for="optMandant">Mandantennummer</label>
+              <input id="optMandant" type="text" value="1" maxlength="5" inputmode="numeric">
+            </div>
+            <div class="field">
+              <label for="optAccount">Aufwands-/Erlöskonto (optional)</label>
+              <input id="optAccount" type="text" placeholder="Auto (4980 / 6300)" maxlength="8" inputmode="numeric">
+            </div>
+          </div>
+
+          <label style="display:inline-flex; align-items:center; gap:8px; font-size:0.84rem; color:var(--text-muted); margin-bottom:14px; cursor:pointer;">
+            <input type="checkbox" id="optIncludeUnsafe">
+            Auch Belege mit Trojaner-Alarm in den DATEV-Export aufnehmen (nicht empfohlen)
+          </label>
+
+          <div class="table-scroll" tabindex="0">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col" class="num">Umsatz</th>
+                  <th scope="col">S/H</th>
+                  <th scope="col">WKZ</th>
+                  <th scope="col">Konto</th>
+                  <th scope="col">Gegenkonto</th>
+                  <th scope="col">BU</th>
+                  <th scope="col">Datum</th>
+                  <th scope="col">Belegfeld 1</th>
+                  <th scope="col">Buchungstext</th>
+                </tr>
+              </thead>
+              <tbody id="datevPreviewBody"></tbody>
+            </table>
+          </div>
+
+          <details>
+            <summary>Rohe DATEV EXTF-700-CSV-Vorschau anzeigen (31 Header-Felder + 116 Spalten)</summary>
+            <pre id="datevRawPreview" class="code-box"></pre>
+          </details>
+
+          <div class="export-bar">
+            <span id="exportGateHint" style="font-size:0.83rem; color:var(--text-muted); max-width:58ch;"></span>
+            <div class="export-actions">
+              <button type="button" id="downloadExtfBtn" class="btn btn-primary">
+                ↓ EXTF_Buchungsstapel.csv
+              </button>
+              <button type="button" id="downloadZipBtn" class="btn btn-primary">
+                📦 DATEV_Belegpaket.zip (document.xml v6)
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Native Modal Dialog for Offline Ed25519 Pro License -->
+  <dialog id="proDialog" closedby="any" aria-labelledby="proDialogTitle">
+    <div class="dialog-head">
+      <h2 id="proDialogTitle">BelegTresor Pro — Offline-Lizenzschlüssel</h2>
+      <form method="dialog">
+        <button type="submit" class="btn btn-ghost btn-sm" aria-label="Dialog schließen">✕</button>
+      </form>
+    </div>
+
+    <div class="dialog-body">
+      <div id="proActiveBanner" class="status-msg ok hidden"></div>
+
+      <div>
+        <p style="margin:0 0 8px; font-size:0.9rem;">
+          <strong>Einmalig 24 € / Jahr (Merchant of Record)</strong> — kein Cloud-Konto, keine Server-Abfrage, 100 % kryptografische Ed25519-Offline-Prüfung direkt im Browser:
+        </p>
+        <ul class="pro-list">
+          <li>Unbegrenzter Monats-Stapel (hunderte ZUGFeRD-PDFs &amp; XRechnungen gleichzeitig)</li>
+          <li>Kompletter 116-Spalten <strong>DATEV EXTF_Buchungsstapel.csv</strong> Download (SKR03 &amp; SKR04, CP1252)</li>
+          <li>Komplettes <strong>DATEV_Belegpaket.zip</strong> inkl. <span class="mono">document.xml</span> v6 &amp; GUID-Beleglink</li>
+          <li>Kostenlose Einzelprüfung, Trojaner-Check &amp; KoSIT-Debugger bleiben dauerhaft frei</li>
+        </ul>
+      </div>
+
+      <div class="field">
+        <label for="licenseKeyInput">Offline-Lizenzschlüssel (<span class="mono">BTPRO-...</span>)</label>
+        <textarea id="licenseKeyInput" rows="3" class="mono" placeholder="BTPRO-eyJwbGFuIjoicHJvIi..."></textarea>
+      </div>
+
+      <div id="licenseFeedback" class="status-msg hidden" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="dialog-foot">
+      <button type="button" id="removeLicenseBtn" class="btn btn-danger btn-sm hidden">Lizenz entfernen</button>
+      <form method="dialog">
+        <button type="submit" class="btn">Schließen</button>
+      </form>
+      <button type="button" id="verifyLicenseBtn" class="btn btn-primary">Offline prüfen &amp; freischalten</button>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">
+    <div>
+      <strong>BelegTresor</strong> · 100 % clientseitige Verarbeitung ohne Server-Upload · Verifizierbar via CSP <span class="mono">connect-src 'none'</span>
+    </div>
+    <div>
+      Standards: EN 16931 · ZUGFeRD 2.x / Factur-X · XRechnung 3.0 (CII &amp; UBL) · DATEV EXTF 700 v13 &amp; XML v6
+    </div>
+  </footer>
+
+  <!-- Offline bundled binary test invoices (0 network fetch() calls!) -->
+  <script src="./samples_bundle.js"></script>
+  <script type="module" src="./app.js"></script>
+  <script>
+    if (location.protocol === 'file:') {
+      window.addEventListener('load', () => {
+        setTimeout(() => {
+          if (!window.__BT_LOADED) {
+            const box = document.createElement('div');
+            box.className = 'status-msg error';
+            box.style.margin = '16px 20px';
+            box.textContent =
+              'Hinweis: Ihr Browser blockiert lokale ES-Module über file://. Starten Sie lokal z. B. "python3 -m http.server 8080" im Ordner workspace/site/ und öffnen Sie http://localhost:8080 — 100 % offline mit connect-src \'none\'.';
+            document.body.prepend(box);
+          }
+        }, 150);
+      });
+    }
+  </script>
+</body>
+</html>
