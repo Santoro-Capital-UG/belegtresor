@@ -355,7 +355,32 @@ await test('11. Sitemap.xml & Robots.txt mit Basis-URL https://santoro-capital-u
   assert.ok(robots.includes('Sitemap: https://santoro-capital-ug.github.io/belegtresor/sitemap.xml'), 'robots.txt must declare sitemap URL');
 });
 
-console.log(`\n=== Result: ${passedTests}/11 tests passed ===`);
+await test('12. llms.txt & index.html Structured Data (JSON-LD + Open Graph + Canonical)', async () => {
+  const llmsPath = path.join(SITE_DIR, 'llms.txt');
+  assert.ok(fs.existsSync(llmsPath), 'llms.txt must exist in site/');
+  const llms = fs.readFileSync(llmsPath, 'utf8');
+  assert.ok(llms.includes('https://santoro-capital-ug.github.io/belegtresor/'), 'llms.txt must mention canonical site URL');
+  assert.ok(llms.includes('ZUGFeRD-Trojaner'), 'llms.txt must detail ZUGFeRD-Trojaner');
+  assert.ok(llms.includes('BR-DE-15') && llms.includes('BR-CO-15'), 'llms.txt must detail KoSIT BR-DE-15/BR-CO-15');
+  assert.ok(llms.includes('DATEV EXTF 700'), 'llms.txt must detail DATEV EXTF 700');
+
+  const indexHtml = fs.readFileSync(path.join(SITE_DIR, 'index.html'), 'utf8');
+  assert.ok(indexHtml.includes('<link rel="canonical" href="https://santoro-capital-ug.github.io/belegtresor/">'), 'index.html must have canonical link');
+  assert.ok(indexHtml.includes('<meta property="og:title"'), 'index.html must have og:title');
+  assert.ok(indexHtml.includes('<meta property="og:description"'), 'index.html must have og:description');
+
+  const jsonLdMatch = indexHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/i);
+  assert.ok(jsonLdMatch, 'index.html must contain a <script type="application/ld+json"> tag');
+  const parsedLd = JSON.parse(jsonLdMatch[1]);
+  assert.ok(parsedLd['@context'] === 'https://schema.org', 'JSON-LD context must be schema.org');
+  assert.ok(Array.isArray(parsedLd['@graph']), 'JSON-LD must contain @graph array');
+
+  const types = parsedLd['@graph'].map(item => item['@type']);
+  assert.ok(types.includes('SoftwareApplication'), 'JSON-LD must include SoftwareApplication');
+  assert.ok(types.includes('FAQPage'), 'JSON-LD must include FAQPage');
+});
+
+console.log(`\n=== Result: ${passedTests}/12 tests passed ===`);
 if (process.exitCode && process.exitCode !== 0) {
   process.exit(process.exitCode);
 }

@@ -13,6 +13,60 @@
   </script>
   <title>BelegTresor — Offline E-Rechnungs-Prüfer, ZUGFeRD-Trojaner-Schutz &amp; DATEV-Export</title>
   <meta name="description" content="100 % lokale Browser-Prüfung für ZUGFeRD, Factur-X und XRechnung. Entlarvt ZUGFeRD-Trojaner (PDF vs. XML), prüft EN-16931 / BR-DE und exportiert DATEV EXTF 700 + Belegpaket-ZIP ohne Cloud-Upload.">
+  <link rel="canonical" href="https://santoro-capital-ug.github.io/belegtresor/">
+  <meta property="og:title" content="BelegTresor — Offline E-Rechnungs-Prüfer, ZUGFeRD-Trojaner-Schutz &amp; DATEV-Export">
+  <meta property="og:description" content="100 % lokale Browser-Prüfung für ZUGFeRD, Factur-X und XRechnung. Entlarvt ZUGFeRD-Trojaner (PDF vs. XML), prüft EN-16931 / BR-DE und exportiert DATEV EXTF 700 + Belegpaket-ZIP ohne Cloud-Upload.">
+  <meta property="og:url" content="https://santoro-capital-ug.github.io/belegtresor/">
+  <meta property="og:type" content="website">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "BelegTresor",
+        "operatingSystem": "All modern browsers (Chrome, Firefox, Safari, Edge)",
+        "applicationCategory": "BusinessApplication",
+        "offers": {
+          "@type": "Offer",
+          "price": "0.00",
+          "priceCurrency": "EUR"
+        },
+        "description": "Clientseitiger E-Rechnungs-Auditor für ZUGFeRD 2.x und XRechnung 3.0 mit Schutz vor ZUGFeRD-Trojanern und DATEV EXTF 700 Export.",
+        "url": "https://santoro-capital-ug.github.io/belegtresor/"
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Was ist der ZUGFeRD-Trojaner und warum ist er gefährlich?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Bei einer ZUGFeRD-Hybridrechnung enthält das PDF sowohl eine sichtbare Bildebene als auch eine eingebettete XML-Datei. Bei Abweichungen zwischen PDF und XML (z. B. andere IBAN oder Beträge) gilt steuerlich gemäß BMF der XML-Datensatz. Betrüger oder fehlerhafte Systeme erzeugen so Rechnungen, bei denen das Geld auf ein betrügerisches Konto überwiesen wird oder der Vorsteuerabzug gefährdet ist. BelegTresor vergleicht beide Ebenen automatisch offline im Browser."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Wie behebt man KoSIT XRechnung-Fehler BR-DE-15 und BR-CO-15?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "BR-DE-15 erfordert bei Skontovereinbarungen oder Zahlungsbedingungen präzise Angaben im Element Payment terms (BT-20). BR-CO-15 verlangt, dass die Summe der Umsatzsteuerbeträge je Steuersatz (BT-117) exakt dem Gesamt-Steuerbetrag (BT-110) entspricht. BelegTresor lokalisiert Rundungsfehler und fehlende Pflichtangaben sofort offline."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Werden bei der Prüfung Rechnungsdaten an Server übertragen?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Nein. BelegTresor arbeitet vollständig clientseitig im Webbrowser mit Content Security Policy (connect-src 'none'). Es werden garantiert null Bytes an Server übermittelt, womit Mandantendaten und DSGVO-Vorgaben strikt gewahrt bleiben."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
