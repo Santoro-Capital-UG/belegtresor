@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' blob: data:; connect-src 'none';">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content =
+        localStorage.getItem('color-scheme') ?? 'light dark';
+    } catch {}
+  </script>
+  <title>XRechnung Fehler BR-DE-15 &amp; BR-CO-15 beheben — KoSIT Validierungs-Guide — BelegTresor</title>
+  <meta name="description" content="Anleitung zur Behebung der häufigsten KoSIT- und Schematron-Fehler in XRechnung 3.0: BR-DE-15 (Leitweg-ID / BuyerReference) und BR-CO-15 (Monetary Summation). Mit XML-Beispielen.">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand" style="text-decoration:none; color:inherit;">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          BelegTresor
+          <span class="brand-sub">E-Rechnung · Trojaner-Schutz · DATEV EXTF</span>
+        </div>
+      </a>
+
+      <nav class="topbar-nav" aria-label="Ratgeber &amp; Dokumentation">
+        <a href="index.html" class="nav-link">← Zum Scanner</a>
+        <a href="zugferd-trojaner-pruefen.html" class="nav-link">ZUGFeRD-Trojaner</a>
+        <a href="xrechnung-fehler-br-de-15-br-co-15.html" class="nav-link" style="color:var(--brand); font-weight:700;">KoSIT-Fehler</a>
+        <a href="xrechnung-datev-extf-700.html" class="nav-link">DATEV EXTF-700</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <span class="trust-pill" title="Erzwungen durch Content-Security-Policy connect-src 'none'. 0 Bytes Upload.">
+          <span class="trust-dot" aria-hidden="true"></span>
+          100 % Lokal · 0 Bytes Upload
+        </span>
+
+        <button type="button" id="themeToggleBtn" class="btn btn-sm" aria-label="Farbschema umschalten">
+          <span class="theme-icon-dark" aria-hidden="true">☀️</span>
+          <span class="theme-icon-light" aria-hidden="true">🌙</span>
+          <span class="sr-only">Hell-/Dunkelmodus wechseln</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="guide-page">
+    <div class="guide-badge">KoSIT Validierungs-Lexikon</div>
+    <h1 class="guide-title">XRechnung-Fehler beheben: BR-DE-15, BR-CO-15 &amp; Rechenregeln verstehen</h1>
+    <p class="guide-lead">
+      Wenn Portale wie OZG-RE, ZRE oder ERP-Systeme Ihre XRechnung mit kryptischen Fehlermeldungen ablehnen, liegt es fast immer an den nationalen Geschäftsregeln der KoSIT (Koordinierungsstelle für IT-Standards). Hier erfahren Sie, wie Sie die Fehler sofort identifizieren und im XML beheben.
+    </p>
+
+    <div class="guide-card">
+      <h2>1. Fehler BR-DE-15: Fehlende oder ungültige Leitweg-ID (BuyerReference)</h2>
+      <p>
+        <strong>Die Fehlermeldung:</strong><br>
+        <code>[BR-DE-15] Das Element "Buyer reference" (BT-10) muss übermittelt werden. In einer XRechnung ist die Angabe der Leitweg-ID bzw. Käuferreferenz Pflicht.</code>
+      </p>
+
+      <h3>Hintergrund</h3>
+      <p>
+        Bei E-Rechnungen an öffentliche Auftraggeber (B2G in Bund, Ländern und Kommunen) verlangt der Bundessstandard XRechnung 3.0 zwingend eine gültige <strong>Leitweg-ID</strong>. Über diese Kennung adressiert das Bundesportal die zuständige Rechnungsstelle.
+      </p>
+
+      <h3>Format einer gültigen Leitweg-ID</h3>
+      <p>
+        Eine Leitweg-ID hat das Format: <code>Grobadressierung-Feinadressierung-Prüfziffer</code><br>
+        Beispiel: <span class="mono">04011000-1234512345-06</span> (Prüfziffer wird per Modulo 97-10 berechnet).
+      </p>
+
+      <h3>So beheben Sie BR-DE-15 im XML</h3>
+      <div class="guide-code">
+<!-- CII (Cross Industry Invoice / UN/CEFACT) -->
+&lt;rsm:CrossIndustryInvoice&gt;
+  &lt;rsm:SupplyChainTradeTransaction&gt;
+    &lt;ram:ApplicableHeaderTradeAgreement&gt;
+      &lt;!-- BT-10: Hier muss die Leitweg-ID stehen --&gt;
+      &lt;ram:BuyerReference&gt;04011000-1234512345-06&lt;/ram:BuyerReference&gt;
+      ...
+    &lt;/ram:ApplicableHeaderTradeAgreement&gt;
+  &lt;/rsm:SupplyChainTradeTransaction&gt;
+&lt;/rsm:CrossIndustryInvoice&gt;
+      </div>
+
+      <div class="guide-code">
+<!-- UBL 2.1 (Universal Business Language) -->
+&lt;Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"&gt;
+  &lt;!-- BT-10: Direkt auf oberster Invoice-Ebene --&gt;
+  &lt;cbc:BuyerReference&gt;04011000-1234512345-06&lt;/cbc:BuyerReference&gt;
+  ...
+&lt;/Invoice&gt;
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <h2>2. Fehler BR-CO-15 &amp; BR-CO-14: Unstimmige Summen &amp; Steuerbeträge</h2>
+      <p>
+        <strong>Die Fehlermeldung:</strong><br>
+        <code>[BR-CO-15] Invoice total amount with VAT (BT-112) = Invoice total amount without VAT (BT-109) + Invoice total VAT amount (BT-110).</code>
+      </p>
+
+      <h3>Warum tritt der Fehler auf?</h3>
+      <p>
+        EN 16931 schreibt eine mathematisch exakte Summenkonsistenz vor. Häufigste Ursache sind <strong>Rundungsdifferenzen</strong> zwischen ERP-Positionen und Belegkopf:
+      </p>
+      <ul style="margin-left: 20px; line-height: 1.6; color: var(--text-muted);">
+        <li><strong>BR-CO-10:</strong> Zeilennettobetrag muss exakt <code>Menge × Einzelpreis</code> entsprechen (unter Berücksichtigung von Zu- und Abschlägen).</li>
+        <li><strong>BR-CO-14:</strong> Der Steuerbetrag einer Kategorie (z. B. 19 % MwSt) muss <code>Steuerbasisbetrag × 0,19</code> ergeben (kaufmännisch gerundet auf 2 Nachkommastellen).</li>
+        <li><strong>BR-CO-15:</strong> Der Bruttobetrag (GrandTotalAmount / TaxInclusiveAmount) <strong>MUSS EXAKT</strong> der Summe aus Netto (TaxExclusiveAmount) und MwSt-Gesamt (TaxTotalAmount) entsprechen!</li>
+      </ul>
+
+      <div class="guide-callout alert">
+        <strong>Typischer Fehler:</strong><br>
+        Netto: <code>1.000,00 €</code> + MwSt: <code>150,00 €</code> &rarr; Brutto im XML fälschlicherweise mit <code>1.250,00 €</code> deklariert.<br>
+        Der KoSIT-Validator lehnt diesen Beleg sofort ab.
+      </div>
+
+      <h3>Korrektur in der CII-Summation</h3>
+      <div class="guide-code">
+&lt;ram:SpecifiedTradeSettlementHeaderMonetarySummation&gt;
+  &lt;ram:LineTotalAmount&gt;1000.00&lt;/ram:LineTotalAmount&gt;
+  &lt;ram:TaxBasisTotalAmount&gt;1000.00&lt;/ram:TaxBasisTotalAmount&gt;
+  &lt;ram:TaxTotalAmount currencyID="EUR"&gt;190.00&lt;/ram:TaxTotalAmount&gt;
+  &lt;!-- Korrekt: 1000.00 + 190.00 = 1190.00 --&gt;
+  &lt;ram:GrandTotalAmount&gt;1190.00&lt;/ram:GrandTotalAmount&gt;
+  &lt;ram:DuePayableAmount&gt;1190.00&lt;/ram:DuePayableAmount&gt;
+&lt;/ram:SpecifiedTradeSettlementHeaderMonetarySummation&gt;
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <h2>3. Fehler IBAN-MOD97: Ungültige Bankverbindung</h2>
+      <p>
+        In EN 16931 wird das Bankkonto des Verkäufers (BT-84) nach <strong>ISO 7064 Modulo 97-10</strong> validiert.
+        Typischer Fehler: Zahlendreher bei der Eingabe der IBAN.
+      </p>
+      <div class="guide-callout">
+        BelegTresor prüft die IBAN-Prüfziffer in Echtzeit, extrahiert Länder- und Kontocode und errechnet bei Fehlern direkt die korrekte Soll-Prüfziffer zur schnellen Korrektur.
+      </div>
+    </div>
+
+    <div class="cta-box">
+      <h3>XRechnung jetzt live im Browser debuggen</h3>
+      <p>
+        Laden Sie Ihre XML- oder ZUGFeRD-Datei in BelegTresor. Alle KoSIT-Prüfregeln (BR-01 bis BR-CO-15, BR-DE-15, IBAN-MOD97) werden in Millisekunden geprüft — mit klarer Fehlerzeile und Korrekturanleitung.
+      </p>
+      <a href="index.html" class="btn btn-primary" style="font-size:1rem; padding:12px 24px;">XRechnung kostenlos prüfen (0 Uploads)</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-row">
+      <div>
+        <strong>BelegTresor</strong> · 100 % clientseitige E-Rechnungsverarbeitung ohne Server-Upload · Verifizierbar via CSP <span class="mono">connect-src 'none'</span>
+      </div>
+      <div>
+        Standards: EN 16931 · ZUGFeRD 2.x / Factur-X · XRechnung 3.0 (CII &amp; UBL) · DATEV EXTF 700 v13 &amp; XML v6
+      </div>
+    </div>
+    <div class="footer-row footer-secondary">
+      <div>
+        © 2026 BelegTresor · Operated by Santoro Capital UG (haftungsbeschränkt)
+      </div>
+      <nav class="footer-nav" aria-label="Unterseiten und Rechtliches">
+        <a href="zugferd-trojaner-pruefen.html">ZUGFeRD-Trojaner erkennen</a>
+        <a href="xrechnung-fehler-br-de-15-br-co-15.html">KoSIT Fehler-Guide</a>
+        <a href="xrechnung-datev-extf-700.html">DATEV EXTF-700 Anleitung</a>
+        <a href="impressum.html">Impressum</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    const themeBtn = document.getElementById('themeToggleBtn');
+    if (themeBtn) {
+      themeBtn.addEventListener('click', () => {
+        const meta = document.querySelector('meta[name="color-scheme"]');
+        const curr = meta?.content || 'light dark';
+        let next = curr === 'dark' ? 'light' : 'dark';
+        if (meta) meta.content = next;
+        try { localStorage.setItem('color-scheme', next); } catch {}
+      });
+    }
+  </script>
+</body>
+</html>

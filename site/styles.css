@@ -916,14 +916,214 @@ dialog::backdrop {
 .site-footer {
   max-width: 1240px;
   margin: 0 auto;
-  padding: 18px 20px 36px;
+  padding: 24px 20px 40px;
   border-top: 1px solid var(--border);
   color: var(--text-muted);
-  font-size: 0.8rem;
+  font-size: 0.82rem;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.footer-row {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: 16px;
   flex-wrap: wrap;
+  align-items: center;
+}
+
+.footer-secondary {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 0.8rem;
+}
+
+.footer-nav {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.footer-nav a {
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.footer-nav a:hover {
+  color: var(--brand);
+  text-decoration: underline;
+}
+
+/* Header Nav Links */
+.topbar-nav {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.nav-link {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.84rem;
+  font-weight: 500;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.nav-link:hover {
+  color: var(--text);
+  background: var(--surface-hover);
+}
+
+@media (max-width: 820px) {
+  .topbar-nav {
+    display: none;
+  }
+}
+
+/* SEO & Content Guide Layout */
+.guide-page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 32px 20px 60px;
+}
+
+.guide-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  margin-bottom: 12px;
+}
+
+.guide-title {
+  font-size: 2.1rem;
+  font-weight: 800;
+  line-height: 1.25;
+  margin: 0 0 14px;
+  letter-spacing: -0.02em;
+}
+
+.guide-lead {
+  font-size: 1.12rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+  margin-bottom: 28px;
+}
+
+.guide-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  margin: 24px 0;
+  box-shadow: var(--shadow-sm);
+}
+
+.guide-card h2,
+.guide-card h3 {
+  margin-top: 0;
+  color: var(--text);
+}
+
+.guide-callout {
+  padding: 16px 20px;
+  border-radius: var(--radius-sm);
+  margin: 20px 0;
+  border-left: 4px solid var(--brand);
+  background: var(--surface-alt);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.guide-callout.alert {
+  border-left-color: var(--danger-strong);
+  background: var(--danger-bg);
+  border-right: 1px solid var(--danger-border);
+  border-top: 1px solid var(--danger-border);
+  border-bottom: 1px solid var(--danger-border);
+}
+
+.guide-callout.ok {
+  border-left-color: var(--ok);
+  background: var(--ok-bg);
+  border-right: 1px solid var(--ok-border);
+  border-top: 1px solid var(--ok-border);
+  border-bottom: 1px solid var(--ok-border);
+}
+
+.guide-code {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  overflow-x: auto;
+  margin: 14px 0;
+  line-height: 1.5;
+}
+
+.guide-table-wrap {
+  overflow-x: auto;
+  margin: 20px 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.guide-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  text-align: left;
+}
+
+.guide-table th,
+.guide-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.guide-table th {
+  background: var(--surface-alt);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.guide-table tr:last-child td {
+  border-bottom: none;
+}
+
+.cta-box {
+  text-align: center;
+  padding: 36px 24px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  margin: 40px 0;
+}
+
+.cta-box h3 {
+  margin: 0 0 10px;
+  font-size: 1.4rem;
+}
+
+.cta-box p {
+  color: var(--text-muted);
+  max-width: 600px;
+  margin: 0 auto 20px;
+  font-size: 0.95rem;
+  line-height: 1.5;
 }
 
 .hidden {

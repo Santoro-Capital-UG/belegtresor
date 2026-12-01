@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' blob: data:; connect-src 'none';">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content =
+        localStorage.getItem('color-scheme') ?? 'light dark';
+    } catch {}
+  </script>
+  <title>ZUGFeRD-Trojaner erkennen: PDF vs. XML Diskrepanzen abwehren — BelegTresor</title>
+  <meta name="description" content="Was ist ein ZUGFeRD-Trojaner? Erfahren Sie, warum bei hybriden E-Rechnungen das XML steuerlich bindend ist und wie Betrüger abweichende IBANs und Beträge im PDF verstecken. Sofort lokal im Browser prüfen.">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand" style="text-decoration:none; color:inherit;">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          BelegTresor
+          <span class="brand-sub">E-Rechnung · Trojaner-Schutz · DATEV EXTF</span>
+        </div>
+      </a>
+
+      <nav class="topbar-nav" aria-label="Ratgeber &amp; Dokumentation">
+        <a href="index.html" class="nav-link">← Zum Scanner</a>
+        <a href="zugferd-trojaner-pruefen.html" class="nav-link" style="color:var(--brand); font-weight:700;">ZUGFeRD-Trojaner</a>
+        <a href="xrechnung-fehler-br-de-15-br-co-15.html" class="nav-link">KoSIT-Fehler</a>
+        <a href="xrechnung-datev-extf-700.html" class="nav-link">DATEV EXTF-700</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <span class="trust-pill" title="Erzwungen durch Content-Security-Policy connect-src 'none'. 0 Bytes Upload.">
+          <span class="trust-dot" aria-hidden="true"></span>
+          100 % Lokal · 0 Bytes Upload
+        </span>
+
+        <button type="button" id="themeToggleBtn" class="btn btn-sm" aria-label="Farbschema umschalten">
+          <span class="theme-icon-dark" aria-hidden="true">☀️</span>
+          <span class="theme-icon-light" aria-hidden="true">🌙</span>
+          <span class="sr-only">Hell-/Dunkelmodus wechseln</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="guide-page">
+    <div class="guide-badge">Sicherheits-Leitfaden 2026</div>
+    <h1 class="guide-title">Der ZUGFeRD-Trojaner: Wenn das PDF lügt und das XML abkassiert</h1>
+    <p class="guide-lead">
+      Mit der E-Rechnungspflicht ab 2025/2026 hat sich eine gravierende Sicherheitslücke in der Buchhaltung aufgetan:
+      Die Diskrepanz zwischen dem für Menschen sichtbaren PDF-Sichtteil und den maschinenlesbaren XML-Rechnungsdaten.
+    </p>
+
+    <div class="guide-card">
+      <h2>Was ist ein ZUGFeRD-Trojaner?</h2>
+      <p>
+        Ein <strong>ZUGFeRD-Trojaner</strong> (auch bekannt als <em>Factur-X-Diskrepanz-Angriff</em>) nutzt die Zwitter-Natur von hybriden E-Rechnungen nach PDF/A-3 (ISO 19005-3) aus.
+        Eine ZUGFeRD-Rechnung besteht aus zwei Ebenen:
+      </p>
+      <ol style="margin-left: 20px; line-height: 1.6; color: var(--text-muted);">
+        <li>Dem <strong>visuellen PDF-Dokument</strong>, das mit einem normalen PDF-Viewer (wie Acrobat Reader, Browser oder macOS Vorschau) angezeigt und von menschlichen Sachbearbeitern geprüft wird.</li>
+        <li>Dem <strong>eingebetteten XML-Datenstrom</strong> (meist <code>factur-x.xml</code> oder <code>zugferd-invoice.xml</code>), der von Buchhaltungs- und ERP-Systemen (DATEV, SAP, sevDesk, Lexware) automatisch eingelesen wird.</li>
+      </ol>
+      <div class="guide-callout alert">
+        <strong>Steuerrechtliche Realität nach GoBD &amp; § 14 UStG:</strong><br>
+        Bei Unstimmigkeiten zwischen dem PDF-Bild und dem XML-Datensatz gilt nach geltender Rechtsprechung und den Verwaltungsgrundsätzen des BMF: <strong>Ausschließlich der strukturierte XML-Datensatz ist steuerlich und zivilrechtlich verbindlich!</strong>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <h2>Wie der Betrug in der Praxis funktioniert</h2>
+      <p>
+        Kriminelle manipulieren Rechnungen per Man-in-the-Middle, kompromittierten E-Mail-Postfächern oder gefälschten Rechnungsgeneratoren wie folgt:
+      </p>
+
+      <div class="guide-table-wrap">
+        <table class="guide-table">
+          <thead>
+            <tr>
+              <th>Prüffeld</th>
+              <th>Sichtbares PDF (Mensch prüft)</th>
+              <th>Eingebettetes XML (ERP bucht)</th>
+              <th>Folge</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>IBAN</strong></td>
+              <td><code>DE89 3704 0044 ...</code> (Echte Lieferanten-IBAN)</td>
+              <td><code>DE02 1203 0000 ...</code> (Betrüger-Konto)</td>
+              <td>Überweisung geht an Kriminelle</td>
+            </tr>
+            <tr>
+              <td><strong>Bruttobetrag</strong></td>
+              <td><code>1.190,00 €</code> (Freigegebene Auftragssumme)</td>
+              <td><code>4.760,00 €</code> (Überhöhter Betrag)</td>
+              <td>ERP führt automatische Überzahlung aus</td>
+            </tr>
+            <tr>
+              <td><strong>USt-IdNr.</strong></td>
+              <td>Korrektes Impressum des Partners</td>
+              <td>Fehlend oder Fake</td>
+              <td>Gefährdung des Vorsteuerabzugs</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        Der Sachbearbeiter prüft das PDF auf dem Bildschirm, gleicht die IBAN auf dem Papier ab und gibt die Rechnung im Freigabeworkflow frei.
+        Beim anschließenden Import in die Buchhaltungssoftware oder bei automatisierter SEPA-Zahlungsträgererzeugung verarbeitet das System jedoch die XML-Daten. Das Geld landet auf dem Konto der Angreifer.
+      </p>
+    </div>
+
+    <div class="guide-card">
+      <h2>Warum herkömmliche Antivirensoftware versagt</h2>
+      <p>
+        Klassische Virenscanner und E-Mail-Filter suchen nach bösartigem Maschinencode, Makros, Exploit-Payloads oder schädlichen URLs.
+        Ein ZUGFeRD-Trojaner enthält jedoch <strong>keinen bösartigen Binärcode</strong>:
+      </p>
+      <ul style="margin-left: 20px; line-height: 1.6; color: var(--text-muted);">
+        <li>Das PDF ist ein 100 % valides PDF/A-3-Dokument.</li>
+        <li>Das eingebettete XML ist wohlgeformt und entspricht syntaktisch der EN 16931 Norm.</li>
+        <li>Die Gefahr ist rein <strong>semantischer Natur</strong>: Zwei widersprüchliche Wahrheiten im selben Beleg.</li>
+      </ul>
+    </div>
+
+    <div class="guide-card">
+      <h2>Wie BelegTresor Sie schützt (100 % lokal im Browser)</h2>
+      <p>
+        BelegTresor führt eine automatisierte <strong>Dual-Stream-Kreuzvalidierung</strong> durch:
+      </p>
+      <div class="guide-callout ok">
+        <strong>1. Nativer PDF-Content-Stream Parser:</strong> BelegTresor dekomprimiert die Seiten-Streams des PDFs direkt im Browser (über <code>DecompressionStream('deflate')</code>) und extrahiert sichtbare Text-Operatoren (<code>Tj</code>, <code>TJ</code>, WinAnsi-Oktal-Kodierung).<br>
+        <strong>2. Strukturierter XML-Parser:</strong> Parallel wird die eingebettete <code>factur-x.xml</code> nach CII- oder UBL-Standard semantisch analysiert.<br>
+        <strong>3. Automatischer Abgleich:</strong> Beträge, IBAN, Rechnungsnummer und USt-IdNr. werden auf Diskrepanzen geprüft. Bei der geringsten Abweichung schlägt BelegTresor <strong>roten Trojaner-Alarm</strong> und sperrt den DATEV-Export standardmäßig.
+      </div>
+    </div>
+
+    <div class="cta-box">
+      <h3>Jetzt Ihre ZUGFeRD-Rechnungen auf Trojaner prüfen</h3>
+      <p>
+        Testen Sie BelegTresor direkt im Browser. Ziehen Sie Ihre Rechnungen per Drag-and-Drop hinein oder testen Sie die integrierte Beispieldatei <em>02_zugferd_trojaner_manipuliert.pdf</em>.
+        Garantiert 0 Bytes Upload dank strikter Content-Security-Policy <code>connect-src 'none'</code>.
+      </p>
+      <a href="index.html" class="btn btn-primary" style="font-size:1rem; padding:12px 24px;">Zum kostenlosen Trojaner-Scanner</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-row">
+      <div>
+        <strong>BelegTresor</strong> · 100 % clientseitige E-Rechnungsverarbeitung ohne Server-Upload · Verifizierbar via CSP <span class="mono">connect-src 'none'</span>
+      </div>
+      <div>
+        Standards: EN 16931 · ZUGFeRD 2.x / Factur-X · XRechnung 3.0 (CII &amp; UBL) · DATEV EXTF 700 v13 &amp; XML v6
+      </div>
+    </div>
+    <div class="footer-row footer-secondary">
+      <div>
+        © 2026 BelegTresor · Operated by Santoro Capital UG (haftungsbeschränkt)
+      </div>
+      <nav class="footer-nav" aria-label="Unterseiten und Rechtliches">
+        <a href="zugferd-trojaner-pruefen.html">ZUGFeRD-Trojaner erkennen</a>
+        <a href="xrechnung-fehler-br-de-15-br-co-15.html">KoSIT Fehler-Guide</a>
+        <a href="xrechnung-datev-extf-700.html">DATEV EXTF-700 Anleitung</a>
+        <a href="impressum.html">Impressum</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    const themeBtn = document.getElementById('themeToggleBtn');
+    if (themeBtn) {
+      themeBtn.addEventListener('click', () => {
+        const meta = document.querySelector('meta[name="color-scheme"]');
+        const curr = meta?.content || 'light dark';
+        let next = curr === 'dark' ? 'light' : 'dark';
+        if (meta) meta.content = next;
+        try { localStorage.setItem('color-scheme', next); } catch {}
+      });
+    }
+  </script>
+</body>
+</html>

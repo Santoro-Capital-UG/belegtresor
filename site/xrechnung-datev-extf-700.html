@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' blob: data:; connect-src 'none';">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content =
+        localStorage.getItem('color-scheme') ?? 'light dark';
+    } catch {}
+  </script>
+  <title>XRechnung &amp; ZUGFeRD nach DATEV EXTF 700 konvertieren — BelegTresor</title>
+  <meta name="description" content="Vollständige Anleitung: E-Rechnungen (ZUGFeRD &amp; XRechnung) in das DATEV Buchungsstapel Format 700 v13 und Belegpaket-ZIP umwandeln — 100 % clientseitig ohne Server-Upload.">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand" style="text-decoration:none; color:inherit;">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          BelegTresor
+          <span class="brand-sub">E-Rechnung · Trojaner-Schutz · DATEV EXTF</span>
+        </div>
+      </a>
+
+      <nav class="topbar-nav" aria-label="Ratgeber &amp; Dokumentation">
+        <a href="index.html" class="nav-link">← Zum Scanner</a>
+        <a href="zugferd-trojaner-pruefen.html" class="nav-link">ZUGFeRD-Trojaner</a>
+        <a href="xrechnung-fehler-br-de-15-br-co-15.html" class="nav-link">KoSIT-Fehler</a>
+        <a href="xrechnung-datev-extf-700.html" class="nav-link" style="color:var(--brand); font-weight:700;">DATEV EXTF-700</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <span class="trust-pill" title="Erzwungen durch Content-Security-Policy connect-src 'none'. 0 Bytes Upload.">
+          <span class="trust-dot" aria-hidden="true"></span>
+          100 % Lokal · 0 Bytes Upload
+        </span>
+
+        <button type="button" id="themeToggleBtn" class="btn btn-sm" aria-label="Farbschema umschalten">
+          <span class="theme-icon-dark" aria-hidden="true">☀️</span>
+          <span class="theme-icon-light" aria-hidden="true">🌙</span>
+          <span class="sr-only">Hell-/Dunkelmodus wechseln</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="guide-page">
+    <div class="guide-badge">DATEV-Praxisleitfaden</div>
+    <h1 class="guide-title">XRechnung &amp; ZUGFeRD nach DATEV Format 700: Ohne Cloud-Upload stapelweise buchen</h1>
+    <p class="guide-lead">
+      Mit der gesetzlichen B2B-E-Rechnungspflicht ab 2025 stehen Steuerberater, Kanzleien und Unternehmen vor tausenden XML- und ZUGFeRD-Dateien pro Monat. Erfahren Sie, wie Sie diese Belege normgerecht in das offizielle DATEV EXTF Format 700 und Belegpakete (ZIP v6) überführen.
+    </p>
+
+    <div class="guide-card">
+      <h2>Was ist das DATEV EXTF 700 Format (Version 13)?</h2>
+      <p>
+        Das DATEV-Format für Buchungsstapel (bekannt als <strong>EXTF 700</strong>) ist der Industriestandard für den Import von Buchungssätzen in <em>DATEV Kanzlei-Rechnungswesen</em>, <em>DATEV Mittelstand Faktura</em> und <em>DATEV Unternehmen online</em>.
+      </p>
+
+      <h3>Die strengen Vorgaben der DATEV-Schnittstelle:</h3>
+      <ul style="margin-left: 20px; line-height: 1.6; color: var(--text-muted);">
+        <li><strong>Metadaten-Kopfzeile:</strong> Zeile 1 muss exakt <strong>31 Semikolon-getrennte Felder</strong> enthalten (z. B. <code>"EXTF";700;21;"Buchungsstapel";"13";...</code>). Fehlt auch nur ein Semikolon, bricht der DATEV-Import mit Syntaxfehler ab.</li>
+        <li><strong>116 Spalten je Datenzeile:</strong> Ab Zeile 2 müssen alle Spaltenüberschriften und Datenzeilen exakt 116 Spalten aufweisen.</li>
+        <li><strong>Deutsche Formatierungsnorm:</strong>
+          <ul>
+            <li>Dezimaltrennzeichen ist das <strong>Komma</strong> (z. B. <code>1190,00</code>), <strong>keine Tausendertrennpunkte</strong>.</li>
+            <li>Datumsformat ist <code>TTMM</code> (z. B. <code>0112</code> für den 1. Dezember).</li>
+            <li>Feldtrenner ist das Semikolon (<code>;</code>).</li>
+          </ul>
+        </li>
+        <li><strong>Zeichensatz Windows-1252 (CP1252):</strong> DATEV erwartet ANSI/Windows-1252. Reine UTF-8-Dateien führen zu fehlerhafter Darstellung deutscher Umlaute (ä, ö, ü, ß) im Buchungstext.</li>
+      </ul>
+    </div>
+
+    <div class="guide-card">
+      <h2>Automatische Kontenfindung &amp; BU-Schlüssel (SKR03 / SKR04)</h2>
+      <p>
+        Beim Import von E-Rechnungen ermittelt BelegTresor die relevanten Sachkonten und DATEV-Buchungsschlüssel (BU-Schlüssel) vollautomatisch anhand des Steuersatzes:
+      </p>
+
+      <div class="guide-table-wrap">
+        <table class="guide-table">
+          <thead>
+            <tr>
+              <th>Steuersatz / Sachverhalt</th>
+              <th>BU-Schlüssel</th>
+              <th>Konto SKR03</th>
+              <th>Konto SKR04</th>
+              <th>Gegenkonto (Kreditor)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>19 % Regel-Vorsteuer</td>
+              <td><strong>9</strong> (Vorsteuer 19%)</td>
+              <td>3400 (Wareneingang)</td>
+              <td>5400 (Wareneingang)</td>
+              <td>70000 (Kreditoren-Sammel)</td>
+            </tr>
+            <tr>
+              <td>7 % Ermäßigte Vorsteuer</td>
+              <td><strong>8</strong> (Vorsteuer 7%)</td>
+              <td>3300 (Wareneingang)</td>
+              <td>5300 (Wareneingang)</td>
+              <td>70000 (Kreditoren-Sammel)</td>
+            </tr>
+            <tr>
+              <td>0 % / Steuerfrei</td>
+              <td><em>kein BU</em></td>
+              <td>3200</td>
+              <td>5200</td>
+              <td>70000</td>
+            </tr>
+            <tr>
+              <td>Innergemeinschaftl. Erwerb</td>
+              <td><strong>40</strong> (IG-Erwerb)</td>
+              <td>3425</td>
+              <td>5425</td>
+              <td>70000</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="guide-callout ok">
+        <strong>Automatische Split-Buchungen:</strong><br>
+        Enthält eine Rechnung Positionen mit verschiedenen Steuersätzen (z. B. Hotelübernachtung mit 7 % Logis und 19 % Frühstück), teilt BelegTresor die Buchung automatisch in separate, steuerlich saubere DATEV-Buchungszeilen auf.
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <h2>Das DATEV Belegpaket (ZIP mit document.xml v6)</h2>
+      <p>
+        Ein reiner Buchungsstapel spart Zeit — das Maximum an Komfort bietet jedoch das <strong>DATEV Belegpaket</strong>.
+        Hierbei wird eine ZIP-Datei erzeugt, die:
+      </p>
+      <ol style="margin-left: 20px; line-height: 1.6; color: var(--text-muted);">
+        <li>Die Originaldateien (PDF und XML) mit eindeutigen kryptografischen GUIDs speichert.</li>
+        <li>Eine <code>document.xml</code> nach offiziellem DATEV-Schema <code>http://xml.datev.de/bedi/tps/document/v06.0</code> enthält.</li>
+        <li>Im Buchungsstapel in <strong>Spalte 20 (Beleglink)</strong> die Referenz <code>BEDI "guid"</code> setzt.</li>
+      </ol>
+      <p>
+        Beim Import in DATEV Unternehmen online öffnet der Buchhalter den Buchungssatz und sieht mit einem Klick das verknüpfte Original-Belegbild auf dem zweiten Monitor.
+      </p>
+    </div>
+
+    <div class="guide-card">
+      <h2>Warum Cloud-Konverter ein massives Datenschutzrisiko sind</h2>
+      <p>
+        Viele im Netz auffindbare E-Rechnungs-Konverter verarbeiten Rechnungen auf externen Servern.
+        Rechnungen enthalten jedoch streng vertrauliche Unternehmensdaten:
+      </p>
+      <ul style="margin-left: 20px; line-height: 1.6; color: var(--text-muted);">
+        <li>Geschäftsgeheimnisse, Einkaufs- und Verkaufspreise sowie Margen.</li>
+        <li>Bankverbindungen (IBAN/BIC) und persönliche Ansprechpartner.</li>
+        <li>Berufsgeheimnisträger (§ 203 StGB: Steuerberater, Wirtschaftsprüfer, Ärzte) dürfen Mandantendaten nicht ungeprüft auf Cloud-Server Dritter hochladen.</li>
+      </ul>
+      <div class="guide-callout ok">
+        <strong>Die BelegTresor-Garantie:</strong><br>
+        BelegTresor läuft zu 100 % in der Sandbox Ihres Webbrowsers. Dank CSP <code>connect-src 'none'</code> verlassen <strong>0 Bytes</strong> Ihren Rechner. Keine Cloud, kein Server-Log, keine DSGVO-Auftragsverarbeitungs-Bürokratie.
+      </div>
+    </div>
+
+    <div class="cta-box">
+      <h3>Starten Sie Ihren ersten DATEV EXTF Export</h3>
+      <p>
+        Konvertieren Sie ZUGFeRD- &amp; XRechnungen direkt im Browser nach DATEV EXTF 700 und laden Sie das Belegpaket-ZIP herunter.
+      </p>
+      <a href="index.html" class="btn btn-primary" style="font-size:1rem; padding:12px 24px;">Zum DATEV-Konverter</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-row">
+      <div>
+        <strong>BelegTresor</strong> · 100 % clientseitige E-Rechnungsverarbeitung ohne Server-Upload · Verifizierbar via CSP <span class="mono">connect-src 'none'</span>
+      </div>
+      <div>
+        Standards: EN 16931 · ZUGFeRD 2.x / Factur-X · XRechnung 3.0 (CII &amp; UBL) · DATEV EXTF 700 v13 &amp; XML v6
+      </div>
+    </div>
+    <div class="footer-row footer-secondary">
+      <div>
+        © 2026 BelegTresor · Operated by Santoro Capital UG (haftungsbeschränkt)
+      </div>
+      <nav class="footer-nav" aria-label="Unterseiten und Rechtliches">
+        <a href="zugferd-trojaner-pruefen.html">ZUGFeRD-Trojaner erkennen</a>
+        <a href="xrechnung-fehler-br-de-15-br-co-15.html">KoSIT Fehler-Guide</a>
+        <a href="xrechnung-datev-extf-700.html">DATEV EXTF-700 Anleitung</a>
+        <a href="impressum.html">Impressum</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    const themeBtn = document.getElementById('themeToggleBtn');
+    if (themeBtn) {
+      themeBtn.addEventListener('click', () => {
+        const meta = document.querySelector('meta[name="color-scheme"]');
+        const curr = meta?.content || 'light dark';
+        let next = curr === 'dark' ? 'light' : 'dark';
+        if (meta) meta.content = next;
+        try { localStorage.setItem('color-scheme', next); } catch {}
+      });
+    }
+  </script>
+</body>
+</html>

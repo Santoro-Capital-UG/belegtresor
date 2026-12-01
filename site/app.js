@@ -9,6 +9,14 @@ import {
 } from './core.js';
 
 // ============================================================================
+// Payment & Merchant Configuration (Gumroad / Santoro Capital UG)
+// ============================================================================
+
+// Gumroad Checkout URL for BelegTresor Pro (Santoro Capital UG)
+// Can be customized or replaced with campaign/discount links as needed.
+export const GUMROAD_CHECKOUT_URL = 'https://santorocapital.gumroad.com/l/belegtresor-pro';
+
+// ============================================================================
 // App State
 // ============================================================================
 
@@ -642,6 +650,11 @@ function init() {
 
   const proDialog = document.getElementById('proDialog');
   wireLightDismissDialog(proDialog);
+
+  const buyLink = document.getElementById('buyLicenseLink');
+  if (buyLink) {
+    buyLink.href = GUMROAD_CHECKOUT_URL;
+  }
 
   const fileInput = document.getElementById('fileInput');
   const dropzone = document.getElementById('dropzone');

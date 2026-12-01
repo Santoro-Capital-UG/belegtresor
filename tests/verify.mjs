@@ -287,7 +287,75 @@ await test('8. Site Integrity: strikte CSP connect-src none, Zero-CDN & samples_
   assert.deepEqual(base64ToBytes(samples[2].base64), sample3Bytes);
 });
 
-console.log(`\n=== Result: ${passedTests}/8 tests passed ===`);
+await test('9. Gumroad Checkout Wiring & Footer Rechtsangaben', async () => {
+  const appJs = fs.readFileSync(path.join(SITE_DIR, 'app.js'), 'utf8');
+  assert.ok(
+    appJs.includes("export const GUMROAD_CHECKOUT_URL = 'https://santorocapital.gumroad.com/l/belegtresor-pro';") ||
+    appJs.includes('export const GUMROAD_CHECKOUT_URL = "https://santorocapital.gumroad.com/l/belegtresor-pro";'),
+    'app.js must define and export GUMROAD_CHECKOUT_URL'
+  );
+  assert.ok(appJs.includes('buyLicenseLink'), 'app.js must wire buyLicenseLink to Gumroad checkout URL');
+
+  const indexHtml = fs.readFileSync(path.join(SITE_DIR, 'index.html'), 'utf8');
+  assert.ok(indexHtml.includes('https://santorocapital.gumroad.com/l/belegtresor-pro'), 'index.html must contain Gumroad checkout link');
+  assert.ok(indexHtml.includes('Operated by Santoro Capital UG (haftungsbeschränkt)'), 'index.html must contain Santoro Capital UG footer note');
+  assert.ok(indexHtml.includes('impressum.html'), 'index.html footer must link to impressum.html');
+});
+
+await test('10. SEO-Unterseiten & Impressum: Strict CSP, Zero-CDN & Internal Links', async () => {
+  const htmlPages = [
+    'zugferd-trojaner-pruefen.html',
+    'xrechnung-fehler-br-de-15-br-co-15.html',
+    'xrechnung-datev-extf-700.html',
+    'impressum.html',
+  ];
+
+  for (const pageName of htmlPages) {
+    const pagePath = path.join(SITE_DIR, pageName);
+    assert.ok(fs.existsSync(pagePath), `Page ${pageName} must exist in site/`);
+    const content = fs.readFileSync(pagePath, 'utf8');
+
+    // Strict CSP check
+    assert.ok(
+      content.includes(`content="default-src 'self' 'unsafe-inline' blob: data:; connect-src 'none';"`),
+      `${pageName} must enforce strict CSP connect-src 'none'`
+    );
+
+    // Zero-CDN check
+    assert.ok(!/https?:\/\/[^\s"']*cdn/i.test(content), `${pageName} must not reference external CDNs`);
+
+    // Internal links back to scanner
+    assert.ok(content.includes('index.html'), `${pageName} must link back to main scanner index.html`);
+
+    // Footer notice
+    assert.ok(
+      content.includes('Operated by Santoro Capital UG (haftungsbeschränkt)'),
+      `${pageName} must contain Santoro Capital UG footer notice`
+    );
+  }
+});
+
+await test('11. Sitemap.xml & Robots.txt mit Basis-URL https://santoro-capital-ug.github.io/belegtresor/', async () => {
+  const sitemapPath = path.join(SITE_DIR, 'sitemap.xml');
+  const robotsPath = path.join(SITE_DIR, 'robots.txt');
+  assert.ok(fs.existsSync(sitemapPath), 'sitemap.xml must exist in site/');
+  assert.ok(fs.existsSync(robotsPath), 'robots.txt must exist in site/');
+
+  const sitemap = fs.readFileSync(sitemapPath, 'utf8');
+  assert.ok(sitemap.includes('http://www.sitemaps.org/schemas/sitemap/0.9'), 'sitemap.xml must have valid XML schema');
+  assert.ok(sitemap.includes('https://santoro-capital-ug.github.io/belegtresor/</loc>'), 'sitemap must list root URL');
+  assert.ok(sitemap.includes('https://santoro-capital-ug.github.io/belegtresor/zugferd-trojaner-pruefen.html</loc>'), 'sitemap must list trojaner guide');
+  assert.ok(sitemap.includes('https://santoro-capital-ug.github.io/belegtresor/xrechnung-fehler-br-de-15-br-co-15.html</loc>'), 'sitemap must list kosit guide');
+  assert.ok(sitemap.includes('https://santoro-capital-ug.github.io/belegtresor/xrechnung-datev-extf-700.html</loc>'), 'sitemap must list datev guide');
+  assert.ok(sitemap.includes('https://santoro-capital-ug.github.io/belegtresor/impressum.html</loc>'), 'sitemap must list impressum');
+
+  const robots = fs.readFileSync(robotsPath, 'utf8');
+  assert.ok(robots.includes('User-agent: *'), 'robots.txt must declare User-agent');
+  assert.ok(robots.includes('Allow: /'), 'robots.txt must allow indexing');
+  assert.ok(robots.includes('Sitemap: https://santoro-capital-ug.github.io/belegtresor/sitemap.xml'), 'robots.txt must declare sitemap URL');
+});
+
+console.log(`\n=== Result: ${passedTests}/11 tests passed ===`);
 if (process.exitCode && process.exitCode !== 0) {
   process.exit(process.exitCode);
 }

@@ -110,8 +110,14 @@ belegtresor/
 │   ├── index.html           # Barrierefreie UI (helles/dunkles Design, Drag-and-Drop)
 │   ├── styles.css           # Responsives Designsystem (CSS Custom Properties)
 │   ├── core.js              # Deterministischer Zero-Dependency Parser & Generator
-│   ├── app.js               # UI-Controller, Event-Handling & Batch-Manager
+│   ├── app.js               # UI-Controller, Event-Handling & Gumroad-Anbindung
 │   ├── samples_bundle.js    # Offline-gebündelte synthetische Beispieldateien
+│   ├── zugferd-trojaner-pruefen.html       # SEO-Leitfaden: ZUGFeRD-Trojaner erkennen
+│   ├── xrechnung-fehler-br-de-15-br-co-15.html # SEO-Guide: KoSIT BR-DE-15 & BR-CO-15
+│   ├── xrechnung-datev-extf-700.html       # SEO-Anleitung: DATEV EXTF 700 & Belegpaket
+│   ├── impressum.html       # Rechtliche Angaben Santoro Capital UG (haftungsbeschränkt)
+│   ├── sitemap.xml          # XML-Sitemap für Suchmaschinen
+│   ├── robots.txt           # Robots-Konfiguration
 │   └── samples/             # 3 synthetische Testrechnungen
 │       ├── 01_gueltige_zugferd_rechnung.pdf
 │       ├── 02_zugferd_trojaner_manipuliert.pdf
@@ -142,6 +148,9 @@ Getestete Szenarien:
 6. **DATEV Belegpaket ZIP:** Syntaktische Integritätsprüfung gegen die Python-Referenzimplementierung `zipfile.ZipFile.testzip()`.
 7. **Offline WebCrypto Ed25519:** Verifikation von Lizenzsignaturen und Erkennung manipulierter Payloads, Signaturen und nicht-kanonischem Base64URL-Padding.
 8. **CSP- & Offline-Integrität:** Nachweis der strikten `connect-src 'none'` Policy und Zero-CDN-Vollständigkeit.
+9. **Gumroad Checkout-Anbindung:** Prüfung der Gumroad-Checkout-URL und Anbieter-Hinweise (Santoro Capital UG).
+10. **SEO-Unterseiten & Impressum:** Vollständigkeitsprüfung aller Ratgeber-Unterseiten und Impressum auf CSP-Sicherheit, Zero-CDN und interne Links.
+11. **Sitemap & Robots:** Validierung von `sitemap.xml` und `robots.txt` auf Basis-URL `https://santoro-capital-ug.github.io/belegtresor/`.
 
 ---
 
@@ -154,11 +163,12 @@ Getestete Szenarien:
   * Vollständiger EN-16931 & KoSIT BR-DE Debugger mit Korrekturhinweisen
   * 3-Zeilen DATEV EXTF Vorschau
 
-* **Pro Edition (Batch-Verarbeitung für Kanzleien & Unternehmen):**
+* **Pro Edition (Batch-Verarbeitung für Kanzleien & Unternehmen — 24 € / Jahr via Gumroad):**
   * Unbegrenzte Monats-Stapelverarbeitung (100+ Belege per Drag & Drop in Sekunden)
   * Kompletter DATEV `EXTF_Buchungsstapel.csv` Download (Format 700 v13)
   * Vollständiges `DATEV_Belegpaket.zip` inklusive `document.xml` v6 für DATEV Unternehmen online
   * 100 % offline verifiziert über WebCrypto Ed25519 (kein Lizenzserver erforderlich)
+  * Abrechnung sicher über Merchant of Record (Gumroad / Santoro Capital UG)
 
 ---
 

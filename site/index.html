@@ -31,6 +31,12 @@
         </div>
       </div>
 
+      <nav class="topbar-nav" aria-label="Ratgeber &amp; Dokumentation">
+        <a href="zugferd-trojaner-pruefen.html" class="nav-link">ZUGFeRD-Trojaner</a>
+        <a href="xrechnung-fehler-br-de-15-br-co-15.html" class="nav-link">KoSIT-Fehler</a>
+        <a href="xrechnung-datev-extf-700.html" class="nav-link">DATEV EXTF-700</a>
+      </nav>
+
       <div class="topbar-actions">
         <span class="trust-pill" title="Erzwungen durch Content-Security-Policy connect-src 'none'. Überprüfbar im Browser DevTools Network-Tab: 0 Bytes Upload.">
           <span class="trust-dot" aria-hidden="true"></span>
@@ -213,7 +219,7 @@
 
       <div>
         <p style="margin:0 0 8px; font-size:0.9rem;">
-          <strong>Einmalig 24 € / Jahr (Merchant of Record)</strong> — kein Cloud-Konto, keine Server-Abfrage, 100 % kryptografische Ed25519-Offline-Prüfung direkt im Browser:
+          <strong>Einmalig 24 € / Jahr (Merchant of Record via Gumroad)</strong> — kein Cloud-Konto, keine Server-Abfrage, 100 % kryptografische Ed25519-Offline-Prüfung direkt im Browser:
         </p>
         <ul class="pro-list">
           <li>Unbegrenzter Monats-Stapel (hunderte ZUGFeRD-PDFs &amp; XRechnungen gleichzeitig)</li>
@@ -223,8 +229,17 @@
         </ul>
       </div>
 
+      <div style="margin: 14px 0; text-align: center;">
+        <a id="buyLicenseLink" href="https://santorocapital.gumroad.com/l/belegtresor-pro" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="display:inline-flex; align-items:center; justify-content:center; gap:8px; text-decoration:none; width:100%; padding:10px 16px; font-weight:600;">
+          🛒 BelegTresor Pro auf Gumroad freischalten (24 € / Jahr)
+        </a>
+        <div style="font-size:0.75rem; color:var(--text-faint); margin-top:6px;">
+          Sofortige Lizenzschlüssel-Lieferung per E-Mail &amp; Bildschirm via Gumroad (Santoro Capital UG).
+        </div>
+      </div>
+
       <div class="field">
-        <label for="licenseKeyInput">Offline-Lizenzschlüssel (<span class="mono">BTPRO-...</span>)</label>
+        <label for="licenseKeyInput">Bereits erworbenen Offline-Lizenzschlüssel eingeben (<span class="mono">BTPRO-...</span>)</label>
         <textarea id="licenseKeyInput" rows="3" class="mono" placeholder="BTPRO-eyJwbGFuIjoicHJvIi..."></textarea>
       </div>
 
@@ -241,11 +256,24 @@
   </dialog>
 
   <footer class="site-footer">
-    <div>
-      <strong>BelegTresor</strong> · 100 % clientseitige Verarbeitung ohne Server-Upload · Verifizierbar via CSP <span class="mono">connect-src 'none'</span>
+    <div class="footer-row">
+      <div>
+        <strong>BelegTresor</strong> · 100 % clientseitige E-Rechnungsverarbeitung ohne Server-Upload · Verifizierbar via CSP <span class="mono">connect-src 'none'</span>
+      </div>
+      <div>
+        Standards: EN 16931 · ZUGFeRD 2.x / Factur-X · XRechnung 3.0 (CII &amp; UBL) · DATEV EXTF 700 v13 &amp; XML v6
+      </div>
     </div>
-    <div>
-      Standards: EN 16931 · ZUGFeRD 2.x / Factur-X · XRechnung 3.0 (CII &amp; UBL) · DATEV EXTF 700 v13 &amp; XML v6
+    <div class="footer-row footer-secondary">
+      <div>
+        © 2026 BelegTresor · Operated by Santoro Capital UG (haftungsbeschränkt)
+      </div>
+      <nav class="footer-nav" aria-label="Unterseiten und Rechtliches">
+        <a href="zugferd-trojaner-pruefen.html">ZUGFeRD-Trojaner erkennen</a>
+        <a href="xrechnung-fehler-br-de-15-br-co-15.html">KoSIT Fehler-Guide</a>
+        <a href="xrechnung-datev-extf-700.html">DATEV EXTF-700 Anleitung</a>
+        <a href="impressum.html">Impressum</a>
+      </nav>
     </div>
   </footer>
 
