@@ -207,7 +207,21 @@
 
     <!-- Results Workspace (shown once >= 1 file is loaded) -->
     <div id="resultsAnchor"></div>
-    <div id="resultsSection" class="hidden" style="display:flex; flex-direction:column; gap:20px;">
+    <div id="demoModeBar" class="demo-mode-bar hidden" role="region" aria-label="Interaktiver Demo-Modus">
+      <div class="demo-mode-left">
+        <span class="badge badge-ok">Interaktive Kanzlei-Demo</span>
+        <span class="demo-mode-text">3 reale Belegfälle geladen — <strong>ZUGFeRD-Trojaner-Inspektor (Druck-PDF vs. XML)</strong> aktiv</span>
+      </div>
+      <div class="demo-mode-actions">
+        <button type="button" id="demoUploadBtn" class="btn btn-primary btn-sm">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Eigene Belege prüfen
+        </button>
+        <button type="button" id="exitDemoViewBtn" class="btn btn-sm">Startansicht einblenden</button>
+      </div>
+    </div>
+
+    <div id="resultsSection" class="hidden results-stack">
       <!-- KPI Strip -->
       <section id="kpiGrid" class="kpi-grid" aria-label="Prüf-Übersicht"></section>
 
@@ -216,12 +230,15 @@
         <aside class="panel" aria-label="Geladene Rechnungen">
           <div class="panel-header">
             <h2>Beleg-Stapel</h2>
-            <button type="button" id="clearAllBtn" class="btn btn-ghost btn-sm">Leeren</button>
+            <div class="panel-header-actions">
+              <button type="button" id="addMoreFilesBtn" class="btn btn-sm" title="Weitere PDF- oder XML-Rechnungen hinzufügen">+ Beleg</button>
+              <button type="button" id="clearAllBtn" class="btn btn-ghost btn-sm">Leeren</button>
+            </div>
           </div>
           <ul id="invoiceList" class="invoice-list"></ul>
         </aside>
 
-        <article class="panel" aria-label="Detail-Prüfbericht">
+        <article class="panel detail-panel" aria-label="Detail-Prüfbericht">
           <div id="detailHeader" class="panel-header"></div>
           <div id="detailBody" class="panel-body"></div>
         </article>
@@ -229,12 +246,19 @@
 
       <!-- DATEV EXTF 700 & Belegpaket-ZIP Console -->
       <section class="panel" aria-labelledby="datevTitle">
-        <div class="panel-header">
+        <div class="panel-header datev-panel-header">
           <div>
             <h2 id="datevTitle">DATEV Buchungsstapel &amp; Belegpaket-Export</h2>
-            <div id="datevStats" style="font-size:0.82rem; color:var(--text-muted); margin-top:2px;"></div>
+            <div id="datevStats" class="panel-sub-meta"></div>
           </div>
-          <span class="badge badge-info">EXTF 700 · v13 · CP1252</span>
+          <div class="datev-header-right">
+            <div class="skr-segmented" role="group" aria-label="Kontenrahmen Schnellwahl">
+              <button type="button" class="skr-seg-btn active" data-skr-preset="03" aria-pressed="true">SKR03</button>
+              <button type="button" class="skr-seg-btn" data-skr-preset="04" aria-pressed="false">SKR04</button>
+            </div>
+            <button type="button" id="resetKontierungBtn" class="btn btn-ghost btn-sm hidden">Kontierung zurücksetzen</button>
+            <span class="badge badge-info">EXTF 700 · v13 · CP1252</span>
+          </div>
         </div>
 
         <div class="panel-body">
@@ -262,18 +286,42 @@
               <input id="optMandant" type="text" value="1" maxlength="5" inputmode="numeric">
             </div>
             <div class="field">
-              <label for="optAccount">Aufwands-/Erlöskonto (optional)</label>
-              <input id="optAccount" type="text" placeholder="Auto (4980 / 6300)" maxlength="8" inputmode="numeric">
+              <label for="optAccount">Standard-Aufwands-/Erlöskonto</label>
+              <input id="optAccount" type="text" placeholder="Auto (4980 / 6300)" maxlength="8" inputmode="numeric" list="datevKontoList">
             </div>
           </div>
 
-          <label style="display:inline-flex; align-items:center; gap:8px; font-size:0.84rem; color:var(--text-muted); margin-bottom:14px; cursor:pointer;">
-            <input type="checkbox" id="optIncludeUnsafe">
-            Auch Belege mit Trojaner-Alarm in den DATEV-Export aufnehmen (nicht empfohlen)
-          </label>
+          <datalist id="datevKontoList">
+            <option value="4980" label="SKR03: Betriebsbedarf"></option>
+            <option value="4930" label="SKR03: Bürobedarf"></option>
+            <option value="4950" label="SKR03: Rechts- &amp; Beratungskosten"></option>
+            <option value="3400" label="SKR03: Wareneingang 19 %"></option>
+            <option value="6300" label="SKR04: Sonst. betriebl. Aufwendungen"></option>
+            <option value="6815" label="SKR04: Bürobedarf"></option>
+            <option value="6825" label="SKR04: Rechts- &amp; Beratungskosten"></option>
+            <option value="5400" label="SKR04: Wareneingang 19 %"></option>
+          </datalist>
+          <datalist id="datevGegenkontoList">
+            <option value="70000" label="Kreditoren-Sammelkonto"></option>
+            <option value="70100" label="Kreditor individuell"></option>
+            <option value="10000" label="Debitoren-Sammelkonto"></option>
+            <option value="8400" label="SKR03: Erlöse 19 %"></option>
+            <option value="4400" label="SKR04: Erlöse 19 %"></option>
+          </datalist>
 
-          <div class="table-scroll" tabindex="0">
-            <table>
+          <div class="datev-toolbar-row">
+            <label class="checkbox-inline">
+              <input type="checkbox" id="optIncludeUnsafe">
+              Auch Belege mit Trojaner-Alarm in den DATEV-Export aufnehmen (nicht empfohlen)
+            </label>
+            <span class="datev-edit-hint">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              Konto, Gegenkonto &amp; Buchungstext direkt in der Tabelle editierbar
+            </span>
+          </div>
+
+          <div class="table-scroll" tabindex="0" role="region" aria-label="DATEV Buchungsstapel Vorschau und Kontierung">
+            <table class="datev-table">
               <thead>
                 <tr>
                   <th scope="col" class="num">Umsatz</th>
@@ -297,13 +345,15 @@
           </details>
 
           <div class="export-bar">
-            <span id="exportGateHint" style="font-size:0.83rem; color:var(--text-muted); max-width:58ch;"></span>
+            <span id="exportGateHint" class="export-gate-hint"></span>
             <div class="export-actions">
               <button type="button" id="downloadExtfBtn" class="btn btn-primary">
-                ↓ EXTF_Buchungsstapel.csv
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                EXTF_Buchungsstapel.csv
               </button>
               <button type="button" id="downloadZipBtn" class="btn btn-primary">
-                📦 DATEV_Belegpaket.zip (document.xml v6)
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+                DATEV_Belegpaket.zip (document.xml v6)
               </button>
             </div>
           </div>
@@ -378,10 +428,10 @@
           </div>
           <ul class="pricing-features">
             <li><span class="p-check">✓</span> <strong>Alles aus Free</strong> inklusive</li>
-            <li><span class="p-check">✓</span> <strong>Unbegrenzte Monatsstapel</strong> (hunderte Belege im Batch prüfen)</li>
-            <li><span class="p-check">✓</span> <strong>Voller 116-Spalten DATEV EXTF 700 CSV-Export</strong> (SKR03 &amp; SKR04, CP1252)</li>
+            <li><span class="p-check">✓</span> <strong>Unbegrenzte Monatsstapel</strong> (hunderte Belege im Stapel prüfen)</li>
+            <li><span class="p-check">✓</span> <strong>Voller 116-Spalten DATEV EXTF 700 CSV-Export</strong> (editierbare Kontierung SKR03 &amp; SKR04, CP1252)</li>
             <li><span class="p-check">✓</span> <strong>Komplettes DATEV Belegpaket-ZIP</strong> inkl. <span class="mono">document.xml</span> v6 &amp; Beleglinks</li>
-            <li><span class="p-check">✓</span> <strong>Trojaner-Sperre:</strong> Manipulierte Belege werden automatisch vom DATEV-Export ausgeschlossen</li>
+            <li><span class="p-check">✓</span> <strong>Trojaner-Sperre &amp; GoBD-Prüfbericht:</strong> Manipulierte Belege automatisch sperren und druckfähig dokumentieren</li>
             <li><span class="p-check">✓</span> <strong>Offline-Jahreslizenz</strong> — keine Cloud-Abfrage, kein Kündigungsstress</li>
           </ul>
           <div class="pricing-card-action">
@@ -394,6 +444,9 @@
       </div>
     </section>
   </main>
+
+  <!-- Dedicated Print-Only Archival GoBD Audit Report Sheet -->
+  <section id="gobdPrintSheet" class="gobd-print-sheet" aria-hidden="true"></section>
 
   <!-- Native Modal Dialog for Offline Ed25519 Pro License -->
   <dialog id="proDialog" closedby="any" aria-labelledby="proDialogTitle">
@@ -415,7 +468,7 @@
           <li>Unbegrenzter Monats-Stapel (hunderte ZUGFeRD-PDFs &amp; XRechnungen gleichzeitig)</li>
           <li>Kompletter 116-Spalten <strong>DATEV EXTF_Buchungsstapel.csv</strong> Download (SKR03 &amp; SKR04, CP1252)</li>
           <li>Komplettes <strong>DATEV_Belegpaket.zip</strong> inkl. <span class="mono">document.xml</span> v6 &amp; GUID-Beleglink</li>
-          <li>Kostenlose Einzelprüfung, Trojaner-Check &amp; KoSIT-Debugger bleiben dauerhaft frei</li>
+          <li>Kostenlose Einzelprüfung, Trojaner-Check, GoBD-Prüfbericht &amp; KoSIT-Regelprüfung bleiben dauerhaft frei</li>
         </ul>
       </div>
 

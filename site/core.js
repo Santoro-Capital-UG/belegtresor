@@ -263,6 +263,18 @@ export function generateUuidV4() {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
+export async function computeSha256Hex(bytes) {
+  const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  const subtle = globalThis.crypto?.subtle;
+  if (!subtle) return '';
+  try {
+    const hashBuf = await subtle.digest('SHA-256', u8);
+    return [...new Uint8Array(hashBuf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  } catch {
+    return '';
+  }
+}
+
 // ============================================================================
 // 2. Native Zero-CDN FlateDecode Decompression (zlib + raw deflate)
 // ============================================================================
@@ -2057,16 +2069,35 @@ export function generateDatevExtf(auditResults, options = {}) {
             },
           ];
 
-    for (const bucket of buckets) {
+    for (let bucketIdx = 0; bucketIdx < buckets.length; bucketIdx++) {
+      const bucket = buckets[bucketIdx];
       if (!bucket.gross || bucket.gross <= 0) continue;
-      const { konto, gegenkonto, bu } = selectAccountsAndBu(
+      const defaults = selectAccountsAndBu(
         bucket.rate,
         skr,
         direction,
         options.defaultAccount || null
       );
+      const defaultBookingText = `${inv.seller.name || 'Lieferant'} ${inv.id || ''}`.trim();
+      const rowKey = `${res.documentGuid}:${bucketIdx}`;
+      const rowOverride =
+        options.rowOverrides instanceof Map
+          ? options.rowOverrides.get(rowKey) || options.rowOverrides.get(res.fileName)
+          : options.rowOverrides?.[rowKey] || options.rowOverrides?.[res.fileName];
+
+      const cleanAccount = (val, fallback) => {
+        const digits = String(val ?? '').replace(/\D/g, '').slice(0, 8);
+        return digits || fallback;
+      };
+      const konto = cleanAccount(rowOverride?.konto, defaults.konto);
+      const gegenkonto = cleanAccount(rowOverride?.gegenkonto, defaults.gegenkonto);
+      const bu = defaults.bu;
+      const bookingText =
+        rowOverride && typeof rowOverride.buchungstext === 'string' && rowOverride.buchungstext.trim() !== ''
+          ? rowOverride.buchungstext.trim()
+          : defaultBookingText;
+
       const row = new Array(116).fill('');
-      const bookingText = `${inv.seller.name || 'Lieferant'} ${inv.id || ''}`.trim();
 
       row[0] = formatDatevAmount(bucket.gross);           // 1  Umsatz
       row[1] = `"${sh}"`;                                 // 2  Soll/Haben
@@ -2089,6 +2120,7 @@ export function generateDatevExtf(auditResults, options = {}) {
 
       dataLines.push(row.join(';'));
       entries.push({
+        rowKey,
         fileName: res.fileName,
         documentGuid: res.documentGuid,
         umsatz: row[0],
@@ -2100,6 +2132,9 @@ export function generateDatevExtf(auditResults, options = {}) {
         belegdatum: row[9],
         belegfeld1: inv.id || res.fileName,
         buchungstext: bookingText.slice(0, 60),
+        defaultKonto: defaults.konto,
+        defaultGegenkonto: defaults.gegenkonto,
+        defaultBuchungstext: defaultBookingText.slice(0, 60),
         taxRate: bucket.rate,
         skr,
       });
