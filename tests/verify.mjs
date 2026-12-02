@@ -302,13 +302,26 @@ await test('9. Gumroad Checkout Wiring & Footer Rechtsangaben', async () => {
   assert.ok(indexHtml.includes('impressum.html'), 'index.html footer must link to impressum.html');
 });
 
-await test('10. SEO-Unterseiten & Impressum: Strict CSP, Zero-CDN & Internal Links', async () => {
+await test('10. SEO-Unterseiten & Impressum: Strict CSP, Zero-CDN, OG/Twitter Cards & Internal Links', async () => {
+  const ogCardPath = path.join(SITE_DIR, 'assets', 'og-card.png');
+  assert.ok(fs.existsSync(ogCardPath), 'assets/og-card.png must exist in site/');
+  assert.ok(fs.statSync(ogCardPath).size > 10_000, 'assets/og-card.png must be a valid non-empty PNG');
+
   const htmlPages = [
     'zugferd-trojaner-pruefen.html',
     'xrechnung-fehler-br-de-15-br-co-15.html',
     'xrechnung-datev-extf-700.html',
+    'xrechnung-viewer-kostenlos-online.html',
+    'zugferd-xml-aus-pdf-extrahieren.html',
+    'datev-buchungsstapel-importfehler-beheben.html',
     'impressum.html',
   ];
+
+  const newSeoPages = new Set([
+    'xrechnung-viewer-kostenlos-online.html',
+    'zugferd-xml-aus-pdf-extrahieren.html',
+    'datev-buchungsstapel-importfehler-beheben.html',
+  ]);
 
   for (const pageName of htmlPages) {
     const pagePath = path.join(SITE_DIR, pageName);
@@ -324,6 +337,16 @@ await test('10. SEO-Unterseiten & Impressum: Strict CSP, Zero-CDN & Internal Lin
     // Zero-CDN check
     assert.ok(!/https?:\/\/[^\s"']*cdn/i.test(content), `${pageName} must not reference external CDNs`);
 
+    // OpenGraph & Twitter Card check
+    assert.ok(
+      content.includes('<meta property="og:image" content="https://santoro-capital-ug.github.io/belegtresor/assets/og-card.png">'),
+      `${pageName} must define og:image pointing to assets/og-card.png`
+    );
+    assert.ok(
+      content.includes('<meta name="twitter:card" content="summary_large_image">'),
+      `${pageName} must define twitter:card summary_large_image`
+    );
+
     // Internal links back to scanner
     assert.ok(content.includes('index.html'), `${pageName} must link back to main scanner index.html`);
 
@@ -332,10 +355,20 @@ await test('10. SEO-Unterseiten & Impressum: Strict CSP, Zero-CDN & Internal Lin
       content.includes('Operated by Santoro Capital UG (haftungsbeschränkt)'),
       `${pageName} must contain Santoro Capital UG footer notice`
     );
+
+    // Structured data HowTo + FAQPage on new high-intent SEO pages
+    if (newSeoPages.has(pageName)) {
+      const ldMatch = content.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/i);
+      assert.ok(ldMatch, `${pageName} must contain JSON-LD structured data`);
+      const parsed = JSON.parse(ldMatch[1]);
+      const types = parsed['@graph'].map((item) => item['@type']);
+      assert.ok(types.includes('HowTo'), `${pageName} JSON-LD must include HowTo`);
+      assert.ok(types.includes('FAQPage'), `${pageName} JSON-LD must include FAQPage`);
+    }
   }
 });
 
-await test('11. Sitemap.xml & Robots.txt mit Basis-URL https://santoro-capital-ug.github.io/belegtresor/', async () => {
+await test('11. Sitemap.xml (alle 8 URLs) & Robots.txt mit Basis-URL https://santoro-capital-ug.github.io/belegtresor/', async () => {
   const sitemapPath = path.join(SITE_DIR, 'sitemap.xml');
   const robotsPath = path.join(SITE_DIR, 'robots.txt');
   assert.ok(fs.existsSync(sitemapPath), 'sitemap.xml must exist in site/');
@@ -344,6 +377,9 @@ await test('11. Sitemap.xml & Robots.txt mit Basis-URL https://santoro-capital-u
   const sitemap = fs.readFileSync(sitemapPath, 'utf8');
   assert.ok(sitemap.includes('http://www.sitemaps.org/schemas/sitemap/0.9'), 'sitemap.xml must have valid XML schema');
   assert.ok(sitemap.includes('https://santoro-capital-ug.github.io/belegtresor/</loc>'), 'sitemap must list root URL');
+  assert.ok(sitemap.includes('https://santoro-capital-ug.github.io/belegtresor/xrechnung-viewer-kostenlos-online.html</loc>'), 'sitemap must list xrechnung viewer guide');
+  assert.ok(sitemap.includes('https://santoro-capital-ug.github.io/belegtresor/zugferd-xml-aus-pdf-extrahieren.html</loc>'), 'sitemap must list zugferd xml extract guide');
+  assert.ok(sitemap.includes('https://santoro-capital-ug.github.io/belegtresor/datev-buchungsstapel-importfehler-beheben.html</loc>'), 'sitemap must list datev import error guide');
   assert.ok(sitemap.includes('https://santoro-capital-ug.github.io/belegtresor/zugferd-trojaner-pruefen.html</loc>'), 'sitemap must list trojaner guide');
   assert.ok(sitemap.includes('https://santoro-capital-ug.github.io/belegtresor/xrechnung-fehler-br-de-15-br-co-15.html</loc>'), 'sitemap must list kosit guide');
   assert.ok(sitemap.includes('https://santoro-capital-ug.github.io/belegtresor/xrechnung-datev-extf-700.html</loc>'), 'sitemap must list datev guide');
@@ -355,11 +391,14 @@ await test('11. Sitemap.xml & Robots.txt mit Basis-URL https://santoro-capital-u
   assert.ok(robots.includes('Sitemap: https://santoro-capital-ug.github.io/belegtresor/sitemap.xml'), 'robots.txt must declare sitemap URL');
 });
 
-await test('12. llms.txt & index.html Structured Data (JSON-LD + Open Graph + Canonical)', async () => {
+await test('12. llms.txt & index.html Structured Data (JSON-LD + Open Graph/Twitter + Canonical)', async () => {
   const llmsPath = path.join(SITE_DIR, 'llms.txt');
   assert.ok(fs.existsSync(llmsPath), 'llms.txt must exist in site/');
   const llms = fs.readFileSync(llmsPath, 'utf8');
   assert.ok(llms.includes('https://santoro-capital-ug.github.io/belegtresor/'), 'llms.txt must mention canonical site URL');
+  assert.ok(llms.includes('xrechnung-viewer-kostenlos-online.html'), 'llms.txt must cite xrechnung viewer guide');
+  assert.ok(llms.includes('zugferd-xml-aus-pdf-extrahieren.html'), 'llms.txt must cite zugferd xml extract guide');
+  assert.ok(llms.includes('datev-buchungsstapel-importfehler-beheben.html'), 'llms.txt must cite datev import error guide');
   assert.ok(llms.includes('ZUGFeRD-Trojaner'), 'llms.txt must detail ZUGFeRD-Trojaner');
   assert.ok(llms.includes('BR-DE-15') && llms.includes('BR-CO-15'), 'llms.txt must detail KoSIT BR-DE-15/BR-CO-15');
   assert.ok(llms.includes('DATEV EXTF 700'), 'llms.txt must detail DATEV EXTF 700');
@@ -368,6 +407,8 @@ await test('12. llms.txt & index.html Structured Data (JSON-LD + Open Graph + Ca
   assert.ok(indexHtml.includes('<link rel="canonical" href="https://santoro-capital-ug.github.io/belegtresor/">'), 'index.html must have canonical link');
   assert.ok(indexHtml.includes('<meta property="og:title"'), 'index.html must have og:title');
   assert.ok(indexHtml.includes('<meta property="og:description"'), 'index.html must have og:description');
+  assert.ok(indexHtml.includes('<meta property="og:image" content="https://santoro-capital-ug.github.io/belegtresor/assets/og-card.png">'), 'index.html must have og:image');
+  assert.ok(indexHtml.includes('<meta name="twitter:card" content="summary_large_image">'), 'index.html must have twitter:card');
 
   const jsonLdMatch = indexHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/i);
   assert.ok(jsonLdMatch, 'index.html must contain a <script type="application/ld+json"> tag');

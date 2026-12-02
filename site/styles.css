@@ -2645,8 +2645,15 @@ body.demo-compact .panel-body {
 
 .guide-table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   font-size: 0.88rem;
+}
+
+.guide-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
 }
 
 .guide-table th {
@@ -2656,8 +2663,22 @@ body.demo-compact .panel-body {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
+  text-align: left;
   padding: 10px 12px;
   border-bottom: 1px solid var(--border);
+  white-space: normal;
+  vertical-align: top;
+}
+
+.guide-table tbody th {
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+  white-space: normal;
+  vertical-align: top;
 }
 
 .guide-table td {
@@ -2665,6 +2686,289 @@ body.demo-compact .panel-body {
   border-bottom: 1px solid var(--border);
   color: var(--text);
   vertical-align: top;
+}
+
+.guide-table tr:last-child td,
+.guide-table tr:last-child th {
+  border-bottom: 0;
+}
+
+.guide-tldr {
+  margin-top: 16px;
+  padding: 13px 16px;
+  background: var(--brand-soft);
+  border: 1px solid var(--brand-border);
+  border-left: 3.5px solid var(--brand);
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--text);
+}
+
+.guide-tldr strong {
+  color: var(--brand);
+}
+
+.guide-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin: 14px 0 4px;
+}
+
+.guide-step-card {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.guide-step-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--brand);
+  color: var(--brand-on);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.guide-step-title {
+  font-family: var(--font-serif);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--text);
+  margin: 2px 0 0;
+}
+
+.guide-step-card p {
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+/* Accessible Native <details> FAQ Accordion (Modern Web Guidance) */
+.guide-faq {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 24px 28px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+.guide-faq > h2 {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin: 0 0 14px;
+  color: var(--text);
+}
+
+.guide-faq details {
+  border-top: 1px solid var(--border);
+}
+
+.guide-faq details:last-of-type {
+  border-bottom: 1px solid var(--border);
+}
+
+.guide-faq summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 4px;
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.guide-faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.guide-faq summary:hover {
+  color: var(--brand);
+}
+
+.guide-faq summary::before {
+  content: "";
+  inline-size: 1em;
+  block-size: 1em;
+  flex-shrink: 0;
+  background-color: var(--brand);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat center / contain;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat center / contain;
+  rotate: -90deg;
+}
+
+.guide-faq details[open] > summary::before {
+  rotate: 0deg;
+}
+
+.guide-faq details::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.guide-faq details:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .guide-faq summary::before {
+    transition: rotate 0.2s ease;
+  }
+  .guide-faq details::details-content {
+    transition: block-size 0.28s ease, content-visibility 0.28s ease;
+    transition-behavior: allow-discrete;
+  }
+}
+
+.guide-faq-answer {
+  padding: 0 4px 14px 26px;
+  font-size: 0.91rem;
+  line-height: 1.62;
+  color: var(--text-muted);
+}
+
+.guide-faq-answer p {
+  margin: 0;
+}
+
+/* Related Guides & Index Knowledge Hub */
+.related-guides {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 22px 26px;
+  margin-top: 22px;
+  box-shadow: var(--shadow-sm);
+}
+
+.related-guides h2 {
+  font-family: var(--font-serif);
+  font-size: 1.18rem;
+  font-weight: 700;
+  margin: 0 0 12px;
+  color: var(--text);
+}
+
+.related-guides-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.related-guide-link {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 13px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  text-decoration: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.related-guide-link:hover {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  text-decoration: none;
+}
+
+.related-guide-kicker {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--brand);
+}
+
+.related-guide-title {
+  font-family: var(--font-serif);
+  font-size: 0.94rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.related-guide-desc {
+  font-size: 0.79rem;
+  line-height: 1.42;
+  color: var(--text-muted);
+}
+
+.guides-hub-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 28px 28px;
+  box-shadow: var(--shadow-sm);
+  margin-top: 24px;
+  margin-bottom: 32px;
+}
+
+.guides-hub-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.guides-hub-title {
+  font-family: var(--font-serif);
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin: 4px 0 4px;
+  color: var(--text);
+}
+
+.guides-hub-sub {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.footer-guides-row {
+  max-width: 1240px;
+  margin: 14px auto 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px 16px;
+  flex-wrap: wrap;
+  font-size: 0.79rem;
+}
+
+.footer-guides-label {
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.footer-guides-row a {
+  color: var(--text-muted);
+}
+
+.footer-guides-row a:hover {
+  color: var(--brand);
 }
 
 .guide-code {
@@ -2732,6 +3036,12 @@ body.demo-compact .panel-body {
     width: auto;
     height: 1px;
   }
+  .guide-steps {
+    grid-template-columns: 1fr;
+  }
+  .related-guides-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 @media (max-width: 640px) {
@@ -2740,11 +3050,17 @@ body.demo-compact .panel-body {
   }
   .guide-hero,
   .guide-card,
+  .guide-faq,
+  .related-guides,
+  .guides-hub-section,
   .cta-box {
     padding: 18px 16px;
   }
   .guide-title {
     font-size: 1.45rem;
+  }
+  .related-guides-grid {
+    grid-template-columns: 1fr;
   }
   .xml-fiscal-mini {
     grid-template-columns: 1fr;

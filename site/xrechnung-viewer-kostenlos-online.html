@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' blob: data:; connect-src 'none';">
+  <meta name="color-scheme" content="light">
+  <script>
+    try {
+      const stored = localStorage.getItem('color-scheme');
+      if (stored === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = 'dark';
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else {
+        document.querySelector('meta[name="color-scheme"]').content = 'light';
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch {}
+  </script>
+  <title>XRechnung XML kostenlos anzeigen &amp; lesbar machen (100 % lokal im Browser) — BelegTresor</title>
+  <meta name="description" content="XRechnung XML kostenlos und ohne Upload im Browser anzeigen: BelegTresor macht CII- &amp; UBL-Rechnungen in Sekunden lesbar, prüft KoSIT-Regeln, druckt GoBD-Berichte und exportiert DATEV EXTF-700.">
+  <link rel="canonical" href="https://santoro-capital-ug.github.io/belegtresor/xrechnung-viewer-kostenlos-online.html">
+  <meta property="og:title" content="XRechnung XML kostenlos anzeigen &amp; lesbar machen (100 % lokal im Browser) — BelegTresor">
+  <meta property="og:description" content="Reine XRechnung-XML-Dateien (CII &amp; UBL 2.1) sofort lesbar anzeigen, nach EN 16931 / KoSIT prüfen und als DIN-A4 GoBD-Prüfbericht sichern — 0 Bytes Cloud-Upload.">
+  <meta property="og:url" content="https://santoro-capital-ug.github.io/belegtresor/xrechnung-viewer-kostenlos-online.html">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:site_name" content="BelegTresor">
+  <meta property="og:image" content="https://santoro-capital-ug.github.io/belegtresor/assets/og-card.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="720">
+  <meta property="og:image:alt" content="BelegTresor — Offline E-Rechnungs-Auditor, ZUGFeRD-Trojaner-Schutz &amp; DATEV EXTF 700">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="XRechnung XML kostenlos anzeigen &amp; lesbar machen (100 % lokal im Browser)">
+  <meta name="twitter:description" content="XRechnung 3.0 (CII &amp; UBL) ohne Server-Upload lesbar darstellen, auf KoSIT-Fehler prüfen und als GoBD-Prüfbericht oder DATEV EXTF-700 ausgeben.">
+  <meta name="twitter:image" content="https://santoro-capital-ug.github.io/belegtresor/assets/og-card.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "HowTo",
+        "name": "XRechnung XML kostenlos und 100 % lokal im Browser anzeigen",
+        "description": "So machen Sie reine XRechnung-XML-Dateien (CII und UBL 2.1) ohne Cloud-Upload in 3 Schritten lesbar, prüfen alle Pflichtangaben und erzeugen einen DIN-A4 GoBD-Prüfbericht.",
+        "totalTime": "PT1M",
+        "tool": [
+          {
+            "@type": "HowToTool",
+            "name": "BelegTresor Offline E-Rechnungs-Auditor (im Webbrowser)"
+          }
+        ],
+        "step": [
+          {
+            "@type": "HowToStep",
+            "position": 1,
+            "name": "XRechnung-XML lokal im Browser ablegen",
+            "text": "Öffnen Sie BelegTresor und ziehen Sie eine oder mehrere .xml-Dateien (XRechnung 2.x/3.0 in CII- oder UBL-2.1-Syntax) direkt auf die Ablagefläche. Die Datei bleibt vollständig im Arbeitsspeicher Ihres Rechners."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 2,
+            "name": "Lesbare Rechnungsansicht & KoSIT-Prüfung einsehen",
+            "text": "BelegTresor wandelt den XML-Code augenblicklich in eine klare kaufmännische Übersicht mit Rechnungssteller, Beträgen, Steuersätzen, Positionen, Leitweg-ID und Empfänger-IBAN um und prüft gleichzeitig EN-16931- sowie KoSIT-Regeln."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 3,
+            "name": "DIN-A4 GoBD-Prüfbericht drucken oder DATEV EXTF-700 exportieren",
+            "text": "Drucken Sie auf Wunsch den archivfesten DIN-A4 GoBD-Prüfbericht mit SHA-256-Prüfsumme als PDF oder übergeben Sie geprüfte Belege direkt als DATEV EXTF-700 Buchungsstapel (SKR03/SKR04)."
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Wie kann ich eine XRechnung-XML-Datei kostenlos ohne Software-Installation öffnen?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Öffnen Sie BelegTresor direkt in Chrome, Edge, Firefox oder Safari und ziehen Sie die .xml-Datei auf die Ablagefläche. BelegTresor stellt sämtliche Rechnungsdaten, Positionen, Steuersätze und Zahlungsangaben sofort lesbar dar — kostenlos, ohne Registrierung und ohne Installation."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Werden meine XRechnungen bei BelegTresor auf einen fremden Server hochgeladen?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Nein. BelegTresor arbeitet zu 100 % lokal im Arbeitsspeicher Ihres Browsers und sperrt jede ausgehende Datenverbindung über die Content-Security-Policy (connect-src 'none'). Es verlassen garantiert 0 Bytes Ihren Kanzlei- oder Firmenrechner — ideal für DSGVO und Berufsgeheimnis (§ 203 StGB)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Welche XRechnung-Formate werden von BelegTresor unterstützt?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "BelegTresor liest beide offiziellen EN-16931-Syntaxen: UN/CEFACT Cross Industry Invoice (CII) und OASIS Universal Business Language (UBL 2.1) für XRechnung 2.x und XRechnung 3.0 sowie hybride ZUGFeRD-2.x-/Factur-X-PDFs."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Kann ich aus der angezeigten XRechnung ein PDF oder einen Beleg für meine Ablage drucken?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Ja. Über die Schaltfläche „GoBD-Prüfbericht drucken“ erstellt BelegTresor ein sauber formatiertes DIN-A4-Prüfprotokoll mit allen Rechnungsdaten, Prüfstatus und SHA-256-Dateifingerabdruck, das Sie über Ihren Browser direkt ausdrucken oder als PDF speichern können."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="34" height="34" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="BelegTresor Kanzlei-Siegel">
+            <rect width="40" height="40" rx="8" fill="#FAF9F6"/>
+            <rect x="0.5" y="0.5" width="39" height="39" rx="7.5" stroke="#E2E5E1"/>
+            <path d="M20 5C11.7157 5 5 11.7157 5 20C5 28.2843 11.7157 35 20 35C28.2843 35 35 28.2843 35 20C35 11.7157 28.2843 5 20 5Z" fill="#0F5132" fill-opacity="0.08"/>
+            <path d="M13 11H23L28 16V29H13V11Z" fill="#FFFFFF" stroke="#0F5132" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M23 11V16H28" fill="#EAF4EE" stroke="#0F5132" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="20.5" cy="22.5" r="3" fill="#0F5132"/>
+            <path d="M20.5 24V26.5" stroke="#0F5132" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="20.5" cy="22.5" r="1.2" fill="#FFFFFF"/>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-name">BelegTresor</span>
+          <span class="brand-sub">E-Rechnungs-Auditor · ZUGFeRD-Trojaner-Schutz · DATEV EXTF 700</span>
+        </div>
+      </a>
+
+      <nav class="topbar-nav" aria-label="Ratgeber &amp; Dokumentation">
+        <a href="zugferd-trojaner-pruefen.html" class="nav-link">ZUGFeRD-Trojaner</a>
+        <a href="xrechnung-fehler-br-de-15-br-co-15.html" class="nav-link">KoSIT-Fehler</a>
+        <a href="xrechnung-datev-extf-700.html" class="nav-link">DATEV EXTF-700</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <span class="trust-pill" title="Erzwungen durch Content-Security-Policy connect-src 'none'. 0 Bytes Upload.">
+          <span class="trust-dot" aria-hidden="true"></span>
+          <span>100 % Lokal<span class="trust-pill-sub"> · 0 Bytes Upload</span></span>
+        </span>
+        <a href="index.html" class="btn btn-primary btn-sm">Zum Scanner</a>
+        <button type="button" id="themeToggleBtn" class="btn btn-sm" aria-label="Farbschema umschalten">
+          <span class="theme-icon-dark" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></span>
+          <span class="theme-icon-light" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
+          <span class="sr-only">Hell-/Dunkelmodus wechseln</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="guide-page">
+    <a href="index.html" class="guide-breadcrumb">← Zurück zum BelegTresor E-Rechnungs-Prüfstand</a>
+
+    <section class="guide-hero">
+      <div class="guide-badge">Kanzlei-Viewer · XRechnung 3.0 (CII &amp; UBL)</div>
+      <h1 class="guide-title">XRechnung XML kostenlos anzeigen &amp; lesbar machen (100 % lokal im Browser)</h1>
+      <p class="guide-lead">
+        Sie haben per E-Mail eine reine <code>.xml</code>-Rechnung erhalten und sehen beim Doppelklick nur unleserlichen Programmcode? Mit BelegTresor öffnen, prüfen und drucken Sie XRechnungen in Sekunden lesbar — vollständig lokal auf Ihrem PC ohne Cloud-Upload.
+      </p>
+      <div class="guide-tldr">
+        <strong>Was BelegTresor in 5 Sekunden für Sie leistet:</strong> Ziehen Sie Ihre XRechnung-XML-Datei in den Browser. BelegTresor zeigt sofort Absender, Rechnungsnummer, Positionen, MwSt-Aufschlüsselung und IBAN im Kanzlei-Layout an, prüft automatisch alle EN-16931- &amp; KoSIT-Regeln (inkl. Leitweg-ID &amp; IBAN-Prüfziffer) und liefert auf Knopfdruck einen druckfähigen DIN-A4 GoBD-Prüfbericht oder DATEV EXTF-700 Buchungsstapel — garantiert mit <strong>0 Bytes Server-Übertragung</strong>.
+      </div>
+      <div class="guide-hero-actions">
+        <a href="index.html" class="btn btn-primary">XRechnung XML jetzt kostenlos anzeigen</a>
+        <a href="index.html?demo=1" class="btn">Live-Demo mit 3 Beispielbelegen öffnen</a>
+      </div>
+    </section>
+
+    <article class="guide-card">
+      <h2>In 3 Schritten von der rohen XML-Datei zur geprüften Kanzlei-Ansicht</h2>
+      <p>
+        Für die Sichtprüfung und Freigabe einer elektronischen Eingangsrechnung benötigen Sie weder ein teures ERP-Zusatzmodul noch einen riskanten Cloud-Viewer:
+      </p>
+      <div class="guide-steps">
+        <div class="guide-step-card">
+          <span class="guide-step-num">1</span>
+          <h3 class="guide-step-title">XML-Datei lokal ablegen</h3>
+          <p>Ziehen Sie Ihre <code>.xml</code>-Datei (XRechnung 2.x/3.0 in CII- oder UBL-2.1-Format) direkt in die BelegTresor-Ablagefläche — einzeln oder als ganzer Monatsstapel.</p>
+        </div>
+        <div class="guide-step-card">
+          <span class="guide-step-num">2</span>
+          <h3 class="guide-step-title">Lesbare Ansicht &amp; Prüfung</h3>
+          <p>Alle Beträge, Steuersätze, Einzelpositionen, Fälligkeiten und die Zahlungs-IBAN werden sofort übersichtlich visualisiert und nach EN 16931 / KoSIT validiert.</p>
+        </div>
+        <div class="guide-step-card">
+          <span class="guide-step-num">3</span>
+          <h3 class="guide-step-title">GoBD-Druck oder DATEV</h3>
+          <p>Erzeugen Sie ein DIN-A4 GoBD-Prüfprotokoll mit SHA-256-Hash für Ihre Akte oder exportieren Sie den Beleg direkt als DATEV EXTF-700 Buchungsstapel (SKR03/SKR04).</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="guide-card">
+      <h2>Warum ein Online-Cloud-Viewer für Steuerkanzleien &amp; KMUs problematisch ist</h2>
+      <p>
+        Im Zuge der gesetzlichen B2B-E-Rechnungspflicht gemäß Wachstumschancengesetz versenden immer mehr Lieferanten reine XRechnung-XML-Dateien ohne begleitendes PDF. Viele kostenlose „Online-XRechnung-Viewer“ laden diese Dateien jedoch auf fremde Webserver hoch — ein erhebliches Risiko für <strong>DSGVO</strong>, Geschäftsgeheimnisse und das steuerberatende Berufsgeheimnis (<strong>§ 203 StGB</strong>).
+      </p>
+
+      <div class="guide-table-wrap" tabindex="0" role="region" aria-label="Vergleich der Möglichkeiten eine XRechnung XML zu öffnen">
+        <table class="guide-table">
+          <thead>
+            <tr>
+              <th scope="col">Methode</th>
+              <th scope="col">Lesbarkeit &amp; Prüfung</th>
+              <th scope="col">Datenschutz (§ 203 StGB)</th>
+              <th scope="col">DATEV- &amp; GoBD-Nutzen</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Texteditor / Standard-Browser</th>
+              <td>Nur roher XML-Quelltext, ungeeignet für Rechnungsfreigabe</td>
+              <td>Lokal, aber hohe Fehlergefahr beim Ablesen</td>
+              <td>Kein Prüfbericht, kein Buchungsstapel</td>
+            </tr>
+            <tr>
+              <th scope="row">Fremder Cloud-XRechnung-Viewer</th>
+              <td>Visualisierung oft ohne KoSIT- &amp; Trojaner-Kontrolle</td>
+              <td class="mismatch-cell">Rechnungsdaten verlassen Ihren Rechner (AV-Vertrag nötig)</td>
+              <td>Meist nur einfache PDF-Ansicht ohne DATEV EXTF-700</td>
+            </tr>
+            <tr>
+              <th scope="row">BelegTresor (100 % Lokal)</th>
+              <td><strong>Sofort lesbare Kanzlei-Ansicht + EN-16931 / KoSIT-Prüfung</strong></td>
+              <td><strong>0 Bytes Upload</strong> (erzwungen via <code>connect-src 'none'</code>)</td>
+              <td><strong>DIN-A4 GoBD-Prüfbericht (SHA-256) + DATEV EXTF-700</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <article class="guide-card">
+      <h2>Welche XML-Felder BelegTresor automatisch für Sie entschlüsselt</h2>
+      <p>
+        Eine XRechnung 3.0 kann entweder im Format <strong>UN/CEFACT CII</strong> oder <strong>OASIS UBL 2.1</strong> vorliegen. Beide Normen verwenden kryptische Tag-Namen, die BelegTresor automatisch in vertraute kaufmännische Bezeichnungen übersetzt:
+      </p>
+
+      <div class="guide-table-wrap" tabindex="0" role="region" aria-label="Zuordnung wichtiger EN-16931 XML-Felder">
+        <table class="guide-table">
+          <thead>
+            <tr>
+              <th scope="col">EN-16931 Feld</th>
+              <th scope="col">Kaufmännische Bedeutung</th>
+              <th scope="col">Prüfung durch BelegTresor</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row" class="mono">BT-1 / BT-2</th>
+              <td>Rechnungsnummer &amp; Rechnungsdatum</td>
+              <td>Pflichtfeld-Prüfung nach § 14 Abs. 4 UStG und Übernahme in DATEV Belegfeld 1</td>
+            </tr>
+            <tr>
+              <th scope="row" class="mono">BT-10</th>
+              <td>Leitweg-ID / Käuferreferenz</td>
+              <td>Automatische KoSIT-Prüfung nach <code>BR-DE-15</code> inkl. Prüfziffern-Kontrolle</td>
+            </tr>
+            <tr>
+              <th scope="row" class="mono">BT-31 / BT-32</th>
+              <td>USt-IdNr. / Steuernummer des Rechnungsstellers</td>
+              <td>Absicherung des Vorsteuerabzugs nach § 15 UStG</td>
+            </tr>
+            <tr>
+              <th scope="row" class="mono">BT-84</th>
+              <td>Empfänger-IBAN für die Überweisung</td>
+              <td>Mathematische MOD-97-Prüfziffernvalidierung (erkennt Zahlendreher sofort)</td>
+            </tr>
+            <tr>
+              <th scope="row" class="mono">BT-109 / BT-110 / BT-112</th>
+              <td>Nettobetrag, Umsatzsteuer &amp; Brutto-Zahlbetrag</td>
+              <td>Cent-genaue Rechenprüfung (<code>BR-CO-14</code> &amp; <code>BR-CO-15</code>) + Split-Steuersätze (19 % / 7 %)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="guide-callout ok">
+        <strong>Tipp für die GoBD-Archivierung:</strong> Bewahren Sie stets die ursprüngliche XML-Datei unverändert auf — sie ist steuerlich das Original. Den druckfähigen DIN-A4 GoBD-Prüfbericht aus BelegTresor nutzen Sie als lesbare Prüfdokumentation mit SHA-256-Nachweis für die sachliche Rechnungsfreigabe.
+      </div>
+    </article>
+
+    <section class="guide-faq" aria-labelledby="faqHeading">
+      <h2 id="faqHeading">Häufige Fragen zum kostenlosen XRechnung-Viewer</h2>
+      <details open>
+        <summary>Wie kann ich eine XRechnung-XML-Datei kostenlos ohne Software-Installation öffnen?</summary>
+        <div class="guide-faq-answer">
+          <p>Öffnen Sie BelegTresor direkt in Chrome, Edge, Firefox oder Safari und ziehen Sie die <code>.xml</code>-Datei auf die Ablagefläche. BelegTresor stellt sämtliche Rechnungsdaten, Positionen, Steuersätze und Zahlungsangaben sofort lesbar dar — kostenlos, ohne Registrierung und ohne Installation.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Werden meine XRechnungen bei BelegTresor auf einen fremden Server hochgeladen?</summary>
+        <div class="guide-faq-answer">
+          <p>Nein. BelegTresor arbeitet zu 100 % lokal im Arbeitsspeicher Ihres Browsers und sperrt jede ausgehende Datenverbindung über die Content-Security-Policy (<code>connect-src 'none'</code>). Es verlassen garantiert 0 Bytes Ihren Kanzlei- oder Firmenrechner — ideal für DSGVO und Berufsgeheimnis (§ 203 StGB).</p>
+        </div>
+      </details>
+      <details>
+        <summary>Welche XRechnung-Formate werden von BelegTresor unterstützt?</summary>
+        <div class="guide-faq-answer">
+          <p>BelegTresor liest beide offiziellen EN-16931-Syntaxen: UN/CEFACT Cross Industry Invoice (CII) und OASIS Universal Business Language (UBL 2.1) für XRechnung 2.x und XRechnung 3.0 sowie hybride ZUGFeRD-2.x-/Factur-X-PDFs.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Kann ich aus der angezeigten XRechnung ein PDF oder einen Beleg für meine Ablage drucken?</summary>
+        <div class="guide-faq-answer">
+          <p>Ja. Über die Schaltfläche „GoBD-Prüfbericht drucken“ erstellt BelegTresor ein sauber formatiertes DIN-A4-Prüfprotokoll mit allen Rechnungsdaten, Prüfstatus und SHA-256-Dateifingerabdruck, das Sie über Ihren Browser direkt ausdrucken oder als PDF speichern können.</p>
+        </div>
+      </details>
+    </section>
+
+    <section class="cta-box">
+      <h3>Ihre XRechnung jetzt sofort lokal lesbar machen</h3>
+      <p>
+        Legen Sie Ihre XML-Rechnung direkt in BelegTresor ab — dauerhaft kostenlos für Einzelprüfungen, ohne Cloud-Upload und ohne Anmeldung. Oder testen Sie vorab unsere 3 integrierten Kanzlei-Beispielbelege.
+      </p>
+      <div class="cta-actions">
+        <a href="index.html" class="btn btn-primary">XRechnung kostenlos im Browser anzeigen</a>
+        <a href="index.html?demo=1" class="btn">Interaktive Kanzlei-Demo öffnen</a>
+      </div>
+    </section>
+
+    <section class="related-guides" aria-labelledby="relatedHeading">
+      <h2 id="relatedHeading">Weitere Kanzlei-Ratgeber rund um E-Rechnungen</h2>
+      <div class="related-guides-grid">
+        <a href="zugferd-xml-aus-pdf-extrahieren.html" class="related-guide-link">
+          <span class="related-guide-kicker">ZUGFeRD &amp; Factur-X</span>
+          <span class="related-guide-title">ZUGFeRD XML aus PDF auslesen &amp; prüfen</span>
+          <span class="related-guide-desc">Versteckte factur-x.xml sicher extrahieren und auf IBAN-Manipulation kontrollieren.</span>
+        </a>
+        <a href="xrechnung-fehler-br-de-15-br-co-15.html" class="related-guide-link">
+          <span class="related-guide-kicker">KoSIT-Validierung</span>
+          <span class="related-guide-title">Fehler BR-DE-15 &amp; BR-CO-15 beheben</span>
+          <span class="related-guide-desc">Leitweg-ID, Summenrundungen und IBAN-Prüfziffern korrekt reparieren.</span>
+        </a>
+        <a href="datev-buchungsstapel-importfehler-beheben.html" class="related-guide-link">
+          <span class="related-guide-kicker">DATEV-Import</span>
+          <span class="related-guide-title">EXTF-700 Importfehler &amp; CP1252 lösen</span>
+          <span class="related-guide-desc">Umlautprobleme, 31 Header-Felder und 116-Spalten-Fehler dauerhaft vermeiden.</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-row">
+      <div>
+        <strong>BelegTresor</strong> · 100 % lokale E-Rechnungsverarbeitung ohne Server-Upload (technisch verifizierbar via Browser-CSP <span class="mono">connect-src 'none'</span>)
+      </div>
+      <div>
+        Standards: EN 16931 · ZUGFeRD 2.x / Factur-X · XRechnung 3.0 (CII &amp; UBL) · DATEV EXTF 700 v13 &amp; XML v6
+      </div>
+    </div>
+    <nav class="footer-guides-row" aria-label="Alle Kanzlei-Ratgeber">
+      <span class="footer-guides-label">Kanzlei-Ratgeber:</span>
+      <a href="xrechnung-viewer-kostenlos-online.html">XRechnung Viewer</a>
+      <a href="zugferd-xml-aus-pdf-extrahieren.html">ZUGFeRD XML extrahieren</a>
+      <a href="zugferd-trojaner-pruefen.html">ZUGFeRD-Trojaner erkennen</a>
+      <a href="xrechnung-fehler-br-de-15-br-co-15.html">KoSIT BR-DE-15 / BR-CO-15</a>
+      <a href="xrechnung-datev-extf-700.html">DATEV EXTF-700 Export</a>
+      <a href="datev-buchungsstapel-importfehler-beheben.html">DATEV Importfehler &amp; CP1252</a>
+    </nav>
+    <div class="footer-row footer-secondary">
+      <div>
+        © 2026 BelegTresor · Ein Dienst der Santoro Capital UG (haftungsbeschränkt) <span class="sr-only">Operated by Santoro Capital UG (haftungsbeschränkt)</span>
+      </div>
+      <nav class="footer-nav" aria-label="Schnellzugriff und Rechtliches">
+        <a href="index.html">Zum Scanner</a>
+        <a href="index.html?demo=1">Live-Demo</a>
+        <a href="impressum.html">Impressum &amp; Datenschutz</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    const themeBtn = document.getElementById('themeToggleBtn');
+    if (themeBtn) {
+      themeBtn.addEventListener('click', () => {
+        const meta = document.querySelector('meta[name="color-scheme"]');
+        const curr = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        const next = curr === 'dark' ? 'light' : 'dark';
+        if (meta) meta.content = next;
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('color-scheme', next); } catch {}
+      });
+    }
+  </script>
+</body>
+</html>

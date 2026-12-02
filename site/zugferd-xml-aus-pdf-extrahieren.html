@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' blob: data:; connect-src 'none';">
+  <meta name="color-scheme" content="light">
+  <script>
+    try {
+      const stored = localStorage.getItem('color-scheme');
+      if (stored === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = 'dark';
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else {
+        document.querySelector('meta[name="color-scheme"]').content = 'light';
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch {}
+  </script>
+  <title>ZUGFeRD XML aus PDF auslesen &amp; auf IBAN-Manipulation prüfen — BelegTresor</title>
+  <meta name="description" content="Versteckte factur-x.xml oder zugferd-invoice.xml in Sekunden lokal aus ZUGFeRD-PDFs extrahieren und im Split-Screen auf IBAN- &amp; Betragsmanipulation prüfen — 0 Bytes Cloud-Upload.">
+  <link rel="canonical" href="https://santoro-capital-ug.github.io/belegtresor/zugferd-xml-aus-pdf-extrahieren.html">
+  <meta property="og:title" content="ZUGFeRD XML aus PDF auslesen &amp; auf IBAN-Manipulation prüfen — BelegTresor">
+  <meta property="og:description" content="Eingebettetes ZUGFeRD- / Factur-X-XML direkt im Browser aus PDF/A-3 auslesen und Cent-genau gegen das sichtbare Druckbild auf Trojaner prüfen.">
+  <meta property="og:url" content="https://santoro-capital-ug.github.io/belegtresor/zugferd-xml-aus-pdf-extrahieren.html">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:site_name" content="BelegTresor">
+  <meta property="og:image" content="https://santoro-capital-ug.github.io/belegtresor/assets/og-card.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="720">
+  <meta property="og:image:alt" content="BelegTresor — Offline E-Rechnungs-Auditor, ZUGFeRD-Trojaner-Schutz &amp; DATEV EXTF 700">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ZUGFeRD XML aus PDF auslesen &amp; auf IBAN-Manipulation prüfen">
+  <meta name="twitter:description" content="So lesen Sie factur-x.xml lokal aus PDF/A-3 aus und verhindern IBAN-Betrug durch den automatischen PDF-vs.-XML Split-Screen-Abgleich.">
+  <meta name="twitter:image" content="https://santoro-capital-ug.github.io/belegtresor/assets/og-card.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "HowTo",
+        "name": "ZUGFeRD XML aus einer PDF-Rechnung lokal auslesen und prüfen",
+        "description": "Anleitung zum sicheren Auslesen der eingebetteten factur-x.xml aus PDF/A-3-Rechnungen inklusive automatischem Abgleich gegen IBAN- und Betragsmanipulation.",
+        "totalTime": "PT1M",
+        "tool": [
+          {
+            "@type": "HowToTool",
+            "name": "BelegTresor Offline ZUGFeRD-Prüfer (im Webbrowser)"
+          }
+        ],
+        "step": [
+          {
+            "@type": "HowToStep",
+            "position": 1,
+            "name": "ZUGFeRD- oder Factur-X-PDF in BelegTresor ablegen",
+            "text": "Ziehen Sie Ihre hybride PDF/A-3-Rechnung direkt auf die BelegTresor-Ablagefläche im Browser. Die Verarbeitung erfolgt vollständig offline ohne Upload."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 2,
+            "name": "Eingebettete XML-Datei auslesen & gegen Druck-PDF abgleichen",
+            "text": "BelegTresor extrahiert automatisch die eingebettete factur-x.xml bzw. zugferd-invoice.xml und vergleicht Bruttobetrag, Nettobetrag, Rechnungsnummer und Zahlungs-IBAN im Split-Screen mit dem sichtbaren PDF-Aufdruck."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 3,
+            "name": "Prüfergebnis sichern oder DATEV-Buchungsstapel exportieren",
+            "text": "Bei Übereinstimmung geben Sie den Beleg für den DATEV EXTF-700 Export frei oder drucken den DIN-A4 GoBD-Prüfbericht. Bei einer abweichenden IBAN oder Summe sperrt BelegTresor den Export sofort mit rotem Trojaner-Alarm."
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Woran erkenne ich, ob eine PDF-Rechnung ein ZUGFeRD-XML enthält?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Auf den ersten Blick sieht eine ZUGFeRD-Rechnung wie eine gewöhnliche PDF-Datei aus. Erst durch das Auslesen der PDF/A-3-Anlagen wird sichtbar, ob eine strukturierte XML-Datei wie factur-x.xml, zugferd-invoice.xml oder xrechnung.xml eingebettet ist. BelegTresor erkennt eingebettete XML-Daten automatisch beim Ablegen der PDF-Datei."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Warum reicht es nicht aus, die XML-Datei nur manuell über das Büroklammer-Symbol in Adobe Reader zu öffnen?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Das manuelle Öffnen der Anlage zeigt nur unübersichtlichen XML-Code und führt keinen Abgleich mit dem gedruckten PDF durch. Abweichende IBANs oder manipulierte Bruttobeträge (ZUGFeRD-Trojaner) werden dabei leicht übersehen. BelegTresor übernimmt den Cent-genauen Split-Screen-Vergleich vollautomatisch."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Welches ZUGFeRD-Profil genügt der deutschen B2B-E-Rechnungspflicht?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Gemäß BMF-Schreiben erfüllen ZUGFeRD 2.x / Factur-X ab dem Profil EN 16931 (COMFORT), EXTENDED sowie das Profil XRECHNUNG die gesetzlichen Anforderungen einer E-Rechnung. Das Profil MINIMUM und BASIC WL reichen allein nicht als vollständige E-Rechnung im Sinne des § 14 UStG aus."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Was passiert, wenn die IBAN im XML von der IBAN im gedruckten PDF abweicht?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Steuerlich maßgeblich ist gemäß BMF-Verwaltungsauffassung der XML-Datensatz. Gleichzeitig deutet eine abweichende IBAN stark auf eine manipulierte Rechnung (ZUGFeRD-Trojaner) hin. BelegTresor löst sofort einen roten Trojaner-Alarm aus, zeigt beide Kontoverbindungen direkt nebeneinander an und sperrt den Beleg für den DATEV-Export."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="34" height="34" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="BelegTresor Kanzlei-Siegel">
+            <rect width="40" height="40" rx="8" fill="#FAF9F6"/>
+            <rect x="0.5" y="0.5" width="39" height="39" rx="7.5" stroke="#E2E5E1"/>
+            <path d="M20 5C11.7157 5 5 11.7157 5 20C5 28.2843 11.7157 35 20 35C28.2843 35 35 28.2843 35 20C35 11.7157 28.2843 5 20 5Z" fill="#0F5132" fill-opacity="0.08"/>
+            <path d="M13 11H23L28 16V29H13V11Z" fill="#FFFFFF" stroke="#0F5132" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M23 11V16H28" fill="#EAF4EE" stroke="#0F5132" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="20.5" cy="22.5" r="3" fill="#0F5132"/>
+            <path d="M20.5 24V26.5" stroke="#0F5132" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="20.5" cy="22.5" r="1.2" fill="#FFFFFF"/>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-name">BelegTresor</span>
+          <span class="brand-sub">E-Rechnungs-Auditor · ZUGFeRD-Trojaner-Schutz · DATEV EXTF 700</span>
+        </div>
+      </a>
+
+      <nav class="topbar-nav" aria-label="Ratgeber &amp; Dokumentation">
+        <a href="zugferd-trojaner-pruefen.html" class="nav-link">ZUGFeRD-Trojaner</a>
+        <a href="xrechnung-fehler-br-de-15-br-co-15.html" class="nav-link">KoSIT-Fehler</a>
+        <a href="xrechnung-datev-extf-700.html" class="nav-link">DATEV EXTF-700</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <span class="trust-pill" title="Erzwungen durch Content-Security-Policy connect-src 'none'. 0 Bytes Upload.">
+          <span class="trust-dot" aria-hidden="true"></span>
+          <span>100 % Lokal<span class="trust-pill-sub"> · 0 Bytes Upload</span></span>
+        </span>
+        <a href="index.html" class="btn btn-primary btn-sm">Zum Scanner</a>
+        <button type="button" id="themeToggleBtn" class="btn btn-sm" aria-label="Farbschema umschalten">
+          <span class="theme-icon-dark" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></span>
+          <span class="theme-icon-light" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
+          <span class="sr-only">Hell-/Dunkelmodus wechseln</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="guide-page">
+    <a href="index.html" class="guide-breadcrumb">← Zurück zum BelegTresor E-Rechnungs-Prüfstand</a>
+
+    <section class="guide-hero">
+      <div class="guide-badge">PDF/A-3 Analyse · Factur-X &amp; ZUGFeRD 2.x</div>
+      <h1 class="guide-title">ZUGFeRD XML aus PDF auslesen &amp; auf IBAN-Manipulation prüfen</h1>
+      <p class="guide-lead">
+        Jede ZUGFeRD- oder Factur-X-Rechnung verbirgt im Inneren der PDF-Datei den steuerlich maßgeblichen XML-Datensatz (<code>factur-x.xml</code>). Lesen Sie diesen Datensatz mit BelegTresor sofort lokal im Browser aus und schützen Sie Ihre Zahlungsläufe vor verdeckten IBAN- und Betragsmanipulationen.
+      </p>
+      <div class="guide-tldr">
+        <strong>Was BelegTresor in 5 Sekunden für Sie leistet:</strong> Legen Sie eine ZUGFeRD-PDF-Rechnung im Browser ab. BelegTresor extrahiert sofort die eingebettete XML-Datei, stellt Druck-PDF und XML-Wahrheit direkt im <strong>Split-Screen</strong> gegenüber, schlägt bei abweichender IBAN oder Rechnungssumme roten Alarm und sperrt manipulierte Belege automatisch für den DATEV-Export — <strong>100 % lokal mit 0 Bytes Upload</strong>.
+      </div>
+      <div class="guide-hero-actions">
+        <a href="index.html" class="btn btn-primary">ZUGFeRD-PDF jetzt lokal auslesen</a>
+        <a href="index.html?demo=1" class="btn">Split-Screen Trojaner-Demo ansehen</a>
+      </div>
+    </section>
+
+    <article class="guide-card">
+      <h2>So lesen Sie ZUGFeRD-XML in 3 Schritten sicher aus der PDF-Datei aus</h2>
+      <p>
+        Statt manuell im PDF-Viewer nach Dateianhängen zu suchen und unleserliches XML zeilenweise mit dem Rechnungsbild zu vergleichen, automatisiert BelegTresor die komplette Kanzleiprüfung:
+      </p>
+      <div class="guide-steps">
+        <div class="guide-step-card">
+          <span class="guide-step-num">1</span>
+          <h3 class="guide-step-title">PDF/A-3 einwerfen</h3>
+          <p>Ziehen Sie einzelne ZUGFeRD-/Factur-X-PDFs oder den kompletten Eingangsordner in BelegTresor — es findet keinerlei Server-Übertragung statt.</p>
+        </div>
+        <div class="guide-step-card">
+          <span class="guide-step-num">2</span>
+          <h3 class="guide-step-title">XML automatisch extrahieren</h3>
+          <p>BelegTresor entpackt die komprimierte <code>factur-x.xml</code> bzw. <code>zugferd-invoice.xml</code> lokal im Speicher und prüft das EN-16931-Schema.</p>
+        </div>
+        <div class="guide-step-card">
+          <span class="guide-step-num">3</span>
+          <h3 class="guide-step-title">IBAN &amp; Betrag abgleichen</h3>
+          <p>Druck-PDF und steuerliches XML erscheinen nebeneinander. Abweichungen werden rot markiert; geprüfte Belege sind direkt DATEV-bereit.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="guide-card">
+      <h2>Warum das bloße Auslesen der XML-Datei nicht genügt: Das Risiko der zwei Wahrheiten</h2>
+      <p>
+        Hybride E-Rechnungen nach dem Standard PDF/A-3 enthalten sowohl ein sichtbares Dokumentenbild als auch einen strukturierten XML-Anhang. Weil gemäß <strong>BMF-Schreiben zur E-Rechnung</strong> im Zweifel der XML-Datensatz steuerlich verbindlich ist, entsteht bei jeder ungeprüften ZUGFeRD-Rechnung eine gefährliche Blindstelle:
+      </p>
+      <ul>
+        <li><strong>Sichtprüfung täuscht Sicherheit vor:</strong> Im PDF stehen der gewohnte Rechnungsbetrag (<span class="num">1.190,00 €</span>) und die bekannte Hausbank-IBAN Ihres Lieferanten.</li>
+        <li><strong>Versteckte XML-Manipulation:</strong> Im eingebetteten XML wurden heimlich ein höherer Zahlbetrag (<span class="num">4.760,00 €</span>) oder eine fremde Empfänger-IBAN hinterlegt.</li>
+        <li><strong>Vollautomatischer Schaden:</strong> ERP-Systeme, DATEV Unternehmen online oder Banking-Importe übernehmen ausschließlich die XML-Daten — das Geld fließt unbemerkt ab.</li>
+      </ul>
+      <div class="guide-callout alert">
+        <strong>Typisches Warnsignal in der Buchhaltung:</strong> Ein Lieferant meldet sich Wochen später wegen einer angeblich offenen Rechnung, obwohl Ihr Zahllauf längst ausgeführt wurde — oder die USt-IdNr. im XML fehlt und gefährdet bei der Betriebsprüfung den Vorsteuerabzug (§ 15 UStG).
+      </div>
+    </article>
+
+    <article class="guide-card">
+      <h2>Übersicht: Eingebettete ZUGFeRD-Dateinamen &amp; gültige Profile</h2>
+      <p>
+        Je nach Version (ZUGFeRD 1.0, ZUGFeRD 2.x, Factur-X 1.0) trägt das eingebettete XML unterschiedliche Dateinamen und Detailgrade. BelegTresor erkennt alle gängigen Varianten zuverlässig:
+      </p>
+
+      <div class="guide-table-wrap" tabindex="0" role="region" aria-label="Übersicht der ZUGFeRD und Factur-X Profile">
+        <table class="guide-table">
+          <thead>
+            <tr>
+              <th scope="col">Standard / Profil</th>
+              <th scope="col">Üblicher XML-Dateiname</th>
+              <th scope="col">E-Rechnung nach § 14 UStG?</th>
+              <th scope="col">Praxis-Hinweis</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">ZUGFeRD 2.x EN 16931 (COMFORT)</th>
+              <td class="mono">factur-x.xml</td>
+              <td><strong>Ja (vollständig zulässig)</strong></td>
+              <td>Regelfall im deutschen B2B-Geschäftsverkehr</td>
+            </tr>
+            <tr>
+              <th scope="row">ZUGFeRD 2.x EXTENDED</th>
+              <td class="mono">factur-x.xml</td>
+              <td><strong>Ja (vollständig zulässig)</strong></td>
+              <td>Erweiterte Branchen- &amp; Positionsdaten</td>
+            </tr>
+            <tr>
+              <th scope="row">ZUGFeRD 2.x XRECHNUNG</th>
+              <td class="mono">xrechnung.xml / factur-x.xml</td>
+              <td><strong>Ja (inkl. B2G-Behörden)</strong></td>
+              <td>Erfüllt nationale KoSIT-Regeln (z. B. Leitweg-ID)</td>
+            </tr>
+            <tr>
+              <th scope="row">ZUGFeRD 2.x BASIC</th>
+              <td class="mono">factur-x.xml</td>
+              <td>Bedingt (nur bei einfachen Rechnungen)</td>
+              <td>Enthält reduzierte Positionsangaben</td>
+            </tr>
+            <tr>
+              <th scope="row">MINIMUM / BASIC WL</th>
+              <td class="mono">factur-x.xml</td>
+              <td class="mismatch-cell">Nein (keine vollständige E-Rechnung)</td>
+              <td>Nur Buchungshilfe ohne Einzelpositionen — Vorsteuer prüfen</td>
+            </tr>
+            <tr>
+              <th scope="row">ZUGFeRD 1.0 (Altformat)</th>
+              <td class="mono">ZUGFeRD-invoice.xml</td>
+              <td class="mismatch-cell">Veraltet (nicht EN-16931-konform)</td>
+              <td>Sollte durch ZUGFeRD 2.x ersetzt werden</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="guide-callout ok">
+        <strong>Volle Transparenz bis in die Rohdaten:</strong> In BelegTresor können Sie neben der übersichtlichen Split-Screen-Prüfung jederzeit auch den ausgelesenen Original-XML-Quelltext sowie den aus dem Druck-PDF erkannten Klartext direkt im Detailbericht aufklappen und nachvollziehen.
+      </div>
+    </article>
+
+    <section class="guide-faq" aria-labelledby="faqHeading">
+      <h2 id="faqHeading">Häufige Fragen zum Auslesen von ZUGFeRD-XML aus PDF</h2>
+      <details open>
+        <summary>Woran erkenne ich, ob eine PDF-Rechnung ein ZUGFeRD-XML enthält?</summary>
+        <div class="guide-faq-answer">
+          <p>Auf den ersten Blick sieht eine ZUGFeRD-Rechnung wie eine gewöhnliche PDF-Datei aus. Erst durch das Auslesen der PDF/A-3-Anlagen wird sichtbar, ob eine strukturierte XML-Datei wie <code>factur-x.xml</code>, <code>zugferd-invoice.xml</code> oder <code>xrechnung.xml</code> eingebettet ist. BelegTresor erkennt eingebettete XML-Daten automatisch beim Ablegen der PDF-Datei.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Warum reicht es nicht aus, die XML-Datei nur manuell über das Büroklammer-Symbol in Adobe Reader zu öffnen?</summary>
+        <div class="guide-faq-answer">
+          <p>Das manuelle Öffnen der Anlage zeigt nur unübersichtlichen XML-Code und führt keinen Abgleich mit dem gedruckten PDF durch. Abweichende IBANs oder manipulierte Bruttobeträge (ZUGFeRD-Trojaner) werden dabei leicht übersehen. BelegTresor übernimmt den Cent-genauen Split-Screen-Vergleich vollautomatisch.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Welches ZUGFeRD-Profil genügt der deutschen B2B-E-Rechnungspflicht?</summary>
+        <div class="guide-faq-answer">
+          <p>Gemäß BMF-Schreiben erfüllen ZUGFeRD 2.x / Factur-X ab dem Profil EN 16931 (COMFORT), EXTENDED sowie das Profil XRECHNUNG die gesetzlichen Anforderungen einer E-Rechnung. Das Profil MINIMUM und BASIC WL reichen allein nicht als vollständige E-Rechnung im Sinne des § 14 UStG aus.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Was passiert, wenn die IBAN im XML von der IBAN im gedruckten PDF abweicht?</summary>
+        <div class="guide-faq-answer">
+          <p>Steuerlich maßgeblich ist gemäß BMF-Verwaltungsauffassung der XML-Datensatz. Gleichzeitig deutet eine abweichende IBAN stark auf eine manipulierte Rechnung (ZUGFeRD-Trojaner) hin. BelegTresor löst sofort einen roten Trojaner-Alarm aus, zeigt beide Kontoverbindungen direkt nebeneinander an und sperrt den Beleg für den DATEV-Export.</p>
+        </div>
+      </details>
+    </section>
+
+    <section class="cta-box">
+      <h3>ZUGFeRD-PDF jetzt lokal auslesen &amp; auf IBAN-Manipulation prüfen</h3>
+      <p>
+        Überzeugen Sie sich in wenigen Sekunden: Testen Sie die integrierte Trojaner-Demo im Split-Screen oder werfen Sie Ihre eigenen ZUGFeRD-Eingangsrechnungen direkt in den 100 % netzwerkfreien Browser-Prüfstand.
+      </p>
+      <div class="cta-actions">
+        <a href="index.html?demo=1" class="btn btn-primary">Split-Screen Trojaner-Demo starten</a>
+        <a href="index.html" class="btn">Eigene ZUGFeRD-PDFs kostenlos prüfen</a>
+      </div>
+    </section>
+
+    <section class="related-guides" aria-labelledby="relatedHeading">
+      <h2 id="relatedHeading">Weitere Kanzlei-Ratgeber rund um E-Rechnungen</h2>
+      <div class="related-guides-grid">
+        <a href="zugferd-trojaner-pruefen.html" class="related-guide-link">
+          <span class="related-guide-kicker">Betrugsabwehr</span>
+          <span class="related-guide-title">Der ZUGFeRD-Trojaner im Detail</span>
+          <span class="related-guide-desc">Warum klassische Virenscanner Diskrepanzen zwischen PDF und XML nicht erkennen.</span>
+        </a>
+        <a href="xrechnung-viewer-kostenlos-online.html" class="related-guide-link">
+          <span class="related-guide-kicker">XRechnung Viewer</span>
+          <span class="related-guide-title">XRechnung XML kostenlos anzeigen</span>
+          <span class="related-guide-desc">Reine CII- und UBL-Dateien ohne Cloud-Upload lesbar machen und drucken.</span>
+        </a>
+        <a href="xrechnung-datev-extf-700.html" class="related-guide-link">
+          <span class="related-guide-kicker">DATEV-Workflow</span>
+          <span class="related-guide-title">E-Rechnungen nach DATEV EXTF-700</span>
+          <span class="related-guide-desc">Geprüfte Belege als Buchungsstapel (SKR03/SKR04) und ZIP v6 exportieren.</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-row">
+      <div>
+        <strong>BelegTresor</strong> · 100 % lokale E-Rechnungsverarbeitung ohne Server-Upload (technisch verifizierbar via Browser-CSP <span class="mono">connect-src 'none'</span>)
+      </div>
+      <div>
+        Standards: EN 16931 · ZUGFeRD 2.x / Factur-X · XRechnung 3.0 (CII &amp; UBL) · DATEV EXTF 700 v13 &amp; XML v6
+      </div>
+    </div>
+    <nav class="footer-guides-row" aria-label="Alle Kanzlei-Ratgeber">
+      <span class="footer-guides-label">Kanzlei-Ratgeber:</span>
+      <a href="xrechnung-viewer-kostenlos-online.html">XRechnung Viewer</a>
+      <a href="zugferd-xml-aus-pdf-extrahieren.html">ZUGFeRD XML extrahieren</a>
+      <a href="zugferd-trojaner-pruefen.html">ZUGFeRD-Trojaner erkennen</a>
+      <a href="xrechnung-fehler-br-de-15-br-co-15.html">KoSIT BR-DE-15 / BR-CO-15</a>
+      <a href="xrechnung-datev-extf-700.html">DATEV EXTF-700 Export</a>
+      <a href="datev-buchungsstapel-importfehler-beheben.html">DATEV Importfehler &amp; CP1252</a>
+    </nav>
+    <div class="footer-row footer-secondary">
+      <div>
+        © 2026 BelegTresor · Ein Dienst der Santoro Capital UG (haftungsbeschränkt) <span class="sr-only">Operated by Santoro Capital UG (haftungsbeschränkt)</span>
+      </div>
+      <nav class="footer-nav" aria-label="Schnellzugriff und Rechtliches">
+        <a href="index.html">Zum Scanner</a>
+        <a href="index.html?demo=1">Live-Demo</a>
+        <a href="impressum.html">Impressum &amp; Datenschutz</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    const themeBtn = document.getElementById('themeToggleBtn');
+    if (themeBtn) {
+      themeBtn.addEventListener('click', () => {
+        const meta = document.querySelector('meta[name="color-scheme"]');
+        const curr = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        const next = curr === 'dark' ? 'light' : 'dark';
+        if (meta) meta.content = next;
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('color-scheme', next); } catch {}
+      });
+    }
+  </script>
+</body>
+</html>
