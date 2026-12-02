@@ -168,7 +168,10 @@ Getestete Szenarien:
   * Kompletter DATEV `EXTF_Buchungsstapel.csv` Download (Format 700 v13)
   * Vollständiges `DATEV_Belegpaket.zip` inklusive `document.xml` v6 für DATEV Unternehmen online
   * 100 % offline verifiziert über WebCrypto Ed25519 (kein Lizenzserver erforderlich)
-  * Abrechnung sicher über Merchant of Record (Gumroad / Santoro Capital UG)
+  * Abrechnung sicher über Merchant of Record: [BelegTresor Pro auf Gumroad kaufen](https://santorocapital.gumroad.com/l/belegtresor-pro)
+  * **2-Schritt-Offline-Aktivierung:**
+    1. Gumroad-Lizenzschlüssel (`XXXX-XXXX-XXXX-XXXX`) aus der Kaufbestätigung einmalig im [BelegTresor Aktivierungsportal](https://colony-gumroad-hub.andreas-santoro.workers.dev/activate?product=belegtresor-pro) in einen kryptografisch signierten Offline-`BTPRO-...`-Schlüssel umwandeln.
+    2. Erzeugten `BTPRO-...`-Schlüssel in der Web-App einfügen und dauerhaft offline freischalten. BelegTresor bleibt garantiert netzwerkfrei (`connect-src 'none'`, 0 Bytes Upload).
 
 ---
 
