@@ -1,0 +1,192 @@
+<svg width="640" height="400" viewBox="0 0 640 400" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="BelegTresor Visuelle Belegprüfung &amp; ZUGFeRD-Trojaner Erkennung">
+  <defs>
+    <!-- Soft shadow filters -->
+    <filter id="panelShadow" x="14" y="16" width="612" height="376" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#182026" flood-opacity="0.06"/>
+      <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#182026" flood-opacity="0.04"/>
+    </filter>
+    <filter id="loupeShadow" x="270" y="70" width="100" height="135" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0F5132" flood-opacity="0.25"/>
+    </filter>
+    <filter id="alertShadow" x="14" y="244" width="612" height="110" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#B42318" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- Background Canvas: Warm Archival Paper -->
+  <rect width="640" height="400" rx="12" fill="#FAF9F6"/>
+  <rect x="0.5" y="0.5" width="639" height="399" rx="11.5" stroke="#E2E5E1"/>
+
+  <!-- Archival Ledger Grid Reference Lines -->
+  <line x1="24" y1="16" x2="616" y2="16" stroke="#E2E5E1" stroke-dasharray="2 4"/>
+  <line x1="24" y1="390" x2="616" y2="390" stroke="#E2E5E1" stroke-dasharray="2 4"/>
+
+  <!-- ====================================================================== -->
+  <!-- LEFT PANEL: SICHTBARES DRUCK-PDF (RECHNUNGSSPALTUNG) -->
+  <!-- ====================================================================== -->
+  <g id="leftPdfPanel">
+    <rect x="24" y="24" width="276" height="216" rx="8" fill="#FFFFFF" stroke="#CCD1CA"/>
+    
+    <!-- Header Bar -->
+    <path d="M24 32 C24 27.58 27.58 24 32 24 H292 C296.42 24 300 27.58 300 24 V54 H24 Z" fill="#F8F9F7"/>
+    <line x1="24" y1="54" x2="300" y2="54" stroke="#E2E5E1"/>
+
+    <!-- Document Checkmark Icon -->
+    <circle cx="42" cy="39" r="9" fill="#EAF4EE" stroke="#0F5132" stroke-width="1.2"/>
+    <path d="M38 39 L41 42 L46 36" stroke="#0F5132" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    
+    <text x="58" y="38" font-family="'Iowan Old Style', Georgia, 'Palatino Linotype', serif" font-size="11" font-weight="700" fill="#182026">SICHTBARES DRUCK-PDF</text>
+    <text x="58" y="49" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="8" font-weight="600" fill="#52606D">RE-2026-1042 · Muster-Lieferant GmbH</text>
+
+    <!-- Table Header -->
+    <rect x="34" y="62" width="256" height="16" fill="#F4F5F2" rx="3"/>
+    <text x="40" y="73" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="8" font-weight="600" fill="#52606D">Position / Leistung</text>
+    <text x="284" y="73" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="8" font-weight="600" fill="#52606D" text-anchor="end">Betrag</text>
+
+    <!-- Table Rows -->
+    <text x="40" y="90" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="8" fill="#182026">IT-Sicherheitsprüfung 2026</text>
+    <text x="284" y="90" font-family="ui-monospace, monospace" font-size="8.5" fill="#182026" text-anchor="end">1.000,00 €</text>
+    <line x1="34" y1="96" x2="290" y2="96" stroke="#F4F5F2"/>
+
+    <text x="40" y="108" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="8" fill="#52606D">19 % Umsatzsteuer</text>
+    <text x="284" y="108" font-family="ui-monospace, monospace" font-size="8.5" fill="#52606D" text-anchor="end">190,00 €</text>
+
+    <!-- Highlighted Total Box -->
+    <rect x="34" y="116" width="256" height="24" rx="4" fill="#F4F5F2" stroke="#E2E5E1"/>
+    <text x="40" y="132" font-family="'Iowan Old Style', Georgia, serif" font-size="9" font-weight="700" fill="#182026">Gesamtbetrag (Druck):</text>
+    <text x="284" y="132" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#182026" text-anchor="end">1.190,00 €</text>
+
+    <!-- Bank Details -->
+    <text x="40" y="156" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="7.5" fill="#7B8A99">Zahlbar an Bankkonto (Druck):</text>
+    <text x="40" y="169" font-family="ui-monospace, monospace" font-size="8.5" font-weight="600" fill="#182026">DE89 3704 0044 0532 0130 00</text>
+
+    <!-- Status Strip -->
+    <rect x="34" y="184" width="256" height="22" rx="4" fill="#EAF4EE" stroke="#B7DFC8"/>
+    <circle cx="44" cy="195" r="3.5" fill="#0F5132"/>
+    <text x="53" y="198" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="8" font-weight="700" fill="#0F5132">Druckbild unverdächtig · Rechnungsprüfung optisch i.O.</text>
+  </g>
+
+  <!-- ====================================================================== -->
+  <!-- RIGHT PANEL: STEUERLICHES XML (EN 16931 FACTUR-X) -->
+  <!-- ====================================================================== -->
+  <g id="rightXmlPanel">
+    <rect x="340" y="24" width="276" height="216" rx="8" fill="#FFFFFF" stroke="#CCD1CA"/>
+
+    <!-- Header Bar -->
+    <path d="M340 32 C340 27.58 343.58 24 348 24 H608 C612.42 24 616 27.58 616 24 V54 H340 Z" fill="#F4F5F2"/>
+    <line x1="340" y1="54" x2="616" y2="54" stroke="#E2E5E1"/>
+
+    <!-- Code Editor Dots -->
+    <circle cx="356" cy="39" r="3.5" fill="#CCD1CA"/>
+    <circle cx="366" cy="39" r="3.5" fill="#CCD1CA"/>
+    <circle cx="376" cy="39" r="3.5" fill="#CCD1CA"/>
+
+    <text x="388" y="42" font-family="ui-monospace, monospace" font-size="9.5" font-weight="600" fill="#52606D">factur-x.xml · EN 16931</text>
+
+    <!-- XML Lines -->
+    <text x="352" y="72" font-family="ui-monospace, monospace" font-size="8.5" fill="#7B8A99">&lt;<tspan fill="#0F5132">rsm:CrossIndustryInvoice</tspan>&gt;</text>
+    <text x="360" y="87" font-family="ui-monospace, monospace" font-size="8.5" fill="#7B8A99">&lt;<tspan fill="#52606D">ram:ID</tspan>&gt;<tspan fill="#182026" font-weight="600">RE-2026-1042</tspan>&lt;/<tspan fill="#52606D">ram:ID</tspan>&gt;</text>
+
+    <!-- Discrepancy Box 1: Amount -->
+    <rect x="350" y="96" width="256" height="34" rx="4" fill="#FEF3F2" stroke="#FECDCA"/>
+    <text x="358" y="109" font-family="ui-monospace, monospace" font-size="8" fill="#7B8A99">&lt;<tspan fill="#B42318" font-weight="600">ram:GrandTotalAmount</tspan>&gt;</text>
+    <text x="368" y="123" font-family="ui-monospace, monospace" font-size="10.5" font-weight="800" fill="#B42318">4.760,00 EUR <tspan font-size="8" font-weight="700">≠ ABWEICHUNG</tspan></text>
+
+    <!-- Discrepancy Box 2: Fraudulent IBAN -->
+    <rect x="350" y="136" width="256" height="34" rx="4" fill="#FEF3F2" stroke="#FECDCA"/>
+    <text x="358" y="149" font-family="ui-monospace, monospace" font-size="8" fill="#7B8A99">&lt;<tspan fill="#B42318" font-weight="600">ram:IBANID</tspan>&gt;</text>
+    <text x="368" y="163" font-family="ui-monospace, monospace" font-size="9" font-weight="700" fill="#B42318">DE02 1203 0000 0000 2020 51</text>
+
+    <!-- Closing tag -->
+    <text x="352" y="184" font-family="ui-monospace, monospace" font-size="8.5" fill="#7B8A99">&lt;/<tspan fill="#0F5132">rsm:CrossIndustryInvoice</tspan>&gt;</text>
+
+    <!-- Status Strip: XML Gilt Steuerlich Warning -->
+    <rect x="350" y="194" width="256" height="22" rx="4" fill="#FEF3F2" stroke="#FECDCA"/>
+    <circle cx="360" cy="205" r="3.5" fill="#B42318"/>
+    <text x="369" y="208" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="8" font-weight="700" fill="#B42318">Steuerlich maßgeblich gem. BMF: Gefahr!</text>
+  </g>
+
+  <!-- ====================================================================== -->
+  <!-- FOREGROUND: EMERALD VAULT LOUPE INSPECTOR BADGE -->
+  <!-- ====================================================================== -->
+  <g id="emeraldVaultLoupe" filter="url(#loupeShadow)">
+    <!-- Loupe Handle pointing down-left -->
+    <line x1="320" y1="135" x2="306" y2="168" stroke="#0F5132" stroke-width="8" stroke-linecap="round"/>
+    <line x1="320" y1="135" x2="306" y2="168" stroke="#0B3D26" stroke-width="3" stroke-linecap="round"/>
+
+    <!-- Precision Loupe Rim & Lens -->
+    <circle cx="320" cy="116" r="28" fill="#FFFFFF" fill-opacity="0.96" stroke="#0F5132" stroke-width="4"/>
+    <circle cx="320" cy="116" r="24.5" fill="none" stroke="#E2E5E1" stroke-width="1"/>
+
+    <!-- Lens Glare -->
+    <path d="M304 102 C310 96 324 96 332 102" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+
+    <!-- In-lens Mismatch Icon -->
+    <text x="320" y="123" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="20" font-weight="900" fill="#B42318" text-anchor="middle">≠</text>
+  </g>
+
+  <!-- ====================================================================== -->
+  <!-- DEDICATED VERMILION TROJANER ALERT CARD (ZERO COLLISION) -->
+  <!-- ====================================================================== -->
+  <g id="trojanerAlertCard" filter="url(#alertShadow)">
+    <rect x="24" y="252" width="592" height="92" rx="8" fill="#FEF3F2" stroke="#FECDCA" stroke-width="1.5"/>
+
+    <!-- Red Alert Header Banner Strip -->
+    <path d="M24 260 C24 255.58 27.58 252 32 252 H608 C612.42 252 616 255.58 616 252 V282 H24 Z" fill="#B42318"/>
+    
+    <!-- Warning Triangle Icon -->
+    <g transform="translate(36, 260)">
+      <polygon points="10,2 19,18 1,18" fill="#FEF3F2"/>
+      <rect x="9.2" y="7" width="1.6" height="5.5" rx="0.8" fill="#B42318"/>
+      <circle cx="10" cy="15" r="1" fill="#B42318"/>
+    </g>
+
+    <!-- Non-colliding Alert Headline (Dedicated Left Span) -->
+    <text x="64" y="272" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" letter-spacing="0.03em">
+      ACHTUNG: ZUGFeRD-TROJANER ERKANNT
+    </text>
+
+    <!-- Dedicated Right Pill Badge (Separated by >140px whitespace!) -->
+    <rect x="432" y="258" width="174" height="20" rx="4" fill="#FFFFFF" fill-opacity="0.22"/>
+    <text x="519" y="271.5" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9" font-weight="700" fill="#FFFFFF" text-anchor="middle">
+      § 203 StGB · EXPORT GESPERRT
+    </text>
+
+    <!-- Discrepancy Comparison Lines Inside Body -->
+    <!-- Line 1: Visible PDF -->
+    <text x="40" y="303" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" font-weight="600" fill="#52606D">
+      Sichtbares PDF (Druck):
+    </text>
+    <text x="176" y="303" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#182026">
+      1.190,00 €
+    </text>
+    <text x="250" y="303" font-family="ui-monospace, monospace" font-size="9" fill="#52606D">
+      IBAN: DE89 3704 0044 ... 0130 00 (München)
+    </text>
+
+    <!-- Line 2: Stealth XML Trojan -->
+    <text x="40" y="326" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" font-weight="700" fill="#B42318">
+      Verstecktes XML (Echt):
+    </text>
+    <text x="176" y="326" font-family="ui-monospace, monospace" font-size="10.5" font-weight="800" fill="#B42318">
+      4.760,00 €
+    </text>
+    <text x="250" y="326" font-family="ui-monospace, monospace" font-size="9" font-weight="700" fill="#B42318">
+      [+3.570,00 €] · IBAN: DE02 1203 ... 2020 51 [SPERRE]
+    </text>
+  </g>
+
+  <!-- ====================================================================== -->
+  <!-- BOTTOM STATUS STRIP: 100% OFFLINE TRUST SEAL -->
+  <!-- ====================================================================== -->
+  <g id="bottomTrustStrip">
+    <rect x="24" y="356" width="592" height="28" rx="6" fill="#FFFFFF" stroke="#E2E5E1"/>
+    <circle cx="38" cy="370" r="4" fill="#0F5132"/>
+    <text x="49" y="373.5" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" font-weight="600" fill="#182026">
+      100 % Lokale Kanzlei-Prüfung · Keine Belegdaten verlassen Ihren Rechner
+    </text>
+    <text x="606" y="373.5" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#0F5132" text-anchor="end">
+      DATEV EXTF 700 gesichert ✓
+    </text>
+  </g>
+</svg>

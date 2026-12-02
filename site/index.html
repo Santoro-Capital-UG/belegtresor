@@ -1,14 +1,20 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' blob: data:; connect-src 'none';">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="light">
   <script>
     try {
-      document.querySelector('meta[name="color-scheme"]').content =
-        localStorage.getItem('color-scheme') ?? 'light dark';
+      const stored = localStorage.getItem('color-scheme');
+      if (stored === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = 'dark';
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else {
+        document.querySelector('meta[name="color-scheme"]').content = 'light';
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
     } catch {}
   </script>
   <title>BelegTresor — Offline E-Rechnungs-Prüfer, ZUGFeRD-Trojaner-Schutz &amp; DATEV-Export</title>
@@ -74,14 +80,20 @@
     <div class="topbar-inner">
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-            <path d="m9 12 2 2 4-4"/>
+          <svg width="34" height="34" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="BelegTresor Kanzlei-Siegel">
+            <rect width="40" height="40" rx="8" fill="#FAF9F6"/>
+            <rect x="0.5" y="0.5" width="39" height="39" rx="7.5" stroke="#E2E5E1"/>
+            <path d="M20 5C11.7157 5 5 11.7157 5 20C5 28.2843 11.7157 35 20 35C28.2843 35 35 28.2843 35 20C35 11.7157 28.2843 5 20 5Z" fill="#0F5132" fill-opacity="0.08"/>
+            <path d="M13 11H23L28 16V29H13V11Z" fill="#FFFFFF" stroke="#0F5132" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M23 11V16H28" fill="#EAF4EE" stroke="#0F5132" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="20.5" cy="22.5" r="3" fill="#0F5132"/>
+            <path d="M20.5 24V26.5" stroke="#0F5132" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="20.5" cy="22.5" r="1.2" fill="#FFFFFF"/>
           </svg>
         </div>
         <div>
-          BelegTresor
-          <span class="brand-sub">E-Rechnung · Trojaner-Schutz · DATEV EXTF</span>
+          <span class="brand-name">BelegTresor</span>
+          <span class="brand-sub">E-Rechnungs-Auditor · ZUGFeRD-Trojaner-Schutz · DATEV EXTF 700</span>
         </div>
       </div>
 
@@ -94,16 +106,16 @@
       <div class="topbar-actions">
         <span class="trust-pill" title="Erzwungen durch Content-Security-Policy connect-src 'none'. Überprüfbar im Browser DevTools Network-Tab: 0 Bytes Upload.">
           <span class="trust-dot" aria-hidden="true"></span>
-          100 % Lokal · 0 Bytes Upload
+          <span>100 % Lokal<span class="trust-pill-sub"> · 0 Bytes Upload</span></span>
         </span>
 
         <button type="button" id="licenseStatusBtn" class="btn btn-sm">
-          🔑 Free · Pro freischalten
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:4px;" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3"/></svg>Free · Pro freischalten
         </button>
 
         <button type="button" id="themeToggleBtn" class="btn btn-sm" aria-label="Farbschema umschalten">
-          <span class="theme-icon-dark" aria-hidden="true">☀️</span>
-          <span class="theme-icon-light" aria-hidden="true">🌙</span>
+          <span class="theme-icon-dark" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></span>
+          <span class="theme-icon-light" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
           <span class="sr-only">Hell-/Dunkelmodus wechseln</span>
         </button>
       </div>
@@ -111,42 +123,83 @@
   </header>
 
   <main class="container">
-    <!-- Hero & Dropzone -->
+    <!-- Hero Above-the-Fold: Swiss 2-Column Prüftisch -->
     <section class="hero" aria-labelledby="heroTitle">
-      <div class="hero-head">
-        <div>
-          <h1 id="heroTitle">E-Rechnungen prüfen, ZUGFeRD-Trojaner entlarven &amp; direkt nach DATEV exportieren</h1>
-          <p>
-            Jede PDF/A-3 (ZUGFeRD / Factur-X) und XRechnung XML (CII &amp; UBL) wird vollständig in Ihrem Browser verarbeitet.
-            Durch strikte <span class="mono">connect-src 'none'</span>-Richtlinie verlassen Ihre Belege niemals Ihren Rechner.
+      <div class="hero-grid">
+        <!-- Left Column: Kanzlei Value Proposition & Immediate Action -->
+        <div class="hero-left">
+          <div class="hero-kicker">Kanzlei-Prüfstand · E-Rechnungs-Sicherheit 2025/2026</div>
+          <h1 id="heroTitle">Manipulierte ZUGFeRD-Rechnungen in 3 Sekunden erkennen. Direkt <span class="no-break">DATEV-fertig</span> buchen.</h1>
+          <p class="hero-lead">
+            Vollständig offline in Ihrem Webbrowser. Kein Cloud-Upload vertraulicher Mandantenbelege — 100 % konform mit DSGVO &amp; § 203 StGB Berufsgeheimnis.
           </p>
-          <div class="feature-chips">
-            <span class="chip">PDF/A-3 FlateDecode XML-Extraktion</span>
-            <span class="chip">ZUGFeRD-Trojaner-Abgleich (PDF vs. XML)</span>
-            <span class="chip">EN-16931 &amp; KoSIT BR-DE / BR-CO</span>
-            <span class="chip">DATEV EXTF 700 (116 Spalten) + ZIP v6</span>
+
+          <!-- Primary Dropzone -->
+          <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="E-Rechnungen (PDF oder XML) hier ablegen oder zum Auswählen klicken">
+            <div class="dropzone-inner">
+              <div class="dropzone-icon-wrap" aria-hidden="true">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                  <path d="M12 18v-6"/>
+                  <path d="m9 15 3-3 3 3"/>
+                </svg>
+              </div>
+              <div class="dropzone-text-group">
+                <div class="dropzone-title">Rechnungen zur Kanzleiprüfung hier ablegen</div>
+                <p class="dropzone-sub">PDF/A-3 (ZUGFeRD / Factur-X) oder XRechnung-XML (.xml) · Auch Monatsstapel mit Mehrfachauswahl</p>
+              </div>
+            </div>
+            <input type="file" id="fileInput" class="sr-only" multiple accept=".pdf,.xml,application/pdf,application/xml,text/xml">
+          </div>
+
+          <!-- 1-Click Fast Trial Button -->
+          <div class="hero-cta-strip">
+            <button type="button" id="loadAllSamplesBtn" class="btn btn-primary btn-cta">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1" style="vertical-align:-2px; margin-right:4px;" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Alle 3 Beispielbelege testen (Inkl. Trojaner-Erkennung)
+            </button>
+            <span class="hero-cta-hint">Sofort im Browser testbar · Keine Registrierung</span>
+          </div>
+        </div>
+
+        <!-- Right Column: Bespoke Hero Visual & Trust Proof -->
+        <div class="hero-right">
+          <div class="hero-visual-card">
+            <img src="./assets/hero-visual.svg" alt="BelegTresor Visuelle Belegprüfung &amp; ZUGFeRD-Trojaner Erkennung" class="hero-visual-img" width="640" height="400" loading="eager">
+            <div class="hero-trust-strip">
+              <div class="trust-item">
+                <span class="trust-check">✓</span>
+                <div>
+                  <strong>0 Bytes Datenübertragung</strong>
+                  <span>Lokal im Browser · Kein Serverkontakt</span>
+                </div>
+              </div>
+              <div class="trust-item">
+                <span class="trust-check">✓</span>
+                <div>
+                  <strong>GoBD &amp; EN 16931 Bericht</strong>
+                  <span>Rechtssichere Vorsteuerprüfung</span>
+                </div>
+              </div>
+              <div class="trust-item">
+                <span class="trust-check">✓</span>
+                <div>
+                  <strong>DATEV EXTF 700 Export</strong>
+                  <span>116 Spalten für SKR03 &amp; SKR04</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
-      <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="E-Rechnungen (PDF oder XML) hier ablegen oder zum Auswählen klicken">
-        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--brand);" aria-hidden="true">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-          <polyline points="17 8 12 3 7 8"/>
-          <line x1="12" y1="3" x2="12" y2="15"/>
-        </svg>
-        <div class="dropzone-title">ZUGFeRD-PDFs oder XRechnung-XMLs hier ablegen</div>
-        <p class="dropzone-sub">Einzelbeleg oder kompletter Monats-Stapel (Mehrfachauswahl möglich · .pdf &amp; .xml)</p>
-        <input type="file" id="fileInput" class="sr-only" multiple accept=".pdf,.xml,application/pdf,application/xml,text/xml">
-      </div>
-
-      <!-- 1-Click Real Offline Test Samples -->
+      <!-- 1-Click Real Offline Test Samples Cards Grid -->
       <div class="samples-section">
         <div class="samples-header">
-          <h2>Sofort testen mit 3 echten Beispieldateien (100 % offline gebündelt)</h2>
-          <button type="button" id="loadAllSamplesBtn" class="btn btn-sm">
-            ⚡ Alle 3 als Monats-Stapel laden
-          </button>
+          <div>
+            <h2 class="samples-title">Reale Belegbeispiele zum sofortigen Ausprobieren</h2>
+            <p class="samples-sub">Drei typische Kanzleifälle direkt integriert — klicken Sie auf ein Beispiel für den vollständigen Prüfbericht.</p>
+          </div>
         </div>
         <div id="samplesGrid" class="samples-grid"></div>
       </div>
@@ -257,6 +310,89 @@
         </div>
       </section>
     </div>
+
+    <!-- Kanzlei Workflow: 3 Simple Steps -->
+    <section class="workflow-section" aria-labelledby="workflowTitle">
+      <div class="workflow-header">
+        <div class="hero-kicker">Kanzlei-Ablauf</div>
+        <h2 id="workflowTitle" class="workflow-title">So sichert BelegTresor Ihre E-Rechnungsprozesse in 3 Schritten</h2>
+        <p class="workflow-sub">Keine Installation, keine Cloud-Anbindung vertraulicher Daten — sofort einsatzbereit im Webbrowser.</p>
+      </div>
+      <div class="workflow-grid">
+        <div class="workflow-card">
+          <div class="step-num">1</div>
+          <h3 class="step-title">Belege lokal ablegen</h3>
+          <p class="step-desc">ZUGFeRD-PDFs oder XRechnungen per Drag &amp; Drop hineinziehen. Einzelbelege oder ganzer Kanzlei-Monatsstapel — Ihre Dokumente verlassen niemals Ihren Rechner.</p>
+        </div>
+        <div class="workflow-card">
+          <div class="step-num">2</div>
+          <h3 class="step-title">Trojaner- &amp; KoSIT-Prüfung</h3>
+          <p class="step-desc">Automatischer 3-Wege-Abgleich: Sichtbares PDF wird gegen eingebettetes XML und KoSIT-Regeln geprüft. Manipulierte IBANs oder Beträge werden sofort als roter Alarm gestoppt.</p>
+        </div>
+        <div class="workflow-card">
+          <div class="step-num">3</div>
+          <h3 class="step-title">DATEV-fertig buchen</h3>
+          <p class="step-desc">Geprüfter 116-Spalten EXTF 700 Buchungsstapel (SKR03 / SKR04) und Belegpaket-ZIP mit <span class="mono">document.xml</span> v6 direkt in DATEV Rechnungswesen einlesen.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Transparent Free vs Pro Pricing Comparison -->
+    <section class="pricing-section" id="pricingSection" aria-labelledby="pricingTitle">
+      <div class="pricing-header">
+        <div class="hero-kicker">Transparente Kanzlei-Lizenz</div>
+        <h2 id="pricingTitle" class="pricing-title">Volle Sicherheit für Ihre Kanzlei — kalkulierbar &amp; fair</h2>
+        <p class="pricing-sub">Dauerhaft kostenlose Einzelprüfung oder professionelle Jahreslizenz für die Kanzleipraxis.</p>
+      </div>
+
+      <div class="pricing-grid">
+        <!-- Free Tier -->
+        <div class="pricing-card free-card">
+          <div class="pricing-card-head">
+            <span class="badge badge-info">Dauerhaft kostenlos</span>
+            <h3 class="pricing-tier-name">BelegTresor Free</h3>
+            <div class="pricing-price"><span class="price-val">0 €</span> <span class="price-period">/ dauerhaft</span></div>
+            <p class="pricing-card-desc">Ideal zur spontanen Einzelprüfung verdächtiger Eingangsbelege und zum Kennenlernen der Schutzmechanismen.</p>
+          </div>
+          <ul class="pricing-features">
+            <li><span class="p-check">✓</span> <strong>Vollständige ZUGFeRD-Trojaner-Erkennung</strong> (IBAN- &amp; Betragsabgleich)</li>
+            <li><span class="p-check">✓</span> <strong>KoSIT- &amp; EN-16931-Validierung</strong> (BR-DE-15, BR-CO-15 u.v.m.)</li>
+            <li><span class="p-check">✓</span> <strong>Unbegrenzte Einzelbeleg-Prüfung</strong></li>
+            <li><span class="p-check">✓</span> <strong>100 % lokal im Browser</strong> (0 Bytes Server-Upload)</li>
+            <li><span class="p-check">✓</span> 3-Zeilen DATEV EXTF-700 Vorschau</li>
+            <li class="p-muted"><span class="p-cross">✕</span> Monatsstapel-Massenexport (CSV &amp; ZIP)</li>
+          </ul>
+          <div class="pricing-card-action">
+            <button type="button" class="btn btn-secondary w-100" onclick="document.getElementById('dropzone').scrollIntoView({behavior:'smooth'})">Kostenlos nutzen</button>
+          </div>
+        </div>
+
+        <!-- Pro Tier -->
+        <div class="pricing-card pro-card">
+          <div class="pricing-badge-popular">Empfehlung für Steuerberater &amp; Kanzleien</div>
+          <div class="pricing-card-head">
+            <span class="badge badge-ok">Voller Funktionsumfang</span>
+            <h3 class="pricing-tier-name">BelegTresor Pro</h3>
+            <div class="pricing-price"><span class="price-val">24 €</span> <span class="price-period">/ Jahr (zzgl. MwSt.)</span></div>
+            <p class="pricing-card-desc">Für Kanzleien und Mandanten-Buchhaltungen: Komplette Monatsstapel direkt DATEV-fertig exportieren.</p>
+          </div>
+          <ul class="pricing-features">
+            <li><span class="p-check">✓</span> <strong>Alles aus Free</strong> inklusive</li>
+            <li><span class="p-check">✓</span> <strong>Unbegrenzte Monatsstapel</strong> (hunderte Belege im Batch prüfen)</li>
+            <li><span class="p-check">✓</span> <strong>Voller 116-Spalten DATEV EXTF 700 CSV-Export</strong> (SKR03 &amp; SKR04, CP1252)</li>
+            <li><span class="p-check">✓</span> <strong>Komplettes DATEV Belegpaket-ZIP</strong> inkl. <span class="mono">document.xml</span> v6 &amp; Beleglinks</li>
+            <li><span class="p-check">✓</span> <strong>Trojaner-Sperre:</strong> Manipulierte Belege werden automatisch vom DATEV-Export ausgeschlossen</li>
+            <li><span class="p-check">✓</span> <strong>Offline-Jahreslizenz</strong> — keine Cloud-Abfrage, kein Kündigungsstress</li>
+          </ul>
+          <div class="pricing-card-action">
+            <button type="button" id="openPricingProBtn" class="btn btn-primary btn-cta w-100">
+              BelegTresor Pro freischalten (24 € / Jahr)
+            </button>
+            <div class="pricing-guarantee">Sofortige Bereitstellung · Kaufabwicklung über Santoro Capital UG via Gumroad</div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Native Modal Dialog for Offline Ed25519 Pro License -->
@@ -273,7 +409,7 @@
 
       <div>
         <p style="margin:0 0 8px; font-size:0.9rem;">
-          <strong>Einmalig 24 € / Jahr (Merchant of Record via Gumroad)</strong> — kein Cloud-Konto, keine Server-Abfrage, 100 % kryptografische Ed25519-Offline-Prüfung direkt im Browser:
+          <strong>24 € / Jahr (Merchant of Record via Gumroad)</strong> — kein Cloud-Konto, keine Server-Abfrage, 100 % kryptografisch signierte Offline-Lizenz direkt im Browser:
         </p>
         <ul class="pro-list">
           <li>Unbegrenzter Monats-Stapel (hunderte ZUGFeRD-PDFs &amp; XRechnungen gleichzeitig)</li>
@@ -285,7 +421,7 @@
 
       <div style="margin: 14px 0; text-align: center;">
         <a id="buyLicenseLink" href="https://santorocapital.gumroad.com/l/belegtresor-pro" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="display:inline-flex; align-items:center; justify-content:center; gap:8px; text-decoration:none; width:100%; padding:10px 16px; font-weight:600;">
-          🛒 BelegTresor Pro auf Gumroad freischalten (24 € / Jahr)
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:4px;" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>BelegTresor Pro auf Gumroad freischalten (24 € / Jahr)
         </a>
         <div style="font-size:0.75rem; color:var(--text-faint); margin-top:6px;">
           Sofortige Lizenzschlüssel-Lieferung per E-Mail &amp; Bildschirm via Gumroad (Santoro Capital UG).
@@ -294,11 +430,12 @@
 
       <div style="margin: 14px 0; padding: 12px 14px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 0.85rem; line-height: 1.45;">
         <div style="font-weight: 600; color: var(--text); margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
-          <span>🔑</span> <span>Aktivierung in 2 einfachen Schritten:</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3"/></svg>
+          <span>Aktivierung in 2 einfachen Schritten:</span>
         </div>
         <ol style="margin: 0; padding-left: 18px; color: var(--text-muted);">
           <li style="margin-bottom: 6px;">
-            Gumroad-Key (<span class="mono">XXXX-XXXX-XXXX-XXXX</span>) aus der Kauf-E-Mail einmalig auf <a href="https://colony-gumroad-hub.andreas-santoro.workers.dev/activate?product=belegtresor-pro" target="_blank" rel="noopener" style="color: var(--brand); font-weight: 600; text-decoration: underline;">https://colony-gumroad-hub.andreas-santoro.workers.dev/activate?product=belegtresor-pro</a> in deinen Offline-<span class="mono">BTPRO-...</span>-Schlüssel umwandeln (hält BelegTresor 100&nbsp;% netzwerkfrei <span class="mono">connect-src 'none'</span>).
+            Gumroad-Key (<span class="mono">XXXX-XXXX-XXXX-XXXX</span>) aus der Kauf-E-Mail einmalig auf <a href="https://colony-gumroad-hub.andreas-santoro.workers.dev/activate?product=belegtresor-pro" target="_blank" rel="noopener" style="color: var(--brand); font-weight: 600; text-decoration: underline;">https://colony-gumroad-hub.andreas-santoro.workers.dev/activate?product=belegtresor-pro</a> in Ihren Offline-<span class="mono">BTPRO-...</span>-Schlüssel umwandeln (hält BelegTresor 100&nbsp;% netzwerkfrei <span class="mono">connect-src 'none'</span>).
           </li>
           <li>
             Erzeugten <span class="mono">BTPRO-...</span>-Schlüssel unten einfügen und dauerhaft offline freischalten.
@@ -326,7 +463,7 @@
   <footer class="site-footer">
     <div class="footer-row">
       <div>
-        <strong>BelegTresor</strong> · 100 % clientseitige E-Rechnungsverarbeitung ohne Server-Upload · Verifizierbar via CSP <span class="mono">connect-src 'none'</span>
+        <strong>BelegTresor</strong> · 100 % lokale E-Rechnungsverarbeitung ohne Server-Upload (technisch verifizierbar via Browser-CSP <span class="mono">connect-src 'none'</span>)
       </div>
       <div>
         Standards: EN 16931 · ZUGFeRD 2.x / Factur-X · XRechnung 3.0 (CII &amp; UBL) · DATEV EXTF 700 v13 &amp; XML v6
@@ -334,7 +471,7 @@
     </div>
     <div class="footer-row footer-secondary">
       <div>
-        © 2026 BelegTresor · Operated by Santoro Capital UG (haftungsbeschränkt)
+        © 2026 BelegTresor · Ein Dienst der Santoro Capital UG (haftungsbeschränkt) <span class="sr-only">Operated by Santoro Capital UG (haftungsbeschränkt)</span>
       </div>
       <nav class="footer-nav" aria-label="Unterseiten und Rechtliches">
         <a href="zugferd-trojaner-pruefen.html">ZUGFeRD-Trojaner erkennen</a>

@@ -158,7 +158,7 @@ function updateLicenseUI() {
 
   if (state.license.pro) {
     pill.className = 'btn btn-ok btn-sm';
-    pill.innerHTML = '✓ Pro aktiv (Offline-Lizenz)';
+    pill.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:4px;" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>Pro aktiv (Offline-Lizenz)';
     proBanner.classList.remove('hidden');
     proBanner.innerHTML =
       `Aktivierte Offline-Lizenz: <strong>${esc(state.license.payload?.edition || 'BelegTresor Pro')}</strong> ` +
@@ -167,7 +167,7 @@ function updateLicenseUI() {
     exportHint.textContent = 'Pro aktiv: Unbegrenzter Monats-Stapel, voller EXTF-700-CSV- & Belegpaket-ZIP-Download freigeschaltet.';
   } else {
     pill.className = 'btn btn-sm';
-    pill.innerHTML = '🔑 Free · Pro freischalten';
+    pill.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:4px;" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3"/></svg>Free · Pro freischalten';
     proBanner.classList.add('hidden');
     removeBtn.classList.add('hidden');
     exportHint.textContent = 'Kostenlos: Einzelprüfung, Trojaner-Check, KoSIT-Debugger & 3-Zeilen DATEV-Vorschau. Voller CSV- & ZIP-Download mit Pro (24 €).';
@@ -732,10 +732,13 @@ function init() {
   });
 
   // License Dialog Controls
-  document.getElementById('licenseStatusBtn').addEventListener('click', () => {
+  const openProDialog = () => {
     document.getElementById('licenseFeedback').className = 'status-msg hidden';
     proDialog.showModal();
-  });
+  };
+
+  document.getElementById('licenseStatusBtn').addEventListener('click', openProDialog);
+  document.getElementById('openPricingProBtn')?.addEventListener('click', openProDialog);
 
   document.getElementById('verifyLicenseBtn').addEventListener('click', async () => {
     const input = document.getElementById('licenseKeyInput');
