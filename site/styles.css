@@ -4065,6 +4065,614 @@ body.has-files:not(.reveal-landing-sections) .landing-below-fold {
 }
 
 /* ==========================================================================
+   KANZLEI INTERACTIVE MINI-TOOLS & FOOTER PRÜFER-ROW (v3.1)
+   100 % Browser-Local · Zero External Dependencies · Zero 390px Overflow
+   ========================================================================== */
+
+/* Footer Mini-Row: Kostenlose Kanzlei-Prüfer (compact 1-line bar on desktop) */
+.footer-tools-row {
+  max-width: 960px;
+  margin: 14px auto 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 0.81rem;
+}
+
+.footer-tools-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+
+.footer-tools-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+}
+
+.footer-tools-list a {
+  font-size: 0.81rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.footer-tools-list a:hover,
+.footer-tools-list a[aria-current="page"] {
+  color: var(--brand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Tool-First Hero Workbench (interactive tool visible above the fold) */
+.guide-hero.tool-hero {
+  padding: 24px 28px 24px;
+}
+
+.tool-hero .guide-title {
+  font-size: clamp(1.52rem, 2.7vw, 1.94rem);
+  text-wrap: balance;
+  margin-bottom: 8px;
+}
+
+.tool-hero .guide-lead {
+  font-size: 0.96rem;
+  line-height: 1.56;
+  max-width: 72ch;
+}
+
+.tool-workbench {
+  margin-top: 18px;
+  padding: 18px 20px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.tool-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.tool-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+.tool-hint {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.tool-input-row {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+  flex-wrap: wrap;
+}
+
+.tool-input {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  min-height: 44px;
+  padding: 9px 12px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-size: max(1rem, 1em);
+  line-height: 1.35;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tool-input-row .tool-input {
+  flex: 1 1 260px;
+  width: auto;
+}
+
+.tool-input:focus-visible {
+  border-color: var(--brand);
+  outline: 2px solid color-mix(in srgb, var(--brand) 28%, transparent);
+  outline-offset: 0;
+}
+
+.tool-input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.tool-input-row .btn {
+  min-height: 44px;
+  padding: 0 18px;
+  white-space: nowrap;
+}
+
+.tool-samples {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin-top: 11px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.tool-sample-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  text-decoration: none;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.tool-sample-link:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+  background: var(--brand-soft);
+  text-decoration: none;
+}
+
+/* Result Panels & Tabular Readout Grids */
+.tool-result {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 0.89rem;
+  line-height: 1.52;
+}
+
+.tool-result.is-ok {
+  background: var(--ok-bg);
+  border-color: var(--ok-border);
+  border-left: 3.5px solid var(--ok);
+}
+
+.tool-result.is-warn {
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+  border-left: 3.5px solid var(--warn);
+}
+
+.tool-result.is-error {
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+  border-left: 3.5px solid var(--danger);
+  color: var(--danger-strong);
+}
+
+.tool-result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tool-result-title {
+  font-weight: 700;
+  font-size: 0.93rem;
+  color: var(--text);
+}
+
+.tool-result.is-ok .tool-result-title {
+  color: var(--ok);
+}
+
+.tool-result.is-warn .tool-result-title {
+  color: var(--warn);
+}
+
+.tool-result.is-error .tool-result-title {
+  color: var(--danger-strong);
+}
+
+.tool-result-sub {
+  margin: 5px 0 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.tool-result.is-error .tool-result-sub {
+  color: var(--danger-strong);
+}
+
+.tool-result-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 11px;
+}
+
+.tool-result-grid.cols-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.tool-result-grid.cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.tool-stat-cell {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  padding: 9px 11px;
+  min-width: 0;
+}
+
+.tool-stat-cell.is-highlight {
+  border-color: var(--brand-border);
+  background: var(--surface);
+  border-top: 2px solid var(--brand);
+}
+
+.tool-stat-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-faint);
+  line-height: 1.3;
+}
+
+.tool-stat-value {
+  display: block;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+}
+
+.tool-stat-cell.is-highlight .tool-stat-value {
+  font-size: 1.08rem;
+  color: var(--brand);
+}
+
+.tool-stat-note {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+  line-height: 1.35;
+}
+
+/* Skonto Calculator Form Grid & Radio Fieldset */
+.calc-form-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.35fr) minmax(0, 0.85fr) minmax(0, 0.85fr);
+  gap: 12px;
+  align-items: end;
+}
+
+.calc-fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.calc-fieldset legend {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text);
+  padding: 0;
+  margin-bottom: 5px;
+  line-height: 1.3;
+}
+
+.tool-radio-group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.tool-radio-option {
+  position: relative;
+  min-width: 0;
+}
+
+.tool-radio-option input {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.tool-radio-option label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.tool-radio-option input:checked + label {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--brand-on);
+}
+
+.tool-radio-option input:focus-visible + label {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.tool-radio-option label:hover {
+  border-color: var(--brand);
+}
+
+.calc-optional-drawer {
+  margin-top: 11px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.calc-optional-drawer summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.calc-optional-drawer summary:hover {
+  color: var(--brand);
+}
+
+.calc-optional-body {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: 10px 14px;
+  align-items: center;
+}
+
+/* Copyable Code Output Bar (Modern Web Guidance: copy-button) */
+.bt20-box {
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--brand-border);
+  border-radius: var(--radius-sm);
+}
+
+.bt20-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.bt20-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--brand);
+}
+
+.bt20-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.bt20-code {
+  flex: 1 1 220px;
+  min-width: 0;
+  margin: 0;
+  padding: 9px 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.copy-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.copy-btn {
+  min-inline-size: 36px;
+  min-block-size: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 13px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--brand);
+  background: var(--brand);
+  color: var(--brand-on);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.copy-btn:hover {
+  background: var(--brand-hover);
+  border-color: var(--brand-hover);
+}
+
+.copy-btn:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.copy-btn[data-copied] {
+  background: var(--ok);
+  border-color: var(--ok);
+}
+
+.copy-btn[data-failed] {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #FFFFFF;
+}
+
+.copy-btn .icon-check {
+  display: none;
+}
+
+.copy-btn[data-copied] .icon-copy {
+  display: none;
+}
+
+.copy-btn[data-copied] .icon-check {
+  display: inline-flex;
+}
+
+.copy-tip {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ok);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+  white-space: nowrap;
+}
+
+.copy-btn[data-copied] + .copy-tip {
+  opacity: 1;
+  color: var(--ok);
+}
+
+.copy-btn[data-failed] + .copy-tip {
+  opacity: 1;
+  color: var(--danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copy-tip {
+    transition: none;
+  }
+}
+
+.tool-inline-bridge {
+  margin-top: 12px;
+  padding-top: 11px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.tool-inline-bridge strong {
+  color: var(--text);
+}
+
+.tool-inline-bridge-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 820px) {
+  .calc-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tool-result-grid.cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .guide-hero.tool-hero {
+    padding: 18px 15px 18px;
+  }
+  .tool-workbench {
+    padding: 14px 12px;
+  }
+  .tool-input-row .btn {
+    width: 100%;
+  }
+  .calc-form-grid,
+  .calc-optional-body,
+  .tool-result-grid,
+  .tool-result-grid.cols-4,
+  .tool-result-grid.cols-2 {
+    grid-template-columns: 1fr;
+  }
+  .bt20-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .copy-wrap {
+    justify-content: flex-start;
+  }
+  .footer-tools-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .footer-tools-list {
+    gap: 6px 14px;
+  }
+}
+
+/* ==========================================================================
    ARCHIVAL GoBD PRINT SHEET (@media print — DIN A4)
    ========================================================================== */
 

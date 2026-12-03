@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' blob: data:; connect-src 'none';">
+  <meta name="color-scheme" content="light">
+  <script>
+    try {
+      const stored = localStorage.getItem('color-scheme');
+      if (stored === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = 'dark';
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else {
+        document.querySelector('meta[name="color-scheme"]').content = 'light';
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch {}
+  </script>
+  <title>IBAN prüfen (ISO 7064 Mod 97-10), BLZ auslesen &amp; ZUGFeRD-IBAN-Schutz — BelegTresor</title>
+  <meta name="description" content="IBAN kostenlos direkt im Browser prüfen (ISO 7064 Modulo 97-10 für alle SEPA-Länder), BLZ &amp; Kontonummer deutscher IBANs auslesen und gefälschte ZUGFeRD-IBANs erkennen — 0 Bytes Upload.">
+  <link rel="canonical" href="https://belegtresor.com/iban-pruefen-bic-rechner.html">
+  <meta property="og:title" content="IBAN prüfen (ISO 7064 Mod 97-10) &amp; ZUGFeRD-IBAN-Schutz — BelegTresor">
+  <meta property="og:description" content="Lokaler SEPA-IBAN-Prüfer für Deutschland, Österreich, Schweiz und alle 36 SEPA-Länder: Prüfziffer (Mod 97-10), BLZ &amp; Kontonummer direkt im Browser ohne Server-Upload.">
+  <meta property="og:url" content="https://belegtresor.com/iban-pruefen-bic-rechner.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:site_name" content="BelegTresor">
+  <meta property="og:image" content="https://belegtresor.com/assets/og-card.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="720">
+  <meta property="og:image:alt" content="BelegTresor — Offline E-Rechnungs-Prüfstand für ZUGFeRD, XRechnung &amp; DATEV EXTF-700">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="IBAN prüfen (ISO 7064 Mod 97-10) &amp; ZUGFeRD-IBAN-Schutz">
+  <meta name="twitter:description" content="SEPA-IBAN-Prüfer mit ISO 7064 Mod 97-10, BLZ-/Kontonummer-Zerlegung und Schutz vor manipulierten ZUGFeRD-IBANs — direkt im Browser ohne Upload.">
+  <meta name="twitter:image" content="https://belegtresor.com/assets/og-card.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "BelegTresor Prüfstand",
+            "item": "https://belegtresor.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "IBAN prüfen & ZUGFeRD-IBAN-Schutz",
+            "item": "https://belegtresor.com/iban-pruefen-bic-rechner.html"
+          }
+        ]
+      },
+      {
+        "@type": "WebApplication",
+        "name": "BelegTresor IBAN-Prüfer (ISO 7064 Mod 97-10)",
+        "url": "https://belegtresor.com/iban-pruefen-bic-rechner.html",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "All modern browsers (Chrome, Firefox, Safari, Edge)",
+        "inLanguage": "de",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0.00",
+          "priceCurrency": "EUR"
+        },
+        "description": "Clientseitiger SEPA-IBAN-Prüfer nach ISO 13616 und ISO/IEC 7064 Modulo 97-10 für alle 36 SEPA-Länder. Extrahiert Bankleitzahl (BLZ) und Kontonummer deutscher IBANs ohne Server-Upload (connect-src 'none')."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Wie funktioniert die mathematische IBAN-Prüfung nach ISO 7064 Modulo 97-10?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Die ersten vier Zeichen (Ländercode und zweistellige Prüfziffer) werden an das Ende der IBAN verschoben. Danach werden alle Buchstaben A bis Z durch die Zahlen 10 bis 35 ersetzt (z. B. D = 13, E = 14). Die entstandene Ganzzahl wird durch 97 geteilt. Nur wenn exakt der Rest 1 herauskommt, ist die Prüfziffer mathematisch gültig."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Wie lese ich Bankleitzahl (BLZ) und Kontonummer aus einer deutschen IBAN aus?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Eine deutsche IBAN hat immer exakt 22 Zeichen: Stellen 1–2 sind das Länderkennzeichen DE, Stellen 3–4 die zweistellige Prüfziffer, Stellen 5–12 die 8-stellige Bankleitzahl (BLZ) und Stellen 13–22 die 10-stellige Kontonummer (bei kürzeren Kontonummern mit führenden Nullen aufgefüllt)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Garantiert eine gültige IBAN-Prüfziffer, dass die Bankverbindung auf einer E-Rechnung echt ist?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Nein. Eine gültige Mod-97-Prüfziffer schließt lediglich Tippfehler und Zahlendreher aus. Bei einem sogenannten ZUGFeRD-Trojaner tragen Betrüger im eingebetteten XML (BT-84) eine formal gültige, aber fremde Empfänger-IBAN ein, während im sichtbaren PDF die vertraute Lieferanten-IBAN steht. Erst ein Abgleich von Druckbild und XML erkennt diese Manipulation."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "In welchem XML-Feld steht die Empfänger-IBAN bei XRechnung und ZUGFeRD?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "In der europäischen Norm EN 16931 entspricht die Empfänger-IBAN dem Business Term BT-84 (Payment account identifier). In UN/CEFACT CII steht sie in ram:PayeePartyCreditorFinancialAccount/ram:IBANID, in OASIS UBL 2.1 in cac:PayeeFinancialAccount/cbc:ID — jeweils ohne Leerzeichen in elektronischer Schreibweise."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Werden geprüfte IBANs an einen Server übertragen?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Nein. Die Prüfung rechnet vollständig lokal im Arbeitsspeicher Ihres Browsers. Die Seite setzt die Content-Security-Policy connect-src 'none' durch, sodass technisch null Bytes an externe Server gesendet werden."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar topbar-minimal">
+    <div class="topbar-inner">
+      <a href="./index.html" class="brand" aria-label="BelegTresor Startseite">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="40" height="40" rx="8" fill="#FAF9F6"/>
+            <rect x="0.5" y="0.5" width="39" height="39" rx="7.5" stroke="#DCDFD9"/>
+            <path d="M20 5C11.7157 5 5 11.7157 5 20C5 28.2843 11.7157 35 20 35C28.2843 35 35 28.2843 35 20C35 11.7157 28.2843 5 20 5Z" fill="#0F5132" fill-opacity="0.07"/>
+            <path d="M13 11H23L28 16V29H13V11Z" fill="#FFFFFF" stroke="#0F5132" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M23 11V16H28" fill="#EAF4EE" stroke="#0F5132" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="20.5" cy="22.5" r="3" fill="#0F5132"/>
+            <path d="M20.5 24V26.5" stroke="#0F5132" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="20.5" cy="22.5" r="1.2" fill="#FFFFFF"/>
+          </svg>
+        </span>
+        <span class="brand-name">BelegTresor</span>
+      </a>
+
+      <nav class="topbar-nav" aria-label="Hauptnavigation">
+        <a href="./index.html#funktionsweise" class="nav-link">Funktionsweise</a>
+        <a href="./index.html#preise" class="nav-link">Preise</a>
+        <a href="./impressum.html" class="nav-link">Impressum</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <a href="./index.html" class="btn btn-sm btn-primary">Zum Prüfstand</a>
+        <button type="button" id="themeToggleBtn" class="btn btn-ghost btn-icon-only" aria-label="Farbschema umschalten" title="Hell-/Dunkelmodus wechseln">
+          <span class="theme-icon-dark" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></span>
+          <span class="theme-icon-light" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
+          <span class="sr-only">Hell-/Dunkelmodus wechseln</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="guide-page">
+    <a href="./index.html" class="guide-breadcrumb">← Zurück zum BelegTresor Prüfstand</a>
+
+    <section class="guide-hero tool-hero" aria-labelledby="ibanToolHeading">
+      <div class="guide-badge">ISO 7064 Mod 97-10 · SEPA &amp; ZUGFeRD BT-84</div>
+      <h1 id="ibanToolHeading" class="guide-title">IBAN prüfen (ISO&nbsp;7064 Mod&nbsp;97&#8209;10) &amp; ZUGFeRD&#8209;IBAN&#8209;Schutz</h1>
+      <p class="guide-lead">
+        Prüft Länderlänge (alle 36 SEPA-Staaten), Prüfziffer nach ISO/IEC&nbsp;7064 Modulo&nbsp;97-10 sowie Bankleitzahl und Kontonummer deutscher IBANs. Läuft direkt hier im Browser — ohne Installation, ohne Server-Upload.
+      </p>
+
+      <div class="tool-workbench">
+        <form id="ibanForm" aria-labelledby="ibanToolHeading" novalidate>
+          <div class="tool-field">
+            <label for="ibanInput" class="tool-label">IBAN eingeben (mit oder ohne Leerzeichen)</label>
+            <div class="tool-input-row">
+              <input
+                id="ibanInput"
+                name="iban"
+                type="text"
+                class="tool-input"
+                value="DE89 3704 0044 0532 0130 00"
+                placeholder="z. B. DE89 3704 0044 0532 0130 00…"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="characters"
+                spellcheck="false"
+                enterkeyhint="done"
+                aria-describedby="ibanResult"
+              >
+              <button type="submit" class="btn btn-primary">IBAN prüfen</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="tool-samples" aria-label="Beispiel-IBANs testen">
+          <span>Beispiele testen:</span>
+          <button type="button" class="sample-pill" data-iban-sample="DE89 3704 0044 0532 0130 00">Gültige DE-IBAN</button>
+          <button type="button" class="sample-pill" data-iban-sample="DE88 3704 0044 0532 0130 00">Zahlendreher (Fehler)</button>
+          <button type="button" class="sample-pill" data-iban-sample="AT61 1904 3002 3457 3201">Österreich (AT)</button>
+          <button type="button" class="sample-pill" data-iban-sample="CH93 0076 2011 6238 5295 7">Schweiz (CH)</button>
+          <a href="./index.html?demo=1" class="tool-sample-link">ZUGFeRD-Trojaner Demo (PDF vs. XML)</a>
+        </div>
+
+        <div id="ibanResult" class="tool-result is-ok" role="status" aria-live="polite">
+          <div class="tool-result-head">
+            <span class="tool-result-title">Gültige SEPA-IBAN (ISO 7064 Modulo 97-10 bestanden)</span>
+          </div>
+          <div class="tool-result-grid cols-4">
+            <div class="tool-stat-cell">
+              <span class="tool-stat-label">Land &amp; Länge</span>
+              <strong class="tool-stat-value">DE · 22/22</strong>
+              <span class="tool-stat-note">Deutschland (SEPA)</span>
+            </div>
+            <div class="tool-stat-cell">
+              <span class="tool-stat-label">Prüfziffer (Mod 97)</span>
+              <strong class="tool-stat-value">89 ✓</strong>
+              <span class="tool-stat-note">Rest = 1 (ISO 7064)</span>
+            </div>
+            <div class="tool-stat-cell">
+              <span class="tool-stat-label">Bankleitzahl (BLZ)</span>
+              <strong class="tool-stat-value">37040044</strong>
+              <span class="tool-stat-note">Commerzbank Köln · COBADEFFXXX</span>
+            </div>
+            <div class="tool-stat-cell">
+              <span class="tool-stat-label">Kontonummer</span>
+              <strong class="tool-stat-value">0532013000</strong>
+              <span class="tool-stat-note">10-stellig (BBAN)</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="ibanCopyWrap" class="bt20-box">
+          <div class="bt20-head">
+            <span class="bt20-title">Elektronische Schreibweise für XRechnung / ZUGFeRD (BT-84 ohne Leerzeichen)</span>
+          </div>
+          <div class="bt20-row">
+            <pre class="bt20-code" id="ibanElectronic" translate="no">DE89370400440532013000</pre>
+            <span class="copy-wrap">
+              <button type="button" class="copy-btn" command="--copy" commandfor="ibanElectronic">
+                <span class="icon-copy" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></span>
+                <span class="icon-check" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+                <span>BT-84 kopieren</span>
+              </button>
+              <span class="copy-tip" role="status"></span>
+            </span>
+          </div>
+        </div>
+
+        <div class="tool-inline-bridge">
+          <span><strong>Hinweis für E-Rechnungen:</strong> Mod 97 erkennt Tippfehler, aber keine abweichende XML-IBAN in ZUGFeRD-PDFs.</span>
+          <div class="tool-inline-bridge-actions">
+            <a href="./index.html" class="btn btn-sm btn-primary">ZUGFeRD/XRechnung PDF prüfen</a>
+            <a href="./index.html?demo=1" class="btn btn-sm">Demo öffnen</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="trust-strip guide-trust-strip" aria-label="Vertrauens- und Sicherheitsmerkmale">
+      <div class="trust-strip-item">
+        <div class="trust-strip-head">
+          <span class="trust-strip-dot" aria-hidden="true"></span>
+          <strong>0 Bytes Datei-Upload</strong>
+        </div>
+        <p>IBAN-Prüfer und Beleg-Scan laufen lokal im Browser (<span class="mono">connect-src 'none'</span>).</p>
+      </div>
+      <div class="trust-strip-item">
+        <div class="trust-strip-head">
+          <span class="trust-strip-dot" aria-hidden="true"></span>
+          <strong>Offener Prüfcode</strong>
+        </div>
+        <p>ISO-7064- und EN-16931-Logik öffentlich auf <a href="https://github.com/Santoro-Capital-UG/belegtresor" target="_blank" rel="noopener noreferrer">GitHub</a> einsehbar.</p>
+      </div>
+      <div class="trust-strip-item">
+        <div class="trust-strip-head">
+          <span class="trust-strip-dot" aria-hidden="true"></span>
+          <strong>Deutscher Anbieter</strong>
+        </div>
+        <p>Santoro Capital UG (haftungsbeschränkt), Halstenbek · HRB 14666 PI.</p>
+      </div>
+    </div>
+
+    <article class="guide-card">
+      <h2>Warum die IBAN-Prüfziffer allein keinen ZUGFeRD-Trojaner stoppt</h2>
+      <p>
+        Die Prüfziffer nach <strong>ISO/IEC&nbsp;7064 Modulo&nbsp;97-10</strong> schützt Buchhaltungen zuverlässig vor Zahlendrehern beim Abtippen. Bei hybriden ZUGFeRD- und Factur-X-Rechnungen besteht jedoch ein zusätzliches Risiko: Im sichtbaren PDF druckt die Datei die echte Lieferanten-IBAN (z.&nbsp;B. <code>DE89 3704 0044 0532 0130 00</code>), während im eingebetteten XML-Feld <code>BT-84</code> eine ebenfalls formal gültige Fremd-IBAN steht (z.&nbsp;B. <code>DE02 1203 0000 0000 2020 51</code>).
+      </p>
+      <p>
+        Beide IBANs bestehen jeden reinen Mod-97-Check. Erst wenn ein Prüfwerkzeug das gedruckte PDF-Sichtbild automatisch mit der eingebetteten XML-Datei abgleicht, fällt die ausgetauschte Bankverbindung vor der Zahlungsfreigabe auf. BelegTresor übernimmt diesen PDF-vs.-XML-Abgleich lokal im Browser und sperrt manipulierte Belege für den DATEV-Export.
+      </p>
+
+      <h3>Wo steht die IBAN im XRechnung- und ZUGFeRD-XML (BT-84)?</h3>
+      <pre class="guide-code">&lt;!-- UN/CEFACT CII (ZUGFeRD 2.x / XRechnung 3.0) --&gt;
+&lt;ram:SpecifiedTradeSettlementPaymentMeans&gt;
+  &lt;ram:TypeCode&gt;58&lt;/ram:TypeCode&gt; &lt;!-- SEPA-Überweisung --&gt;
+  &lt;ram:PayeePartyCreditorFinancialAccount&gt;
+    &lt;ram:IBANID&gt;DE89370400440532013000&lt;/ram:IBANID&gt;
+  &lt;/ram:PayeePartyCreditorFinancialAccount&gt;
+&lt;/ram:SpecifiedTradeSettlementPaymentMeans&gt;
+
+&lt;!-- OASIS UBL 2.1 (XRechnung 3.0) --&gt;
+&lt;cac:PaymentMeans&gt;
+  &lt;cbc:PaymentMeansCode&gt;58&lt;/cbc:PaymentMeansCode&gt;
+  &lt;cac:PayeeFinancialAccount&gt;
+    &lt;cbc:ID&gt;DE89370400440532013000&lt;/cbc:ID&gt;
+  &lt;/cac:PayeeFinancialAccount&gt;
+&lt;/cac:PaymentMeans&gt;</pre>
+    </article>
+
+    <article class="guide-card">
+      <h2>IBAN-Längen &amp; Aufbau der wichtigsten SEPA-Länder im Überblick</h2>
+      <p>
+        Der Prüfer validiert alle <strong>36 SEPA-Länder</strong> (27 EU-Staaten, EWR sowie Schweiz, Vereinigtes Königreich, Monaco, San Marino, Andorra und Vatikanstadt) gegen die jeweilige ISO-13616-Länge:
+      </p>
+      <div class="guide-table-wrap" tabindex="0" role="region" aria-label="SEPA IBAN-Längen der wichtigsten Handelspartner">
+        <table class="guide-table">
+          <thead>
+            <tr>
+              <th scope="col">Land</th>
+              <th scope="col">Code</th>
+              <th scope="col">Länge</th>
+              <th scope="col">BBAN-Struktur</th>
+              <th scope="col">Format-Beispiel</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Deutschland</th>
+              <td class="mono">DE</td>
+              <td class="mono">22</td>
+              <td>8 Ziffern BLZ + 10 Ziffern Konto</td>
+              <td class="mono">DE89 3704 0044 0532 0130 00</td>
+            </tr>
+            <tr>
+              <th scope="row">Österreich</th>
+              <td class="mono">AT</td>
+              <td class="mono">20</td>
+              <td>5 Ziffern BLZ + 11 Ziffern Konto</td>
+              <td class="mono">AT61 1904 3002 3457 3201</td>
+            </tr>
+            <tr>
+              <th scope="row">Schweiz / Liechtenstein</th>
+              <td class="mono">CH / LI</td>
+              <td class="mono">21</td>
+              <td>5 Ziffern BC-Nr. + 12 Zeichen Konto</td>
+              <td class="mono">CH93 0076 2011 6238 5295 7</td>
+            </tr>
+            <tr>
+              <th scope="row">Niederlande</th>
+              <td class="mono">NL</td>
+              <td class="mono">18</td>
+              <td>4 Buchstaben Bank + 10 Ziffern Konto</td>
+              <td class="mono">NL91 ABNA 0417 1643 00</td>
+            </tr>
+            <tr>
+              <th scope="row">Frankreich</th>
+              <td class="mono">FR</td>
+              <td class="mono">27</td>
+              <td>10 Ziffern Bank/Filiale + 11 Zeichen Konto + 2 RIB</td>
+              <td class="mono">FR76 3000 6000 0112 3456 7890 189</td>
+            </tr>
+            <tr>
+              <th scope="row">Italien</th>
+              <td class="mono">IT</td>
+              <td class="mono">27</td>
+              <td>1 CIN + 10 Ziffern ABI/CAB + 12 Zeichen Konto</td>
+              <td class="mono">IT60 X054 2811 1010 0000 0123 456</td>
+            </tr>
+            <tr>
+              <th scope="row">Polen</th>
+              <td class="mono">PL</td>
+              <td class="mono">28</td>
+              <td>8 Ziffern Bank + 16 Ziffern Konto</td>
+              <td class="mono">PL61 1090 1014 0000 0712 1981 2874</td>
+            </tr>
+            <tr>
+              <th scope="row">Belgien / Luxemburg</th>
+              <td class="mono">BE / LU</td>
+              <td class="mono">16 / 20</td>
+              <td>BE: 12 Ziffern · LU: 3 Ziffern Bank + 13 Zeichen</td>
+              <td class="mono">BE68 5390 0754 7034</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <section class="guide-faq" aria-labelledby="faqHeading">
+      <h2 id="faqHeading">Häufige Fragen zur IBAN-Prüfung &amp; ZUGFeRD-Sicherheit</h2>
+      <details open>
+        <summary>Wie funktioniert die mathematische IBAN-Prüfung nach ISO 7064 Modulo 97-10?</summary>
+        <div class="guide-faq-answer">
+          <p>Die ersten vier Zeichen (Ländercode und zweistellige Prüfziffer) werden an das Ende der IBAN verschoben. Danach werden alle Buchstaben <code>A</code> bis <code>Z</code> durch die Zahlen <code>10</code> bis <code>35</code> ersetzt (z.&nbsp;B. <code>D</code> = 13, <code>E</code> = 14). Die entstandene Ganzzahl wird durch 97 geteilt. Nur bei exakt dem Rest <code>1</code> stimmt die Prüfziffer.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Wie lese ich Bankleitzahl (BLZ) und Kontonummer aus einer deutschen IBAN aus?</summary>
+        <div class="guide-faq-answer">
+          <p>Eine deutsche IBAN besitzt immer exakt 22 Zeichen: Stellen 1–2 sind <code>DE</code>, Stellen 3–4 die Prüfziffer, Stellen 5–12 die 8-stellige Bankleitzahl (BLZ) und Stellen 13–22 die 10-stellige Kontonummer (gegebenenfalls mit führenden Nullen).</p>
+        </div>
+      </details>
+      <details>
+        <summary>Garantiert eine gültige IBAN-Prüfziffer, dass die Bankverbindung auf einer E-Rechnung echt ist?</summary>
+        <div class="guide-faq-answer">
+          <p>Nein. Mod&nbsp;97 schließt Tippfehler aus, schützt aber nicht vor ausgetauschten Konten. Bei einem ZUGFeRD-Trojaner enthält das eingebettete XML (<code>BT-84</code>) eine formal gültige, jedoch andere IBAN als das gedruckte PDF. Erst der PDF-vs.-XML-Abgleich im BelegTresor-Prüfstand deckt solche Abweichungen auf.</p>
+        </div>
+      </details>
+      <details>
+        <summary>In welchem XML-Feld steht die Empfänger-IBAN bei XRechnung und ZUGFeRD?</summary>
+        <div class="guide-faq-answer">
+          <p>In EN&nbsp;16931 entspricht die Empfänger-IBAN dem Feld <code>BT-84</code> (Payment account identifier): in CII unter <code>ram:PayeePartyCreditorFinancialAccount/ram:IBANID</code> und in UBL&nbsp;2.1 unter <code>cac:PayeeFinancialAccount/cbc:ID</code> — stets ohne Leerzeichen.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Werden geprüfte IBANs an einen Server übertragen?</summary>
+        <div class="guide-faq-answer">
+          <p>Nein. Alle Berechnungen laufen rein lokal in Ihrem Browser. Durch <code>Content-Security-Policy: connect-src 'none'</code> blockiert der Browser technisch jede ausgehende Datenverbindung.</p>
+        </div>
+      </details>
+    </section>
+
+    <section class="cta-box">
+      <h3>IBANs in ZUGFeRD-PDFs und XRechnungen automatisch gegeneinander prüfen</h3>
+      <p>
+        Legen Sie Ihre Eingangsrechnungen direkt im BelegTresor-Prüfstand ab. Der Prüfstand validiert <code>IBAN-MOD97</code>, vergleicht PDF-Druckbild gegen XML-Datensatz und erstellt fertige DATEV EXTF-700 Buchungsstapel ohne Upload.
+      </p>
+      <div class="cta-actions">
+        <a href="./index.html" class="btn btn-primary">E-Rechnung kostenlos prüfen</a>
+        <a href="./index.html?demo=1" class="btn">Live-Demo mit ZUGFeRD-IBAN-Manipulation öffnen</a>
+      </div>
+    </section>
+
+    <section class="related-guides" aria-labelledby="relatedHeading">
+      <h2 id="relatedHeading">Weitere kostenlose Kanzlei-Prüfer &amp; Ratgeber</h2>
+      <div class="related-guides-grid">
+        <a href="./ust-id-format-pruefen.html" class="related-guide-link">
+          <span class="related-guide-kicker">Kanzlei-Prüfer</span>
+          <span class="related-guide-title">USt-IdNr.-Formatprüfer (DE + EU-27)</span>
+          <span class="related-guide-desc">Prüft deutsche ISO-7064-Prüfziffer (Mod 11,10) und alle 27 EU-Formate für BT-31/BT-48.</span>
+        </a>
+        <a href="./skonto-rechner-buchhaltung.html" class="related-guide-link">
+          <span class="related-guide-kicker">Kanzlei-Rechner</span>
+          <span class="related-guide-title">Skonto-Rechner &amp; BT-20 Generator</span>
+          <span class="related-guide-desc">Berechnet Zahlbetrag, § 17 UStG Korrektur und KoSIT-konformen #SKONTO#-String.</span>
+        </a>
+        <a href="./zugferd-trojaner-pruefen.html" class="related-guide-link">
+          <span class="related-guide-kicker">Sicherheit · § 14 UStG</span>
+          <span class="related-guide-title">ZUGFeRD-Trojaner erkennen</span>
+          <span class="related-guide-desc">Wie manipulierte XML-IBANs trotz gültiger PDF-Ansicht in die Buchhaltung gelangen.</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer site-footer-minimal">
+    <div class="footer-directory">
+      <div class="footer-dir-meta">
+        <div class="footer-brand-line">BelegTresor</div>
+        <p class="footer-dir-note">
+          Clientseitiger E-Rechnungs-Prüfstand für EN 16931, ZUGFeRD 2.x / Factur-X, XRechnung 3.0 (CII &amp; UBL) und DATEV EXTF-700. Verarbeitet Belege ohne Datei-Upload (<span class="mono">connect-src 'none'</span>).
+        </p>
+      </div>
+
+      <nav class="footer-guides-dir" aria-label="Fachratgeber für Kanzleien und Buchhaltung">
+        <div class="footer-dir-heading">Fachratgeber</div>
+        <ul class="footer-guides-list">
+          <li><a href="./erechnung-pflicht-2027-checkliste.html">E-Rechnungspflicht 2027 Checkliste</a></li>
+          <li><a href="./zugferd-pdf-anzeigen-ohne-software.html">ZUGFeRD-PDF ohne Software anzeigen</a></li>
+          <li><a href="./xrechnung-viewer-kostenlos-online.html">XRechnung XML kostenlos anzeigen</a></li>
+          <li><a href="./zugferd-xml-aus-pdf-extrahieren.html">ZUGFeRD XML aus PDF auslesen</a></li>
+          <li><a href="./zugferd-trojaner-pruefen.html">ZUGFeRD-Trojaner erkennen (PDF vs. XML)</a></li>
+          <li><a href="./xrechnung-leitweg-id-pruefen.html">Leitweg-ID prüfen &amp; BR-DE-15 beheben</a></li>
+          <li><a href="./xrechnung-fehler-br-de-15-br-co-15.html">KoSIT-Fehler BR-DE-15 &amp; BR-CO-15</a></li>
+          <li><a href="./datev-extf-fehler-10023-encoding.html">DATEV EXTF-700 Encoding &amp; Header-Fehler</a></li>
+          <li><a href="./datev-buchungsstapel-importfehler-beheben.html">DATEV Buchungsstapel Importfehler lösen</a></li>
+          <li><a href="./xrechnung-datev-extf-700.html">XRechnung &amp; ZUGFeRD für DATEV EXTF&#8209;700</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <nav class="footer-tools-row" aria-label="Kostenlose Kanzlei-Prüfer">
+      <span class="footer-tools-label">Kostenlose Kanzlei-Prüfer:</span>
+      <ul class="footer-tools-list">
+        <li><a href="./xrechnung-leitweg-id-pruefen.html">Leitweg-ID-Prüfer</a></li>
+        <li><a href="./iban-pruefen-bic-rechner.html" aria-current="page">IBAN-Prüfer</a></li>
+        <li><a href="./ust-id-format-pruefen.html">USt-IdNr.-Prüfer</a></li>
+        <li><a href="./skonto-rechner-buchhaltung.html">Skonto &amp; BT-20 Rechner</a></li>
+      </ul>
+    </nav>
+
+    <div class="footer-row footer-secondary">
+      <div>
+        © 2026 BelegTresor · Santoro Capital UG (haftungsbeschränkt), Halstenbek · HRB 14666 PI <span class="sr-only">Operated by Santoro Capital UG (haftungsbeschränkt)</span>
+      </div>
+      <nav class="footer-nav" aria-label="Rechtliches und Links">
+        <a href="./index.html">Zum Prüfstand</a>
+        <a href="./index.html?demo=1">Live-Demo</a>
+        <a href="https://github.com/Santoro-Capital-UG/belegtresor" target="_blank" rel="noopener noreferrer">Quellcode (GitHub)</a>
+        <a href="./impressum.html">Impressum &amp; Datenschutz</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    const themeBtn = document.getElementById('themeToggleBtn');
+    if (themeBtn) {
+      themeBtn.addEventListener('click', () => {
+        const meta = document.querySelector('meta[name="color-scheme"]');
+        const curr = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        const next = curr === 'dark' ? 'light' : 'dark';
+        if (meta) meta.content = next;
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('color-scheme', next); } catch {}
+      });
+    }
+
+    (function initCopyButtons() {
+      const timers = new WeakMap();
+      let lastMessage = '';
+
+      function legacyCopy(text) {
+        const previousFocus = document.activeElement;
+        const field = Object.assign(document.createElement('textarea'), { value: text });
+        field.setAttribute('readonly', '');
+        field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+        document.body.append(field);
+        field.select();
+        try {
+          return document.execCommand('copy');
+        } finally {
+          field.remove();
+          if (previousFocus && typeof previousFocus.focus === 'function') {
+            previousFocus.focus({ preventScroll: true });
+          }
+        }
+      }
+
+      function report(button, ok) {
+        const tip = button.nextElementSibling;
+        clearTimeout(timers.get(button));
+        button.removeAttribute('data-copied');
+        button.removeAttribute('data-failed');
+        let message = ok ? 'Kopiert' : 'Kopieren fehlgeschlagen';
+        if (message === lastMessage) message += '\u00A0';
+        lastMessage = message;
+        if (tip) tip.textContent = '';
+        void button.offsetWidth;
+        button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+        requestAnimationFrame(() => { if (tip) tip.textContent = message; });
+        timers.set(button, setTimeout(() => {
+          button.removeAttribute('data-copied');
+          button.removeAttribute('data-failed');
+          if (tip) tip.textContent = '';
+        }, 2000));
+      }
+
+      async function copy(button, target) {
+        const text = target.matches('input, textarea') ? target.value : target.innerText.trim();
+        if (!text) return;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else if (!legacyCopy(text)) {
+            throw new Error('Copy failed');
+          }
+          report(button, true);
+        } catch {
+          try {
+            if (legacyCopy(text)) {
+              report(button, true);
+              return;
+            }
+          } catch {}
+          report(button, false);
+        }
+      }
+
+      if ('CommandEvent' in window) {
+        document.addEventListener('command', (event) => {
+          if (event.command === '--copy' && event.source && event.target) {
+            copy(event.source, event.target);
+          }
+        }, true);
+      } else {
+        document.addEventListener('click', (event) => {
+          if (event.defaultPrevented) return;
+          const button = event.target.closest('button[command="--copy"]');
+          if (!button) return;
+          const target = document.getElementById(button.getAttribute('commandfor') || '');
+          if (target) copy(button, target);
+        });
+      }
+    })();
+
+    (function initIbanChecker() {
+      const form = document.getElementById('ibanForm');
+      const input = document.getElementById('ibanInput');
+      const resultEl = document.getElementById('ibanResult');
+      const copyWrap = document.getElementById('ibanCopyWrap');
+      const electronicEl = document.getElementById('ibanElectronic');
+      if (!form || !input || !resultEl) return;
+
+      // Official ISO 13616 lengths for all 36 SEPA countries
+      const SEPA_COUNTRIES = {
+        AD: { name: 'Andorra', len: 24 },
+        AT: { name: 'Österreich', len: 20 },
+        BE: { name: 'Belgien', len: 16 },
+        BG: { name: 'Bulgarien', len: 22 },
+        CH: { name: 'Schweiz', len: 21 },
+        CY: { name: 'Zypern', len: 28 },
+        CZ: { name: 'Tschechien', len: 24 },
+        DE: { name: 'Deutschland', len: 22 },
+        DK: { name: 'Dänemark', len: 18 },
+        EE: { name: 'Estland', len: 20 },
+        ES: { name: 'Spanien', len: 24 },
+        FI: { name: 'Finnland', len: 18 },
+        FR: { name: 'Frankreich', len: 27 },
+        GB: { name: 'Vereinigtes Königreich', len: 22 },
+        GI: { name: 'Gibraltar', len: 23 },
+        GR: { name: 'Griechenland', len: 27 },
+        HR: { name: 'Kroatien', len: 21 },
+        HU: { name: 'Ungarn', len: 28 },
+        IE: { name: 'Irland', len: 22 },
+        IS: { name: 'Island', len: 26 },
+        IT: { name: 'Italien', len: 27 },
+        LI: { name: 'Liechtenstein', len: 21 },
+        LT: { name: 'Litauen', len: 20 },
+        LU: { name: 'Luxemburg', len: 20 },
+        LV: { name: 'Lettland', len: 21 },
+        MC: { name: 'Monaco', len: 27 },
+        MT: { name: 'Malta', len: 31 },
+        NL: { name: 'Niederlande', len: 18 },
+        NO: { name: 'Norwegen', len: 15 },
+        PL: { name: 'Polen', len: 28 },
+        PT: { name: 'Portugal', len: 25 },
+        RO: { name: 'Rumänien', len: 24 },
+        SE: { name: 'Schweden', len: 24 },
+        SI: { name: 'Slowenien', len: 19 },
+        SK: { name: 'Slowakei', len: 24 },
+        SM: { name: 'San Marino', len: 27 },
+        VA: { name: 'Vatikanstadt', len: 22 }
+      };
+
+      // Curated verified Bundesbank BLZ -> Institute & BIC reference (zero external network lookup)
+      const DE_BANKS = {
+        '37040044': { bank: 'Commerzbank Köln', bic: 'COBADEFFXXX' },
+        '10040000': { bank: 'Commerzbank Berlin', bic: 'COBADEFFXXX' },
+        '20040000': { bank: 'Commerzbank Hamburg', bic: 'COBADEFFXXX' },
+        '50040000': { bank: 'Commerzbank Frankfurt', bic: 'COBADEFFXXX' },
+        '70040041': { bank: 'Commerzbank München', bic: 'COBADEFFXXX' },
+        '20041111': { bank: 'comdirect (Commerzbank)', bic: 'COBADEHD001' },
+        '20041133': { bank: 'comdirect (Commerzbank)', bic: 'COBADEHD033' },
+        '12030000': { bank: 'Deutsche Kreditbank (DKB)', bic: 'BYLADEM1001' },
+        '50010517': { bank: 'ING-DiBa Frankfurt', bic: 'INGDDEFFXXX' },
+        '10011001': { bank: 'N26 Bank Berlin', bic: 'NTSBDEB1XXX' },
+        '10010010': { bank: 'Postbank Berlin', bic: 'PBNKDEFFXXX' },
+        '20010020': { bank: 'Postbank Hamburg', bic: 'PBNKDEFF200' },
+        '37010050': { bank: 'Postbank Köln', bic: 'PBNKDEFF370' },
+        '50010060': { bank: 'Postbank Frankfurt', bic: 'PBNKDEFF500' },
+        '70010080': { bank: 'Postbank München', bic: 'PBNKDEFF700' },
+        '10070000': { bank: 'Deutsche Bank Berlin', bic: 'DEUTDEBBXXX' },
+        '20070000': { bank: 'Deutsche Bank Hamburg', bic: 'DEUTDEHHXXX' },
+        '50070010': { bank: 'Deutsche Bank Frankfurt', bic: 'DEUTDEFFXXX' },
+        '70070010': { bank: 'Deutsche Bank München', bic: 'DEUTDEMMXXX' },
+        '10050000': { bank: 'Berliner Sparkasse', bic: 'BELADEBEXXX' },
+        '20050550': { bank: 'Hamburger Sparkasse (Haspa)', bic: 'HASPDEHHXXX' },
+        '37050198': { bank: 'Sparkasse KölnBonn', bic: 'COLSDE33XXX' },
+        '50050201': { bank: 'Frankfurter Sparkasse', bic: 'HELADEF1822' },
+        '70150000': { bank: 'Stadtsparkasse München', bic: 'SSKMDEMMXXX' },
+        '70020270': { bank: 'UniCredit Bank (HypoVereinsbank)', bic: 'HYVEDEMMXXX' },
+        '10090000': { bank: 'Berliner Volksbank', bic: 'BEVODEBBXXX' },
+        '50060400': { bank: 'DZ BANK Frankfurt', bic: 'GENODEFFXXX' },
+        '11010100': { bank: 'Solaris SE Berlin', bic: 'SOBKDEBBXXX' },
+        '10000000': { bank: 'Deutsche Bundesbank', bic: 'MARKDEF1100' }
+      };
+
+      function esc(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function mod97(digitStr) {
+        let rem = 0;
+        for (let i = 0; i < digitStr.length; i++) {
+          rem = (rem * 10 + (digitStr.charCodeAt(i) - 48)) % 97;
+        }
+        return rem;
+      }
+
+      function toNumeric(str) {
+        let out = '';
+        for (let i = 0; i < str.length; i++) {
+          const c = str.charCodeAt(i);
+          if (c >= 48 && c <= 57) out += str[i];
+          else if (c >= 65 && c <= 90) out += String(c - 55);
+        }
+        return out;
+      }
+
+      function group4(str) {
+        return str.replace(/(.{4})(?=.)/g, '$1 ');
+      }
+
+      function setError(title, sub) {
+        input.setAttribute('aria-invalid', 'true');
+        resultEl.className = 'tool-result is-error';
+        resultEl.innerHTML =
+          '<div class="tool-result-head"><span class="tool-result-title">' + title + '</span></div>' +
+          '<p class="tool-result-sub">' + sub + '</p>';
+        if (copyWrap) copyWrap.style.display = 'none';
+      }
+
+      function checkIban(raw) {
+        const clean = raw.replace(/[\s-]+/g, '').toUpperCase();
+        if (!clean) {
+          setError(
+            'Eingabefeld leer',
+            'Geben Sie eine SEPA-IBAN ein, z.&nbsp;B. <code>DE89 3704 0044 0532 0130 00</code>.'
+          );
+          return;
+        }
+
+        if (/[^A-Z0-9]/.test(clean)) {
+          setError(
+            'Unzulässige Zeichen in der IBAN',
+            'Eine IBAN besteht ausschließlich aus Buchstaben <code>A–Z</code> und Ziffern <code>0–9</code> (Leerzeichen werden automatisch ignoriert).'
+          );
+          return;
+        }
+
+        if (!/^[A-Z]{2}\d{2}[A-Z0-9]+$/.test(clean) || clean.length < 15 || clean.length > 34) {
+          setError(
+            'Ungültiger IBAN-Grundaufbau',
+            'Eine gültige IBAN beginnt mit einem 2-stelligen Ländercode (z.&nbsp;B. <code>DE</code>, <code>AT</code>, <code>CH</code>), gefolgt von 2 Prüfziffern und der BBAN (insgesamt 15 bis 34 Zeichen).'
+          );
+          return;
+        }
+
+        const cc = clean.slice(0, 2);
+        const checkDigits = clean.slice(2, 4);
+        const bban = clean.slice(4);
+        const country = SEPA_COUNTRIES[cc];
+
+        if (!country) {
+          setError(
+            'Unbekannter oder Nicht-SEPA-Ländercode (' + esc(cc) + ')',
+            'Der Ländercode <code>' + esc(cc) + '</code> gehört nicht zu den 36 SEPA-Staaten. Prüfen Sie die ersten beiden Buchstaben (z.&nbsp;B. <code>DE</code>, <code>AT</code>, <code>CH</code>, <code>NL</code>, <code>FR</code>).'
+          );
+          return;
+        }
+
+        if (clean.length !== country.len) {
+          const diff = clean.length - country.len;
+          const diffTxt = diff > 0
+            ? diff + ' Zeichen zu lang'
+            : Math.abs(diff) + ' Zeichen zu kurz';
+          setError(
+            'Falsche IBAN-Länge für ' + esc(country.name) + ' (' + esc(cc) + ')',
+            'Eine IBAN aus ' + esc(country.name) + ' muss exakt <strong>' + country.len + ' Zeichen</strong> haben — eingegeben wurden <strong>' + clean.length + ' Zeichen</strong> (' + diffTxt + ').'
+          );
+          return;
+        }
+
+        if (cc === 'DE' && !/^\d{18}$/.test(bban)) {
+          setError(
+            'Deutsche BBAN darf nur Ziffern enthalten',
+            'Nach <code>DE</code> und der 2-stelligen Prüfziffer folgen bei deutschen IBANs exakt 18 Ziffern (8-stellige BLZ + 10-stellige Kontonummer).'
+          );
+          return;
+        }
+
+        const rearranged = bban + cc + checkDigits;
+        const remainder = mod97(toNumeric(rearranged));
+        const expectedCheck = String(98 - mod97(toNumeric(bban + cc + '00'))).padStart(2, '0');
+
+        if (remainder !== 1) {
+          const corrected = cc + expectedCheck + bban;
+          setError(
+            'Prüfziffer ungültig (ISO 7064 Mod 97-10 fehlgeschlagen)',
+            'Angegeben ist Prüfziffer <code>' + esc(checkDigits) + '</code> (Rest <code>' + remainder + '</code> statt <code>1</code>). Bei identischer Kontonummer wäre die rechnerische Prüfziffer <code>' + expectedCheck + '</code> (<code>' + esc(group4(corrected)) + '</code>). Prüfen Sie die Originalrechnung auf Zahlendreher.'
+          );
+          return;
+        }
+
+        input.setAttribute('aria-invalid', 'false');
+        resultEl.className = 'tool-result is-ok';
+
+        let extraCells = '';
+        if (cc === 'DE') {
+          const blz = bban.slice(0, 8);
+          const konto = bban.slice(8, 18);
+          const bankInfo = DE_BANKS[blz];
+          const bankNote = bankInfo
+            ? esc(bankInfo.bank) + ' · <span class="mono">' + esc(bankInfo.bic) + '</span>'
+            : 'Offline ohne Server-Abfrage · BIC per Kontoauszug prüfen';
+          extraCells =
+            '<div class="tool-stat-cell">' +
+              '<span class="tool-stat-label">Bankleitzahl (BLZ)</span>' +
+              '<strong class="tool-stat-value">' + esc(blz) + '</strong>' +
+              '<span class="tool-stat-note">' + bankNote + '</span>' +
+            '</div>' +
+            '<div class="tool-stat-cell">' +
+              '<span class="tool-stat-label">Kontonummer</span>' +
+              '<strong class="tool-stat-value">' + esc(konto) + '</strong>' +
+              '<span class="tool-stat-note">10-stellig (DE-BBAN)</span>' +
+            '</div>';
+        } else if (cc === 'AT') {
+          extraCells =
+            '<div class="tool-stat-cell">' +
+              '<span class="tool-stat-label">Österr. BLZ</span>' +
+              '<strong class="tool-stat-value">' + esc(bban.slice(0, 5)) + '</strong>' +
+              '<span class="tool-stat-note">5-stellig (AT-BBAN)</span>' +
+            '</div>' +
+            '<div class="tool-stat-cell">' +
+              '<span class="tool-stat-label">Kontonummer</span>' +
+              '<strong class="tool-stat-value">' + esc(bban.slice(5)) + '</strong>' +
+              '<span class="tool-stat-note">11-stellig</span>' +
+            '</div>';
+        } else if (cc === 'CH' || cc === 'LI') {
+          extraCells =
+            '<div class="tool-stat-cell">' +
+              '<span class="tool-stat-label">Bankenclearing-Nr.</span>' +
+              '<strong class="tool-stat-value">' + esc(bban.slice(0, 5)) + '</strong>' +
+              '<span class="tool-stat-note">5-stellig (IID)</span>' +
+            '</div>' +
+            '<div class="tool-stat-cell">' +
+              '<span class="tool-stat-label">Kontonummer</span>' +
+              '<strong class="tool-stat-value">' + esc(bban.slice(5)) + '</strong>' +
+              '<span class="tool-stat-note">12-stellig</span>' +
+            '</div>';
+        } else {
+          extraCells =
+            '<div class="tool-stat-cell">' +
+              '<span class="tool-stat-label">BBAN (Inlandskonto)</span>' +
+              '<strong class="tool-stat-value">' + esc(bban) + '</strong>' +
+              '<span class="tool-stat-note">' + bban.length + ' Zeichen</span>' +
+            '</div>' +
+            '<div class="tool-stat-cell">' +
+              '<span class="tool-stat-label">Druck-Format</span>' +
+              '<strong class="tool-stat-value">' + esc(group4(clean)) + '</strong>' +
+              '<span class="tool-stat-note">4er-Blöcke nach ISO 13616</span>' +
+            '</div>';
+        }
+
+        resultEl.innerHTML =
+          '<div class="tool-result-head">' +
+            '<span class="tool-result-title">Gültige SEPA-IBAN (ISO 7064 Modulo 97-10 bestanden)</span>' +
+          '</div>' +
+          '<div class="tool-result-grid cols-4">' +
+            '<div class="tool-stat-cell">' +
+              '<span class="tool-stat-label">Land &amp; Länge</span>' +
+              '<strong class="tool-stat-value">' + esc(cc) + ' · ' + clean.length + '/' + country.len + '</strong>' +
+              '<span class="tool-stat-note">' + esc(country.name) + ' (SEPA)</span>' +
+            '</div>' +
+            '<div class="tool-stat-cell">' +
+              '<span class="tool-stat-label">Prüfziffer (Mod 97)</span>' +
+              '<strong class="tool-stat-value">' + esc(checkDigits) + ' ✓</strong>' +
+              '<span class="tool-stat-note">Rest = 1 (ISO 7064)</span>' +
+            '</div>' +
+            extraCells +
+          '</div>';
+
+        if (copyWrap && electronicEl) {
+          electronicEl.textContent = clean;
+          copyWrap.style.display = '';
+        }
+      }
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        checkIban(input.value);
+      });
+
+      input.addEventListener('input', () => {
+        checkIban(input.value);
+      });
+
+      document.querySelectorAll('[data-iban-sample]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          input.value = btn.getAttribute('data-iban-sample') || '';
+          checkIban(input.value);
+          input.focus();
+        });
+      });
+
+      checkIban(input.value);
+    })();
+  </script>
+</body>
+</html>

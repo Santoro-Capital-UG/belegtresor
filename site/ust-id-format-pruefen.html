@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' blob: data:; connect-src 'none';">
+  <meta name="color-scheme" content="light">
+  <script>
+    try {
+      const stored = localStorage.getItem('color-scheme');
+      if (stored === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = 'dark';
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else {
+        document.querySelector('meta[name="color-scheme"]').content = 'light';
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch {}
+  </script>
+  <title>USt-IdNr. Format prüfen (DE + alle 27 EU-Länder) &amp; XRechnung BT-31/BT-48 — BelegTresor</title>
+  <meta name="description" content="USt-IdNr. kostenlos direkt im Browser prüfen: deutsche 9-stellige Prüfziffer (ISO 7064 Mod 11,10), exakte Formate für alle 27 EU-Staaten sowie XML-Felder BT-31 &amp; BT-48 für XRechnung und ZUGFeRD.">
+  <link rel="canonical" href="https://belegtresor.com/ust-id-format-pruefen.html">
+  <meta property="og:title" content="USt-IdNr.-Formatprüfer (DE + EU-27) &amp; XRechnung BT-31/BT-48 — BelegTresor">
+  <meta property="og:description" content="Prüft deutsche USt-IdNr. per ISO 7064 Mod 11,10 und alle 27 EU-Muster lokal im Browser — samt XRechnung- und ZUGFeRD-Mapping für BT-31 &amp; BT-48 ohne Upload.">
+  <meta property="og:url" content="https://belegtresor.com/ust-id-format-pruefen.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:site_name" content="BelegTresor">
+  <meta property="og:image" content="https://belegtresor.com/assets/og-card.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="720">
+  <meta property="og:image:alt" content="BelegTresor — Offline E-Rechnungs-Prüfstand für ZUGFeRD, XRechnung &amp; DATEV EXTF-700">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="USt-IdNr.-Formatprüfer (DE + alle 27 EU-Länder) &amp; XRechnung BT-31/BT-48">
+  <meta name="twitter:description" content="Lokaler USt-IdNr.-Prüfer mit deutscher ISO-7064-Mod-11,10-Prüfziffer, EU-27-Tabelle und CII/UBL-Beispielen für BT-31 &amp; BT-48.">
+  <meta name="twitter:image" content="https://belegtresor.com/assets/og-card.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "BelegTresor Prüfstand",
+            "item": "https://belegtresor.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "USt-IdNr.-Formatprüfer (DE + EU-27) & BT-31/BT-48",
+            "item": "https://belegtresor.com/ust-id-format-pruefen.html"
+          }
+        ]
+      },
+      {
+        "@type": "WebApplication",
+        "name": "BelegTresor USt-IdNr.-Formatprüfer (DE + EU-27)",
+        "url": "https://belegtresor.com/ust-id-format-pruefen.html",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "All modern browsers (Chrome, Firefox, Safari, Edge)",
+        "inLanguage": "de",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0.00",
+          "priceCurrency": "EUR"
+        },
+        "description": "Clientseitiger Format- und Prüfziffern-Prüfer für deutsche (ISO/IEC 7064 Mod 11,10) und europäische Umsatzsteuer-Identifikationsnummern aller 27 EU-Mitgliedstaaten — 100 % lokal im Browser ohne Server-Upload."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Wie wird die Prüfziffer einer deutschen USt-IdNr. berechnet?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Eine deutsche USt-IdNr. besteht aus dem Präfix DE und exakt 9 Ziffern (die erste Ziffer ist 1 bis 9). Die neunte Ziffer ist eine mathematische Prüfziffer über die ersten acht Ziffern nach dem hybriden Prüfziffernverfahren ISO/IEC 7064 Modulo 11,10. Ein einzelner Tippfehler oder Zahlendreher fällt damit sofort auf."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Ersetzt die Format- und Prüfziffernprüfung eine qualifizierte Bestätigungsabfrage beim BZSt?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Nein. Die lokale Format- und Prüfziffernprüfung erkennt Tippfehler, fehlende Länderpräfixe und Zahlendreher sofort ohne Datenübertragung. Für steuerfreie innergemeinschaftliche Lieferungen (§ 6a UStG) bleibt als steuerlicher Nachweis zusätzlich die qualifizierte Bestätigungsabfrage beim Bundeszentralamt für Steuern (BZSt / eVatR) oder im EU-VIES-System erforderlich."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Was ist der Unterschied zwischen BT-31 und BT-48 in XRechnung und ZUGFeRD?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "BT-31 (Seller VAT identifier) enthält die USt-IdNr. des Rechnungsstellers (Verkäufers) und ist bei umsatzsteuerpflichtigen B2B-Leistungen bzw. alternativ zur Steuernummer (BT-32) Pflicht. BT-48 (Buyer VAT identifier) enthält die USt-IdNr. des Rechnungsempfängers (Käufers) und ist insbesondere bei innergemeinschaftlichen Lieferungen und Reverse-Charge-Fällen zwingend erforderlich."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Warum schlägt die USt-IdNr.-Prüfung für Griechenland mit GR fehl?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Während der ISO-3166-1-Ländercode Griechenlands GR lautet, schreibt die EU-Mehrwertsteuersystemrichtlinie für griechische USt-IdNr. zwingend das Präfix EL gefolgt von 9 Ziffern vor (z. B. EL123456789). Auch die EN-16931-Regel BR-CO-9 verlangt für Griechenland EL."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Muss die USt-IdNr. im XML mit oder ohne Leerzeichen eingetragen werden?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "In XRechnung und ZUGFeRD (BT-31 und BT-48) wird die USt-IdNr. stets ohne Leerzeichen, Punkte oder Bindestriche eingetragen — also beispielsweise DE123456788 statt DE 123 456 788."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar topbar-minimal">
+    <div class="topbar-inner">
+      <a href="./index.html" class="brand" aria-label="BelegTresor Startseite">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="40" height="40" rx="8" fill="#FAF9F6"/>
+            <rect x="0.5" y="0.5" width="39" height="39" rx="7.5" stroke="#DCDFD9"/>
+            <path d="M20 5C11.7157 5 5 11.7157 5 20C5 28.2843 11.7157 35 20 35C28.2843 35 35 28.2843 35 20C35 11.7157 28.2843 5 20 5Z" fill="#0F5132" fill-opacity="0.07"/>
+            <path d="M13 11H23L28 16V29H13V11Z" fill="#FFFFFF" stroke="#0F5132" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M23 11V16H28" fill="#EAF4EE" stroke="#0F5132" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="20.5" cy="22.5" r="3" fill="#0F5132"/>
+            <path d="M20.5 24V26.5" stroke="#0F5132" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="20.5" cy="22.5" r="1.2" fill="#FFFFFF"/>
+          </svg>
+        </span>
+        <span class="brand-name">BelegTresor</span>
+      </a>
+
+      <nav class="topbar-nav" aria-label="Hauptnavigation">
+        <a href="./index.html#funktionsweise" class="nav-link">Funktionsweise</a>
+        <a href="./index.html#preise" class="nav-link">Preise</a>
+        <a href="./impressum.html" class="nav-link">Impressum</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <a href="./index.html" class="btn btn-sm btn-primary">Zum Prüfstand</a>
+        <button type="button" id="themeToggleBtn" class="btn btn-ghost btn-icon-only" aria-label="Farbschema umschalten" title="Hell-/Dunkelmodus wechseln">
+          <span class="theme-icon-dark" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></span>
+          <span class="theme-icon-light" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
+          <span class="sr-only">Hell-/Dunkelmodus wechseln</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="guide-page">
+    <a href="./index.html" class="guide-breadcrumb">← Zurück zum BelegTresor Prüfstand</a>
+
+    <section class="guide-hero tool-hero" aria-labelledby="vatToolHeading">
+      <div class="guide-badge">DE ISO 7064 Mod 11,10 · Alle 27 EU-Länder · BT-31 &amp; BT-48</div>
+      <h1 id="vatToolHeading" class="guide-title">USt&#8209;IdNr.&#8209;Formatprüfer (DE&nbsp;+&nbsp;EU&#8209;27) &amp; XRechnung BT&#8209;31/BT&#8209;48</h1>
+      <p class="guide-lead">
+        Prüft das exakte EU-Format für alle 27 Mitgliedstaaten sowie die mathematische 9-stellige Prüfziffer deutscher USt-IdNr. (ISO&nbsp;7064 Mod&nbsp;11,10). Läuft direkt hier im Browser — ohne Installation, ohne Server-Upload.
+      </p>
+
+      <div class="tool-workbench">
+        <form id="vatForm" aria-labelledby="vatToolHeading" novalidate>
+          <div class="tool-field">
+            <label for="vatInput" class="tool-label">USt-IdNr. mit EU-Länderpräfix eingeben</label>
+            <div class="tool-input-row">
+              <input
+                id="vatInput"
+                name="vatId"
+                type="text"
+                class="tool-input"
+                value="DE123456788"
+                placeholder="z. B. DE123456788, ATU12345675 oder NL123456789B01…"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="characters"
+                spellcheck="false"
+                enterkeyhint="done"
+                aria-describedby="vatResult"
+              >
+              <button type="submit" class="btn btn-primary">USt-IdNr. prüfen</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="tool-samples" aria-label="Beispiel-USt-IdNr. testen">
+          <span>Beispiele testen:</span>
+          <button type="button" class="sample-pill" data-vat-sample="DE123456788">DE gültig (Mod 11,10)</button>
+          <button type="button" class="sample-pill" data-vat-sample="ATU12345675">Österreich (AT)</button>
+          <button type="button" class="sample-pill" data-vat-sample="NL123456789B01">Niederlande (NL)</button>
+          <button type="button" class="sample-pill" data-vat-sample="FR40303265045">Frankreich (FR)</button>
+          <button type="button" class="sample-pill" data-vat-sample="DE123456789">DE Prüfziffer-Fehler</button>
+        </div>
+
+        <div id="vatResult" class="tool-result is-ok" role="status" aria-live="polite">
+          <div class="tool-result-head">
+            <span class="tool-result-title">Gültiges Format &amp; deutsche Prüfziffer bestanden (ISO 7064 Mod 11,10)</span>
+          </div>
+          <div class="tool-result-grid">
+            <div class="tool-stat-cell">
+              <span class="tool-stat-label">EU-Mitgliedstaat</span>
+              <strong class="tool-stat-value">DE · Deutschland</strong>
+              <span class="tool-stat-note">Format: DE + 9 Ziffern</span>
+            </div>
+            <div class="tool-stat-cell">
+              <span class="tool-stat-label">Prüfziffer (9. Stelle)</span>
+              <strong class="tool-stat-value">8 ✓</strong>
+              <span class="tool-stat-note">ISO/IEC 7064 Mod 11,10</span>
+            </div>
+            <div class="tool-stat-cell">
+              <span class="tool-stat-label">XRechnung / EN 16931</span>
+              <strong class="tool-stat-value">BT-31 / BT-48</strong>
+              <span class="tool-stat-note">BR-CO-9 Präfix konform</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="vatCopyWrap" class="bt20-box">
+          <div class="bt20-head">
+            <span class="bt20-title">Normgerechte Schreibweise für XRechnung / ZUGFeRD (BT-31 / BT-48 ohne Leerzeichen)</span>
+          </div>
+          <div class="bt20-row">
+            <pre class="bt20-code" id="vatNormalized" translate="no">DE123456788</pre>
+            <span class="copy-wrap">
+              <button type="button" class="copy-btn" command="--copy" commandfor="vatNormalized">
+                <span class="icon-copy" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></span>
+                <span class="icon-check" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+                <span>USt-IdNr. kopieren</span>
+              </button>
+              <span class="copy-tip" role="status"></span>
+            </span>
+          </div>
+        </div>
+
+        <div class="tool-inline-bridge">
+          <span><strong>Wichtig (§ 18e UStG):</strong> Lokale Syntax- &amp; Prüfziffernprüfung ohne Server-Abfrage; für steuerfreie EU-Lieferungen zusätzlich beim BZSt (eVatR) bestätigen.</span>
+          <div class="tool-inline-bridge-actions">
+            <a href="./index.html" class="btn btn-sm btn-primary">XRechnung BT-31/BT-48 prüfen</a>
+            <a href="./index.html?demo=1" class="btn btn-sm">Demo öffnen</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="trust-strip guide-trust-strip" aria-label="Vertrauens- und Sicherheitsmerkmale">
+      <div class="trust-strip-item">
+        <div class="trust-strip-head">
+          <span class="trust-strip-dot" aria-hidden="true"></span>
+          <strong>0 Bytes Datei-Upload</strong>
+        </div>
+        <p>Format- und Prüfziffern-Check laufen direkt im Browser (<span class="mono">connect-src 'none'</span>).</p>
+      </div>
+      <div class="trust-strip-item">
+        <div class="trust-strip-head">
+          <span class="trust-strip-dot" aria-hidden="true"></span>
+          <strong>Offener Prüfcode</strong>
+        </div>
+        <p>EN-16931- und KoSIT-Validierung offen auf <a href="https://github.com/Santoro-Capital-UG/belegtresor" target="_blank" rel="noopener noreferrer">GitHub</a> einsehbar.</p>
+      </div>
+      <div class="trust-strip-item">
+        <div class="trust-strip-head">
+          <span class="trust-strip-dot" aria-hidden="true"></span>
+          <strong>Deutscher Anbieter</strong>
+        </div>
+        <p>Santoro Capital UG (haftungsbeschränkt), Halstenbek · HRB 14666 PI.</p>
+      </div>
+    </div>
+
+    <article class="guide-card">
+      <h2>BT-31 &amp; BT-48 in XRechnung 3.0 und ZUGFeRD 2.x richtig hinterlegen</h2>
+      <p>
+        In der europäischen E-Rechnungsnorm <strong>EN&nbsp;16931</strong> sowie der deutschen XRechnung 3.0 (<code>BR-DE-16</code> und <code>BR-CO-9</code>) entscheidet die korrekte Kennzeichnung der Umsatzsteuer-Identifikationsnummer über Annahme und Vorsteuerabzug (§&nbsp;14 Abs.&nbsp;4 Nr.&nbsp;2 UStG):
+      </p>
+      <ul>
+        <li><strong><code>BT-31</code> (Seller VAT identifier):</strong> USt-IdNr. des Verkäufers. In CII zwingend mit Attribut <code>schemeID="VA"</code> (im Unterschied zur nationalen Steuernummer <code>BT-32</code> mit <code>schemeID="FC"</code>).</li>
+        <li><strong><code>BT-48</code> (Buyer VAT identifier):</strong> USt-IdNr. des Käufers. Pflicht bei innergemeinschaftlichen Lieferungen (§&nbsp;6a UStG) sowie beim Übergang der Steuerschuldnerschaft (Reverse Charge, §&nbsp;13b UStG).</li>
+        <li><strong><code>BR-CO-9</code> (EU-Präfix):</strong> Jede USt-IdNr. in <code>BT-31</code> und <code>BT-48</code> muss mit einem gültigen ISO-3166-1-Alpha-2-Länderpräfix beginnen (Ausnahme: <code>EL</code> für Griechenland, <code>XI</code> für Nordirland) — stets ohne Leerzeichen oder Bindestriche.</li>
+      </ul>
+
+      <h3>Korrekte XML-Einbindung in CII und UBL 2.1</h3>
+      <pre class="guide-code">&lt;!-- UN/CEFACT CII (ZUGFeRD 2.x / XRechnung 3.0) --&gt;
+&lt;ram:SellerTradeParty&gt;
+  &lt;!-- BT-31: Verkäufer USt-IdNr. immer mit schemeID="VA" --&gt;
+  &lt;ram:SpecifiedTaxRegistration&gt;
+    &lt;ram:ID schemeID="VA"&gt;DE123456788&lt;/ram:ID&gt;
+  &lt;/ram:SpecifiedTaxRegistration&gt;
+&lt;/ram:SellerTradeParty&gt;
+&lt;ram:BuyerTradeParty&gt;
+  &lt;!-- BT-48: Käufer USt-IdNr. (z. B. innergemeinschaftliche Lieferung) --&gt;
+  &lt;ram:SpecifiedTaxRegistration&gt;
+    &lt;ram:ID schemeID="VA"&gt;ATU12345675&lt;/ram:ID&gt;
+  &lt;/ram:SpecifiedTaxRegistration&gt;
+&lt;/ram:BuyerTradeParty&gt;
+
+&lt;!-- OASIS UBL 2.1 (XRechnung 3.0) --&gt;
+&lt;cac:AccountingSupplierParty&gt;
+  &lt;cac:Party&gt;
+    &lt;cac:PartyTaxScheme&gt;
+      &lt;cbc:CompanyID&gt;DE123456788&lt;/cbc:CompanyID&gt;
+      &lt;cac:TaxScheme&gt;&lt;cbc:ID&gt;VAT&lt;/cbc:ID&gt;&lt;/cac:TaxScheme&gt;
+    &lt;/cac:PartyTaxScheme&gt;
+  &lt;/cac:Party&gt;
+&lt;/cac:AccountingSupplierParty&gt;</pre>
+    </article>
+
+    <article class="guide-card">
+      <h2>Alle 27 EU-Länder: USt-IdNr.-Aufbau und Muster im Überblick</h2>
+      <p>
+        Die Übersicht zeigt die gültigen syntaktischen Formate aller 27 EU-Mitgliedstaaten gemäß EU-VIES-Spezifikation (zuzüglich <code>XI</code> für Nordirland im EU-Warenverkehr):
+      </p>
+      <div class="guide-table-wrap" tabindex="0" role="region" aria-label="USt-IdNr. Formate aller 27 EU-Mitgliedstaaten">
+        <table class="guide-table">
+          <thead>
+            <tr>
+              <th scope="col">Präfix</th>
+              <th scope="col">EU-Staat</th>
+              <th scope="col">Aufbau nach Präfix</th>
+              <th scope="col">Musterbeispiel</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row" class="mono">AT</th><td>Österreich</td><td><code>U</code> + 8 Ziffern (9 Zeichen)</td><td class="mono">ATU12345675</td></tr>
+            <tr><th scope="row" class="mono">BE</th><td>Belgien</td><td>10 Ziffern (beginnt mit <code>0</code> oder <code>1</code>)</td><td class="mono">BE0999999999</td></tr>
+            <tr><th scope="row" class="mono">BG</th><td>Bulgarien</td><td>9 oder 10 Ziffern</td><td class="mono">BG999999999</td></tr>
+            <tr><th scope="row" class="mono">CY</th><td>Zypern</td><td>8 Ziffern + 1 Buchstabe</td><td class="mono">CY99999999L</td></tr>
+            <tr><th scope="row" class="mono">CZ</th><td>Tschechien</td><td>8, 9 oder 10 Ziffern</td><td class="mono">CZ99999999</td></tr>
+            <tr><th scope="row" class="mono">DE</th><td>Deutschland</td><td>9 Ziffern (1. Stelle 1–9; 9. Stelle Mod 11,10)</td><td class="mono">DE123456788</td></tr>
+            <tr><th scope="row" class="mono">DK</th><td>Dänemark</td><td>8 Ziffern</td><td class="mono">DK99999999</td></tr>
+            <tr><th scope="row" class="mono">EE</th><td>Estland</td><td>9 Ziffern</td><td class="mono">EE999999999</td></tr>
+            <tr><th scope="row" class="mono">EL</th><td>Griechenland</td><td>9 Ziffern (Präfix <code>EL</code> statt <code>GR</code>)</td><td class="mono">EL999999999</td></tr>
+            <tr><th scope="row" class="mono">ES</th><td>Spanien</td><td>9 Zeichen (1. und/oder letztes Zeichen Buchstabe)</td><td class="mono">ESA99999999</td></tr>
+            <tr><th scope="row" class="mono">FI</th><td>Finnland</td><td>8 Ziffern</td><td class="mono">FI99999999</td></tr>
+            <tr><th scope="row" class="mono">FR</th><td>Frankreich</td><td>2 Zeichen (ohne I/O) + 9 Ziffern (SIREN)</td><td class="mono">FR40303265045</td></tr>
+            <tr><th scope="row" class="mono">HR</th><td>Kroatien</td><td>11 Ziffern (OIB)</td><td class="mono">HR99999999999</td></tr>
+            <tr><th scope="row" class="mono">HU</th><td>Ungarn</td><td>8 Ziffern</td><td class="mono">HU99999999</td></tr>
+            <tr><th scope="row" class="mono">IE</th><td>Irland</td><td>8 oder 9 Zeichen (7 Ziffern + 1–2 Buchstaben)</td><td class="mono">IE9999999W</td></tr>
+            <tr><th scope="row" class="mono">IT</th><td>Italien</td><td>11 Ziffern (Partita IVA)</td><td class="mono">IT99999999999</td></tr>
+            <tr><th scope="row" class="mono">LT</th><td>Litauen</td><td>9 oder 12 Ziffern</td><td class="mono">LT999999999</td></tr>
+            <tr><th scope="row" class="mono">LU</th><td>Luxemburg</td><td>8 Ziffern</td><td class="mono">LU99999999</td></tr>
+            <tr><th scope="row" class="mono">LV</th><td>Lettland</td><td>11 Ziffern</td><td class="mono">LV99999999999</td></tr>
+            <tr><th scope="row" class="mono">MT</th><td>Malta</td><td>8 Ziffern</td><td class="mono">MT99999999</td></tr>
+            <tr><th scope="row" class="mono">NL</th><td>Niederlande</td><td>9 Ziffern + <code>B</code> + 2 Ziffern (12 Zeichen)</td><td class="mono">NL123456789B01</td></tr>
+            <tr><th scope="row" class="mono">PL</th><td>Polen</td><td>10 Ziffern (NIP)</td><td class="mono">PL9999999999</td></tr>
+            <tr><th scope="row" class="mono">PT</th><td>Portugal</td><td>9 Ziffern</td><td class="mono">PT999999999</td></tr>
+            <tr><th scope="row" class="mono">RO</th><td>Rumänien</td><td>2 bis 10 Ziffern</td><td class="mono">RO99999999</td></tr>
+            <tr><th scope="row" class="mono">SE</th><td>Schweden</td><td>12 Ziffern (endet in der Regel auf <code>01</code>)</td><td class="mono">SE999999999901</td></tr>
+            <tr><th scope="row" class="mono">SI</th><td>Slowenien</td><td>8 Ziffern</td><td class="mono">SI99999999</td></tr>
+            <tr><th scope="row" class="mono">SK</th><td>Slowakei</td><td>10 Ziffern</td><td class="mono">SK9999999999</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <section class="guide-faq" aria-labelledby="faqHeading">
+      <h2 id="faqHeading">Häufige Fragen zur USt-IdNr.-Prüfung &amp; EN 16931</h2>
+      <details open>
+        <summary>Wie wird die Prüfziffer einer deutschen USt-IdNr. berechnet?</summary>
+        <div class="guide-faq-answer">
+          <p>Eine deutsche USt-IdNr. besteht aus <code>DE</code> und 9 Ziffern (erste Ziffer 1 bis 9). Die neunte Ziffer wird aus den ersten acht Ziffern nach dem hybriden Prüfziffernverfahren <strong>ISO/IEC&nbsp;7064 Modulo&nbsp;11,10</strong> berechnet. Einzelne Ziffernfehler und Zahlendreher lassen sich so sofort offline erkennen.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Ersetzt die Format- und Prüfziffernprüfung eine qualifizierte Bestätigungsabfrage beim BZSt?</summary>
+        <div class="guide-faq-answer">
+          <p>Nein. Der Browser-Prüfer kontrolliert Struktur, Länge und bei deutschen Nummern die mathematische Prüfziffer ohne Datenübertragung. Für steuerfreie innergemeinschaftliche Lieferungen (§&nbsp;6a UStG) bleibt die qualifizierte Bestätigungsabfrage beim Bundeszentralamt für Steuern (eVatR / §&nbsp;18e UStG) als Nachweis zwingend nötig.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Was ist der Unterschied zwischen BT-31 und BT-48 in XRechnung und ZUGFeRD?</summary>
+        <div class="guide-faq-answer">
+          <p><code>BT-31</code> enthält die USt-IdNr. des Verkäufers (Rechnungsstellers), <code>BT-48</code> die USt-IdNr. des Käufers (Rechnungsempfängers). Bei inländischen B2B-Rechnungen genügt für den Verkäufer alternativ die Steuernummer (<code>BT-32</code>); im EU-Binnenmarkt und bei Reverse Charge ist <code>BT-48</code> unverzichtbar.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Warum schlägt die USt-IdNr.-Prüfung für Griechenland mit GR fehl?</summary>
+        <div class="guide-faq-answer">
+          <p>Im EU-Mehrwertsteuersystem und nach EN&nbsp;16931 (<code>BR-CO-9</code>) trägt Griechenland das Länderpräfix <code>EL</code> statt des ISO-Codes <code>GR</code> (z.&nbsp;B. <code>EL123456789</code>).</p>
+        </div>
+      </details>
+      <details>
+        <summary>Muss die USt-IdNr. im XML mit oder ohne Leerzeichen eingetragen werden?</summary>
+        <div class="guide-faq-answer">
+          <p>In XRechnung und ZUGFeRD (<code>BT-31</code> und <code>BT-48</code>) wird die USt-IdNr. stets kompakt ohne Leerzeichen, Punkte oder Bindestriche eingetragen — z.&nbsp;B. <code>DE123456788</code>.</p>
+        </div>
+      </details>
+    </section>
+
+    <section class="cta-box">
+      <h3>USt-IdNr., Steuersätze und Summen direkt in Ihrer E-Rechnung prüfen</h3>
+      <p>
+        BelegTresor prüft ZUGFeRD-PDFs und XRechnung-XMLs lokal im Browser auf <code>BR-DE-16</code> (<code>BT-31</code>/<code>BT-32</code>), Umsatzsteuersummen (<code>BR-CO-14</code>/<code>15</code>) sowie PDF-vs.-XML-Übereinstimmung und erzeugt DATEV EXTF-700 Buchungsstapel ohne Upload.
+      </p>
+      <div class="cta-actions">
+        <a href="./index.html" class="btn btn-primary">E-Rechnung kostenlos prüfen</a>
+        <a href="./index.html?demo=1" class="btn">Live-Demo im Browser starten</a>
+      </div>
+    </section>
+
+    <section class="related-guides" aria-labelledby="relatedHeading">
+      <h2 id="relatedHeading">Weitere kostenlose Kanzlei-Prüfer &amp; Ratgeber</h2>
+      <div class="related-guides-grid">
+        <a href="./iban-pruefen-bic-rechner.html" class="related-guide-link">
+          <span class="related-guide-kicker">Kanzlei-Prüfer</span>
+          <span class="related-guide-title">IBAN-Prüfer (ISO 7064 Mod 97-10)</span>
+          <span class="related-guide-desc">Prüft alle 36 SEPA-Länder, zerlegt deutsche BLZ &amp; Kontonummer und warnt vor XML-Abweichungen.</span>
+        </a>
+        <a href="./skonto-rechner-buchhaltung.html" class="related-guide-link">
+          <span class="related-guide-kicker">Kanzlei-Rechner</span>
+          <span class="related-guide-title">Skonto-Rechner &amp; BT-20 Generator</span>
+          <span class="related-guide-desc">Zahlbetrag, § 17 UStG Steuerkorrektur und KoSIT-gültiger #SKONTO#-String für DATEV.</span>
+        </a>
+        <a href="./xrechnung-leitweg-id-pruefen.html" class="related-guide-link">
+          <span class="related-guide-kicker">Kanzlei-Prüfer</span>
+          <span class="related-guide-title">XRechnung Leitweg-ID-Prüfer</span>
+          <span class="related-guide-desc">Segmentaufbau und ISO-7064-Prüfziffer für BT-10 (BR-DE-15) direkt im Browser prüfen.</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer site-footer-minimal">
+    <div class="footer-directory">
+      <div class="footer-dir-meta">
+        <div class="footer-brand-line">BelegTresor</div>
+        <p class="footer-dir-note">
+          Clientseitiger E-Rechnungs-Prüfstand für EN 16931, ZUGFeRD 2.x / Factur-X, XRechnung 3.0 (CII &amp; UBL) und DATEV EXTF-700. Verarbeitet Belege ohne Datei-Upload (<span class="mono">connect-src 'none'</span>).
+        </p>
+      </div>
+
+      <nav class="footer-guides-dir" aria-label="Fachratgeber für Kanzleien und Buchhaltung">
+        <div class="footer-dir-heading">Fachratgeber</div>
+        <ul class="footer-guides-list">
+          <li><a href="./erechnung-pflicht-2027-checkliste.html">E-Rechnungspflicht 2027 Checkliste</a></li>
+          <li><a href="./zugferd-pdf-anzeigen-ohne-software.html">ZUGFeRD-PDF ohne Software anzeigen</a></li>
+          <li><a href="./xrechnung-viewer-kostenlos-online.html">XRechnung XML kostenlos anzeigen</a></li>
+          <li><a href="./zugferd-xml-aus-pdf-extrahieren.html">ZUGFeRD XML aus PDF auslesen</a></li>
+          <li><a href="./zugferd-trojaner-pruefen.html">ZUGFeRD-Trojaner erkennen (PDF vs. XML)</a></li>
+          <li><a href="./xrechnung-leitweg-id-pruefen.html">Leitweg-ID prüfen &amp; BR-DE-15 beheben</a></li>
+          <li><a href="./xrechnung-fehler-br-de-15-br-co-15.html">KoSIT-Fehler BR-DE-15 &amp; BR-CO-15</a></li>
+          <li><a href="./datev-extf-fehler-10023-encoding.html">DATEV EXTF-700 Encoding &amp; Header-Fehler</a></li>
+          <li><a href="./datev-buchungsstapel-importfehler-beheben.html">DATEV Buchungsstapel Importfehler lösen</a></li>
+          <li><a href="./xrechnung-datev-extf-700.html">XRechnung &amp; ZUGFeRD für DATEV EXTF&#8209;700</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <nav class="footer-tools-row" aria-label="Kostenlose Kanzlei-Prüfer">
+      <span class="footer-tools-label">Kostenlose Kanzlei-Prüfer:</span>
+      <ul class="footer-tools-list">
+        <li><a href="./xrechnung-leitweg-id-pruefen.html">Leitweg-ID-Prüfer</a></li>
+        <li><a href="./iban-pruefen-bic-rechner.html">IBAN-Prüfer</a></li>
+        <li><a href="./ust-id-format-pruefen.html" aria-current="page">USt-IdNr.-Prüfer</a></li>
+        <li><a href="./skonto-rechner-buchhaltung.html">Skonto &amp; BT-20 Rechner</a></li>
+      </ul>
+    </nav>
+
+    <div class="footer-row footer-secondary">
+      <div>
+        © 2026 BelegTresor · Santoro Capital UG (haftungsbeschränkt), Halstenbek · HRB 14666 PI <span class="sr-only">Operated by Santoro Capital UG (haftungsbeschränkt)</span>
+      </div>
+      <nav class="footer-nav" aria-label="Rechtliches und Links">
+        <a href="./index.html">Zum Prüfstand</a>
+        <a href="./index.html?demo=1">Live-Demo</a>
+        <a href="https://github.com/Santoro-Capital-UG/belegtresor" target="_blank" rel="noopener noreferrer">Quellcode (GitHub)</a>
+        <a href="./impressum.html">Impressum &amp; Datenschutz</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    const themeBtn = document.getElementById('themeToggleBtn');
+    if (themeBtn) {
+      themeBtn.addEventListener('click', () => {
+        const meta = document.querySelector('meta[name="color-scheme"]');
+        const curr = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        const next = curr === 'dark' ? 'light' : 'dark';
+        if (meta) meta.content = next;
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('color-scheme', next); } catch {}
+      });
+    }
+
+    (function initCopyButtons() {
+      const timers = new WeakMap();
+      let lastMessage = '';
+
+      function legacyCopy(text) {
+        const previousFocus = document.activeElement;
+        const field = Object.assign(document.createElement('textarea'), { value: text });
+        field.setAttribute('readonly', '');
+        field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+        document.body.append(field);
+        field.select();
+        try {
+          return document.execCommand('copy');
+        } finally {
+          field.remove();
+          if (previousFocus && typeof previousFocus.focus === 'function') {
+            previousFocus.focus({ preventScroll: true });
+          }
+        }
+      }
+
+      function report(button, ok) {
+        const tip = button.nextElementSibling;
+        clearTimeout(timers.get(button));
+        button.removeAttribute('data-copied');
+        button.removeAttribute('data-failed');
+        let message = ok ? 'Kopiert' : 'Kopieren fehlgeschlagen';
+        if (message === lastMessage) message += '\u00A0';
+        lastMessage = message;
+        if (tip) tip.textContent = '';
+        void button.offsetWidth;
+        button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+        requestAnimationFrame(() => { if (tip) tip.textContent = message; });
+        timers.set(button, setTimeout(() => {
+          button.removeAttribute('data-copied');
+          button.removeAttribute('data-failed');
+          if (tip) tip.textContent = '';
+        }, 2000));
+      }
+
+      async function copy(button, target) {
+        const text = target.matches('input, textarea') ? target.value : target.innerText.trim();
+        if (!text) return;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else if (!legacyCopy(text)) {
+            throw new Error('Copy failed');
+          }
+          report(button, true);
+        } catch {
+          try {
+            if (legacyCopy(text)) {
+              report(button, true);
+              return;
+            }
+          } catch {}
+          report(button, false);
+        }
+      }
+
+      if ('CommandEvent' in window) {
+        document.addEventListener('command', (event) => {
+          if (event.command === '--copy' && event.source && event.target) {
+            copy(event.source, event.target);
+          }
+        }, true);
+      } else {
+        document.addEventListener('click', (event) => {
+          if (event.defaultPrevented) return;
+          const button = event.target.closest('button[command="--copy"]');
+          if (!button) return;
+          const target = document.getElementById(button.getAttribute('commandfor') || '');
+          if (target) copy(button, target);
+        });
+      }
+    })();
+
+    (function initVatChecker() {
+      const form = document.getElementById('vatForm');
+      const input = document.getElementById('vatInput');
+      const resultEl = document.getElementById('vatResult');
+      const copyWrap = document.getElementById('vatCopyWrap');
+      const normEl = document.getElementById('vatNormalized');
+      if (!form || !input || !resultEl) return;
+
+      // Official EU-27 VIES VAT ID syntax definitions (+ XI Northern Ireland)
+      const EU_VAT_RULES = {
+        AT: { name: 'Österreich', re: /^ATU[0-9]{8}$/, fmt: 'ATU + 8 Ziffern', ex: 'ATU12345675' },
+        BE: { name: 'Belgien', re: /^BE[01][0-9]{9}$/, fmt: 'BE + 10 Ziffern (Start 0 oder 1)', ex: 'BE0999999999' },
+        BG: { name: 'Bulgarien', re: /^BG[0-9]{9,10}$/, fmt: 'BG + 9 oder 10 Ziffern', ex: 'BG999999999' },
+        CY: { name: 'Zypern', re: /^CY[0-9]{8}[A-Z]$/, fmt: 'CY + 8 Ziffern + 1 Buchstabe', ex: 'CY99999999L' },
+        CZ: { name: 'Tschechien', re: /^CZ[0-9]{8,10}$/, fmt: 'CZ + 8 bis 10 Ziffern', ex: 'CZ99999999' },
+        DE: { name: 'Deutschland', re: /^DE[1-9][0-9]{8}$/, fmt: 'DE + 9 Ziffern (1. Ziffer 1–9)', ex: 'DE123456788' },
+        DK: { name: 'Dänemark', re: /^DK[0-9]{8}$/, fmt: 'DK + 8 Ziffern', ex: 'DK99999999' },
+        EE: { name: 'Estland', re: /^EE[0-9]{9}$/, fmt: 'EE + 9 Ziffern', ex: 'EE999999999' },
+        EL: { name: 'Griechenland', re: /^EL[0-9]{9}$/, fmt: 'EL + 9 Ziffern', ex: 'EL999999999' },
+        ES: { name: 'Spanien', re: /^ES([A-Z][0-9]{7}[A-Z0-9]|[0-9]{8}[A-Z])$/, fmt: 'ES + 9 Zeichen (mind. 1 Buchstabe am Rand)', ex: 'ESA99999999' },
+        FI: { name: 'Finnland', re: /^FI[0-9]{8}$/, fmt: 'FI + 8 Ziffern', ex: 'FI99999999' },
+        FR: { name: 'Frankreich', re: /^FR[0-9A-HJ-NP-Z]{2}[0-9]{9}$/, fmt: 'FR + 2 Zeichen (ohne I/O) + 9 Ziffern', ex: 'FR40303265045' },
+        HR: { name: 'Kroatien', re: /^HR[0-9]{11}$/, fmt: 'HR + 11 Ziffern (OIB)', ex: 'HR99999999999' },
+        HU: { name: 'Ungarn', re: /^HU[0-9]{8}$/, fmt: 'HU + 8 Ziffern', ex: 'HU99999999' },
+        IE: { name: 'Irland', re: /^IE([0-9]{7}[A-W][A-I]?|[0-9][A-Z+*][0-9]{5}[A-W])$/, fmt: 'IE + 8 oder 9 Zeichen', ex: 'IE9999999W' },
+        IT: { name: 'Italien', re: /^IT[0-9]{11}$/, fmt: 'IT + 11 Ziffern (Partita IVA)', ex: 'IT99999999999' },
+        LT: { name: 'Litauen', re: /^LT([0-9]{9}|[0-9]{12})$/, fmt: 'LT + 9 oder 12 Ziffern', ex: 'LT999999999' },
+        LU: { name: 'Luxemburg', re: /^LU[0-9]{8}$/, fmt: 'LU + 8 Ziffern', ex: 'LU99999999' },
+        LV: { name: 'Lettland', re: /^LV[0-9]{11}$/, fmt: 'LV + 11 Ziffern', ex: 'LV99999999999' },
+        MT: { name: 'Malta', re: /^MT[0-9]{8}$/, fmt: 'MT + 8 Ziffern', ex: 'MT99999999' },
+        NL: { name: 'Niederlande', re: /^NL[0-9]{9}B[0-9]{2}$/, fmt: 'NL + 9 Ziffern + B + 2 Ziffern', ex: 'NL123456789B01' },
+        PL: { name: 'Polen', re: /^PL[0-9]{10}$/, fmt: 'PL + 10 Ziffern (NIP)', ex: 'PL9999999999' },
+        PT: { name: 'Portugal', re: /^PT[0-9]{9}$/, fmt: 'PT + 9 Ziffern', ex: 'PT999999999' },
+        RO: { name: 'Rumänien', re: /^RO[0-9]{2,10}$/, fmt: 'RO + 2 bis 10 Ziffern', ex: 'RO99999999' },
+        SE: { name: 'Schweden', re: /^SE[0-9]{12}$/, fmt: 'SE + 12 Ziffern (i. d. R. auf 01 endend)', ex: 'SE999999999901' },
+        SI: { name: 'Slowenien', re: /^SI[0-9]{8}$/, fmt: 'SI + 8 Ziffern', ex: 'SI99999999' },
+        SK: { name: 'Slowakei', re: /^SK[0-9]{10}$/, fmt: 'SK + 10 Ziffern', ex: 'SK9999999999' },
+        XI: { name: 'Nordirland (EU-Warenverkehr)', re: /^XI([0-9]{9}|[0-9]{12}|GD[0-9]{3}|HA[0-9]{3})$/, fmt: 'XI + 9/12 Ziffern (Protokoll Nordirland)', ex: 'XI999999999' }
+      };
+
+      function esc(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Official German VAT ID check digit: ISO/IEC 7064, MOD 11,10 (Hybrid)
+      function computeDeCheckDigit(first8) {
+        let product = 10;
+        for (let i = 0; i < 8; i++) {
+          let sum = (parseInt(first8[i], 10) + product) % 10;
+          if (sum === 0) sum = 10;
+          product = (2 * sum) % 11;
+        }
+        let check = 11 - product;
+        if (check === 10) check = 0;
+        return check;
+      }
+
+      function setError(title, sub) {
+        input.setAttribute('aria-invalid', 'true');
+        resultEl.className = 'tool-result is-error';
+        resultEl.innerHTML =
+          '<div class="tool-result-head"><span class="tool-result-title">' + title + '</span></div>' +
+          '<p class="tool-result-sub">' + sub + '</p>';
+        if (copyWrap) copyWrap.style.display = 'none';
+      }
+
+      function checkVat(raw) {
+        const clean = raw.replace(/[\s.-]+/g, '').toUpperCase();
+        if (!clean) {
+          setError(
+            'Eingabefeld leer',
+            'Geben Sie eine EU-USt-IdNr. mit 2-stelligem Länderpräfix ein, z.&nbsp;B. <code>DE123456788</code> oder <code>ATU12345675</code>.'
+          );
+          return;
+        }
+
+        if (clean.length < 4 || !/^[A-Z]{2}/.test(clean)) {
+          setError(
+            'Fehlendes EU-Länderpräfix',
+            'Jede EU-USt-IdNr. (und EN&nbsp;16931 <code>BR-CO-9</code>) beginnt mit 2 Buchstaben für das Land, z.&nbsp;B. <code>DE</code>, <code>AT</code>, <code>NL</code> oder <code>FR</code>.'
+          );
+          return;
+        }
+
+        const cc = clean.slice(0, 2);
+
+        if (cc === 'GR') {
+          setError(
+            'Falsches Präfix für Griechenland (GR statt EL)',
+            'Für griechische USt-IdNr. verlangt das EU-VIES-System und XRechnung (<code>BR-CO-9</code>) zwingend das Präfix <code>EL</code> statt <code>GR</code> — z.&nbsp;B. <code>EL' + esc(clean.slice(2)) + '</code>.'
+          );
+          return;
+        }
+
+        if (cc === 'GB') {
+          setError(
+            'Vereinigtes Königreich (GB) ist kein EU-Mitgliedstaat',
+            'Seit dem Brexit gelten britische <code>GB</code>-Nummern als Drittland-Nummern. Für den Warenverkehr mit Nordirland wird das Präfix <code>XI</code> verwendet.'
+          );
+          return;
+        }
+
+        if (cc === 'CH') {
+          setError(
+            'Schweiz (CH) ist kein EU-Mitgliedstaat',
+            'Schweizer UID-Nummern (<code>CHE-xxx.xxx.xxx MWST</code>) unterliegen nicht der EU-USt-IdNr.-Prüfung (Drittland).'
+          );
+          return;
+        }
+
+        const rule = EU_VAT_RULES[cc];
+        if (!rule) {
+          setError(
+            'Unbekanntes EU-Länderpräfix (' + esc(cc) + ')',
+            'Das Präfix <code>' + esc(cc) + '</code> gehört zu keinem der 27 EU-Mitgliedstaaten (und nicht zu <code>XI</code> Nordirland).'
+          );
+          return;
+        }
+
+        if (!rule.re.test(clean)) {
+          let extraHint = '';
+          if (cc === 'DE' && /^DE0[0-9]{8}$/.test(clean)) {
+            extraHint = ' Deutsche USt-IdNr. beginnen nach <code>DE</code> mit einer Ziffer zwischen <code>1</code> und <code>9</code>.';
+          } else if (cc === 'FR' && /^FR[A-Z0-9]{2}[0-9]{9}$/.test(clean) && /[IO]/.test(clean.slice(2, 4))) {
+            extraHint = ' In den ersten beiden Prüfzeichen nach <code>FR</code> sind die Buchstaben <code>I</code> und <code>O</code> ausgeschlossen.';
+          }
+          setError(
+            'Ungültiges Format für ' + esc(rule.name) + ' (' + esc(cc) + ')',
+            'Erwartetes Schema: <strong>' + esc(rule.fmt) + '</strong> (Beispiel: <code>' + esc(rule.ex) + '</code>).' + extraHint
+          );
+          return;
+        }
+
+        // German ISO 7064 Mod 11,10 check digit validation
+        if (cc === 'DE') {
+          const digits = clean.slice(2);
+          const actualCheck = parseInt(digits[8], 10);
+          const expectedCheck = computeDeCheckDigit(digits.slice(0, 8));
+          if (actualCheck !== expectedCheck) {
+            const suggested = 'DE' + digits.slice(0, 8) + String(expectedCheck);
+            setError(
+              'Deutsche Prüfziffer fehlerhaft (ISO 7064 Mod 11,10)',
+              'Die 9. Ziffer lautet <code>' + actualCheck + '</code>, rechnerisch erwartet wird <code>' + expectedCheck + '</code>. Prüfen Sie die Rechnung auf Tippfehler (rechnerisch gültige Prüfziffer wäre <code>' + esc(suggested) + '</code>).'
+            );
+            return;
+          }
+
+          input.setAttribute('aria-invalid', 'false');
+          resultEl.className = 'tool-result is-ok';
+          resultEl.innerHTML =
+            '<div class="tool-result-head">' +
+              '<span class="tool-result-title">Gültiges Format &amp; deutsche Prüfziffer bestanden (ISO 7064 Mod 11,10)</span>' +
+            '</div>' +
+            '<div class="tool-result-grid">' +
+              '<div class="tool-stat-cell">' +
+                '<span class="tool-stat-label">EU-Mitgliedstaat</span>' +
+                '<strong class="tool-stat-value">DE · Deutschland</strong>' +
+                '<span class="tool-stat-note">Format: DE + 9 Ziffern</span>' +
+              '</div>' +
+              '<div class="tool-stat-cell">' +
+                '<span class="tool-stat-label">Prüfziffer (9. Stelle)</span>' +
+                '<strong class="tool-stat-value">' + expectedCheck + ' ✓</strong>' +
+                '<span class="tool-stat-note">ISO/IEC 7064 Mod 11,10</span>' +
+              '</div>' +
+              '<div class="tool-stat-cell">' +
+                '<span class="tool-stat-label">XRechnung / EN 16931</span>' +
+                '<strong class="tool-stat-value">BT-31 / BT-48</strong>' +
+                '<span class="tool-stat-note">BR-CO-9 Präfix konform</span>' +
+              '</div>' +
+            '</div>';
+        } else {
+          const seNote = (cc === 'SE' && !clean.endsWith('01'))
+            ? 'Hinweis: Schwedische USt-IdNr. enden regulär auf <code>01</code>.'
+            : 'Syntax &amp; Länge nach EU-VIES gültig';
+
+          input.setAttribute('aria-invalid', 'false');
+          resultEl.className = (cc === 'SE' && !clean.endsWith('01')) ? 'tool-result is-warn' : 'tool-result is-ok';
+          resultEl.innerHTML =
+            '<div class="tool-result-head">' +
+              '<span class="tool-result-title">Gültiges EU-Format für ' + esc(rule.name) + ' (' + esc(cc) + ')</span>' +
+            '</div>' +
+            '<div class="tool-result-grid">' +
+              '<div class="tool-stat-cell">' +
+                '<span class="tool-stat-label">EU-Mitgliedstaat</span>' +
+                '<strong class="tool-stat-value">' + esc(cc) + ' · ' + esc(rule.name) + '</strong>' +
+                '<span class="tool-stat-note">' + esc(rule.fmt) + '</span>' +
+              '</div>' +
+              '<div class="tool-stat-cell">' +
+                '<span class="tool-stat-label">Formatprüfung</span>' +
+                '<strong class="tool-stat-value">Bestanden ✓</strong>' +
+                '<span class="tool-stat-note">' + seNote + '</span>' +
+              '</div>' +
+              '<div class="tool-stat-cell">' +
+                '<span class="tool-stat-label">XRechnung / EN 16931</span>' +
+                '<strong class="tool-stat-value">BT-31 / BT-48</strong>' +
+                '<span class="tool-stat-note">BR-CO-9 Präfix konform</span>' +
+              '</div>' +
+            '</div>';
+        }
+
+        if (copyWrap && normEl) {
+          normEl.textContent = clean;
+          copyWrap.style.display = '';
+        }
+      }
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        checkVat(input.value);
+      });
+
+      input.addEventListener('input', () => {
+        checkVat(input.value);
+      });
+
+      document.querySelectorAll('[data-vat-sample]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          input.value = btn.getAttribute('data-vat-sample') || '';
+          checkVat(input.value);
+          input.focus();
+        });
+      });
+
+      checkVat(input.value);
+    })();
+  </script>
+</body>
+</html>

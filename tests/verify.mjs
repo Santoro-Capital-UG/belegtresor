@@ -308,6 +308,9 @@ await test('10. SEO-Unterseiten & Impressum: Strict CSP, Zero-CDN, OG/Twitter Ca
   assert.ok(fs.statSync(ogCardPath).size > 10_000, 'assets/og-card.png must be a valid non-empty PNG');
 
   const htmlPages = [
+    'iban-pruefen-bic-rechner.html',
+    'ust-id-format-pruefen.html',
+    'skonto-rechner-buchhaltung.html',
     'erechnung-pflicht-2027-checkliste.html',
     'zugferd-pdf-anzeigen-ohne-software.html',
     'xrechnung-leitweg-id-pruefen.html',
@@ -329,6 +332,12 @@ await test('10. SEO-Unterseiten & Impressum: Strict CSP, Zero-CDN, OG/Twitter Ca
     'xrechnung-viewer-kostenlos-online.html',
     'zugferd-xml-aus-pdf-extrahieren.html',
     'datev-buchungsstapel-importfehler-beheben.html',
+  ]);
+
+  const miniToolPages = new Set([
+    'iban-pruefen-bic-rechner.html',
+    'ust-id-format-pruefen.html',
+    'skonto-rechner-buchhaltung.html',
   ]);
 
   for (const pageName of htmlPages) {
@@ -373,10 +382,20 @@ await test('10. SEO-Unterseiten & Impressum: Strict CSP, Zero-CDN, OG/Twitter Ca
       assert.ok(types.includes('HowTo'), `${pageName} JSON-LD must include HowTo`);
       assert.ok(types.includes('FAQPage'), `${pageName} JSON-LD must include FAQPage`);
     }
+
+    // Structured data WebApplication + FAQPage on interactive mini-tool pages
+    if (miniToolPages.has(pageName)) {
+      const ldMatch = content.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/i);
+      assert.ok(ldMatch, `${pageName} must contain JSON-LD structured data`);
+      const parsed = JSON.parse(ldMatch[1]);
+      const types = parsed['@graph'].map((item) => item['@type']);
+      assert.ok(types.includes('WebApplication'), `${pageName} JSON-LD must include WebApplication`);
+      assert.ok(types.includes('FAQPage'), `${pageName} JSON-LD must include FAQPage`);
+    }
   }
 });
 
-await test('11. Sitemap.xml (alle 12 URLs) & Robots.txt mit Basis-URL https://belegtresor.com/', async () => {
+await test('11. Sitemap.xml (alle 15 URLs) & Robots.txt mit Basis-URL https://belegtresor.com/', async () => {
   const sitemapPath = path.join(SITE_DIR, 'sitemap.xml');
   const robotsPath = path.join(SITE_DIR, 'robots.txt');
   assert.ok(fs.existsSync(sitemapPath), 'sitemap.xml must exist in site/');
@@ -385,6 +404,9 @@ await test('11. Sitemap.xml (alle 12 URLs) & Robots.txt mit Basis-URL https://be
   const sitemap = fs.readFileSync(sitemapPath, 'utf8');
   assert.ok(sitemap.includes('http://www.sitemaps.org/schemas/sitemap/0.9'), 'sitemap.xml must have valid XML schema');
   assert.ok(sitemap.includes('https://belegtresor.com/</loc>'), 'sitemap must list root URL');
+  assert.ok(sitemap.includes('https://belegtresor.com/iban-pruefen-bic-rechner.html</loc>'), 'sitemap must list IBAN checker tool');
+  assert.ok(sitemap.includes('https://belegtresor.com/ust-id-format-pruefen.html</loc>'), 'sitemap must list USt-IdNr checker tool');
+  assert.ok(sitemap.includes('https://belegtresor.com/skonto-rechner-buchhaltung.html</loc>'), 'sitemap must list Skonto BT-20 calculator tool');
   assert.ok(sitemap.includes('https://belegtresor.com/erechnung-pflicht-2027-checkliste.html</loc>'), 'sitemap must list 2027 checklist guide');
   assert.ok(sitemap.includes('https://belegtresor.com/zugferd-pdf-anzeigen-ohne-software.html</loc>'), 'sitemap must list zugferd browser guide');
   assert.ok(sitemap.includes('https://belegtresor.com/xrechnung-leitweg-id-pruefen.html</loc>'), 'sitemap must list leitweg-id guide');
@@ -396,7 +418,7 @@ await test('11. Sitemap.xml (alle 12 URLs) & Robots.txt mit Basis-URL https://be
   assert.ok(sitemap.includes('https://belegtresor.com/xrechnung-fehler-br-de-15-br-co-15.html</loc>'), 'sitemap must list kosit guide');
   assert.ok(sitemap.includes('https://belegtresor.com/xrechnung-datev-extf-700.html</loc>'), 'sitemap must list datev guide');
   assert.ok(sitemap.includes('https://belegtresor.com/impressum.html</loc>'), 'sitemap must list impressum');
-  assert.equal((sitemap.match(/<loc>/g) || []).length, 12, 'sitemap.xml must list exactly 12 public URLs');
+  assert.equal((sitemap.match(/<loc>/g) || []).length, 15, 'sitemap.xml must list exactly 15 public URLs');
 
   const robots = fs.readFileSync(robotsPath, 'utf8');
   assert.ok(robots.includes('User-agent: *'), 'robots.txt must declare User-agent');
@@ -404,11 +426,14 @@ await test('11. Sitemap.xml (alle 12 URLs) & Robots.txt mit Basis-URL https://be
   assert.ok(robots.includes('Sitemap: https://belegtresor.com/sitemap.xml'), 'robots.txt must declare sitemap URL');
 });
 
-await test('12. llms.txt (alle 12 URLs) & index.html Structured Data (JSON-LD + Open Graph/Twitter + Canonical)', async () => {
+await test('12. llms.txt (alle 15 URLs) & index.html Structured Data (JSON-LD + Open Graph/Twitter + Canonical)', async () => {
   const llmsPath = path.join(SITE_DIR, 'llms.txt');
   assert.ok(fs.existsSync(llmsPath), 'llms.txt must exist in site/');
   const llms = fs.readFileSync(llmsPath, 'utf8');
   assert.ok(llms.includes('https://belegtresor.com/'), 'llms.txt must mention canonical site URL');
+  assert.ok(llms.includes('iban-pruefen-bic-rechner.html'), 'llms.txt must cite IBAN checker tool');
+  assert.ok(llms.includes('ust-id-format-pruefen.html'), 'llms.txt must cite USt-IdNr checker tool');
+  assert.ok(llms.includes('skonto-rechner-buchhaltung.html'), 'llms.txt must cite Skonto BT-20 calculator tool');
   assert.ok(llms.includes('erechnung-pflicht-2027-checkliste.html'), 'llms.txt must cite 2027 checklist guide');
   assert.ok(llms.includes('zugferd-pdf-anzeigen-ohne-software.html'), 'llms.txt must cite zugferd browser guide');
   assert.ok(llms.includes('xrechnung-leitweg-id-pruefen.html'), 'llms.txt must cite leitweg-id guide');
