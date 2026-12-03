@@ -339,7 +339,7 @@ await test('10. SEO-Unterseiten & Impressum: Strict CSP, Zero-CDN, OG/Twitter Ca
 
     // OpenGraph & Twitter Card check
     assert.ok(
-      content.includes('<meta property="og:image" content="https://santoro-capital-ug.github.io/belegtresor/assets/og-card.png">'),
+      content.includes('<meta property="og:image" content="https://belegtresor.com/assets/og-card.png">'),
       `${pageName} must define og:image pointing to assets/og-card.png`
     );
     assert.ok(
@@ -368,7 +368,7 @@ await test('10. SEO-Unterseiten & Impressum: Strict CSP, Zero-CDN, OG/Twitter Ca
   }
 });
 
-await test('11. Sitemap.xml (alle 8 URLs) & Robots.txt mit Basis-URL https://santoro-capital-ug.github.io/belegtresor/', async () => {
+await test('11. Sitemap.xml (alle 8 URLs) & Robots.txt mit Basis-URL https://belegtresor.com/', async () => {
   const sitemapPath = path.join(SITE_DIR, 'sitemap.xml');
   const robotsPath = path.join(SITE_DIR, 'robots.txt');
   assert.ok(fs.existsSync(sitemapPath), 'sitemap.xml must exist in site/');
@@ -376,26 +376,26 @@ await test('11. Sitemap.xml (alle 8 URLs) & Robots.txt mit Basis-URL https://san
 
   const sitemap = fs.readFileSync(sitemapPath, 'utf8');
   assert.ok(sitemap.includes('http://www.sitemaps.org/schemas/sitemap/0.9'), 'sitemap.xml must have valid XML schema');
-  assert.ok(sitemap.includes('https://santoro-capital-ug.github.io/belegtresor/</loc>'), 'sitemap must list root URL');
-  assert.ok(sitemap.includes('https://santoro-capital-ug.github.io/belegtresor/xrechnung-viewer-kostenlos-online.html</loc>'), 'sitemap must list xrechnung viewer guide');
-  assert.ok(sitemap.includes('https://santoro-capital-ug.github.io/belegtresor/zugferd-xml-aus-pdf-extrahieren.html</loc>'), 'sitemap must list zugferd xml extract guide');
-  assert.ok(sitemap.includes('https://santoro-capital-ug.github.io/belegtresor/datev-buchungsstapel-importfehler-beheben.html</loc>'), 'sitemap must list datev import error guide');
-  assert.ok(sitemap.includes('https://santoro-capital-ug.github.io/belegtresor/zugferd-trojaner-pruefen.html</loc>'), 'sitemap must list trojaner guide');
-  assert.ok(sitemap.includes('https://santoro-capital-ug.github.io/belegtresor/xrechnung-fehler-br-de-15-br-co-15.html</loc>'), 'sitemap must list kosit guide');
-  assert.ok(sitemap.includes('https://santoro-capital-ug.github.io/belegtresor/xrechnung-datev-extf-700.html</loc>'), 'sitemap must list datev guide');
-  assert.ok(sitemap.includes('https://santoro-capital-ug.github.io/belegtresor/impressum.html</loc>'), 'sitemap must list impressum');
+  assert.ok(sitemap.includes('https://belegtresor.com/</loc>'), 'sitemap must list root URL');
+  assert.ok(sitemap.includes('https://belegtresor.com/xrechnung-viewer-kostenlos-online.html</loc>'), 'sitemap must list xrechnung viewer guide');
+  assert.ok(sitemap.includes('https://belegtresor.com/zugferd-xml-aus-pdf-extrahieren.html</loc>'), 'sitemap must list zugferd xml extract guide');
+  assert.ok(sitemap.includes('https://belegtresor.com/datev-buchungsstapel-importfehler-beheben.html</loc>'), 'sitemap must list datev import error guide');
+  assert.ok(sitemap.includes('https://belegtresor.com/zugferd-trojaner-pruefen.html</loc>'), 'sitemap must list trojaner guide');
+  assert.ok(sitemap.includes('https://belegtresor.com/xrechnung-fehler-br-de-15-br-co-15.html</loc>'), 'sitemap must list kosit guide');
+  assert.ok(sitemap.includes('https://belegtresor.com/xrechnung-datev-extf-700.html</loc>'), 'sitemap must list datev guide');
+  assert.ok(sitemap.includes('https://belegtresor.com/impressum.html</loc>'), 'sitemap must list impressum');
 
   const robots = fs.readFileSync(robotsPath, 'utf8');
   assert.ok(robots.includes('User-agent: *'), 'robots.txt must declare User-agent');
   assert.ok(robots.includes('Allow: /'), 'robots.txt must allow indexing');
-  assert.ok(robots.includes('Sitemap: https://santoro-capital-ug.github.io/belegtresor/sitemap.xml'), 'robots.txt must declare sitemap URL');
+  assert.ok(robots.includes('Sitemap: https://belegtresor.com/sitemap.xml'), 'robots.txt must declare sitemap URL');
 });
 
 await test('12. llms.txt & index.html Structured Data (JSON-LD + Open Graph/Twitter + Canonical)', async () => {
   const llmsPath = path.join(SITE_DIR, 'llms.txt');
   assert.ok(fs.existsSync(llmsPath), 'llms.txt must exist in site/');
   const llms = fs.readFileSync(llmsPath, 'utf8');
-  assert.ok(llms.includes('https://santoro-capital-ug.github.io/belegtresor/'), 'llms.txt must mention canonical site URL');
+  assert.ok(llms.includes('https://belegtresor.com/'), 'llms.txt must mention canonical site URL');
   assert.ok(llms.includes('xrechnung-viewer-kostenlos-online.html'), 'llms.txt must cite xrechnung viewer guide');
   assert.ok(llms.includes('zugferd-xml-aus-pdf-extrahieren.html'), 'llms.txt must cite zugferd xml extract guide');
   assert.ok(llms.includes('datev-buchungsstapel-importfehler-beheben.html'), 'llms.txt must cite datev import error guide');
@@ -404,10 +404,10 @@ await test('12. llms.txt & index.html Structured Data (JSON-LD + Open Graph/Twit
   assert.ok(llms.includes('DATEV EXTF 700'), 'llms.txt must detail DATEV EXTF 700');
 
   const indexHtml = fs.readFileSync(path.join(SITE_DIR, 'index.html'), 'utf8');
-  assert.ok(indexHtml.includes('<link rel="canonical" href="https://santoro-capital-ug.github.io/belegtresor/">'), 'index.html must have canonical link');
+  assert.ok(indexHtml.includes('<link rel="canonical" href="https://belegtresor.com/">'), 'index.html must have canonical link');
   assert.ok(indexHtml.includes('<meta property="og:title"'), 'index.html must have og:title');
   assert.ok(indexHtml.includes('<meta property="og:description"'), 'index.html must have og:description');
-  assert.ok(indexHtml.includes('<meta property="og:image" content="https://santoro-capital-ug.github.io/belegtresor/assets/og-card.png">'), 'index.html must have og:image');
+  assert.ok(indexHtml.includes('<meta property="og:image" content="https://belegtresor.com/assets/og-card.png">'), 'index.html must have og:image');
   assert.ok(indexHtml.includes('<meta name="twitter:card" content="summary_large_image">'), 'index.html must have twitter:card');
 
   const jsonLdMatch = indexHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/i);
