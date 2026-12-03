@@ -144,10 +144,11 @@ function wireLightDismissDialog(dialog) {
 async function restoreSavedLicense() {
   try {
     const saved = localStorage.getItem(LICENSE_STORAGE_KEY);
-    if (!saved) return;
-    const res = await verifyLicenseKey(saved);
-    if (res.valid) {
-      state.license = { pro: true, key: saved, payload: res.payload };
+    if (saved) {
+      const res = await verifyLicenseKey(saved);
+      if (res.valid) {
+        state.license = { pro: true, key: saved, payload: res.payload };
+      }
     }
   } catch {
     // Ignore storage errors
@@ -162,9 +163,8 @@ function updateLicenseUI() {
   const exportHint = document.getElementById('exportGateHint');
 
   if (state.license.pro) {
-    pill.className = 'btn btn-ok btn-sm';
-    pill.innerHTML =
-      '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:4px;" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>Pro aktiv (Offline-Lizenz)';
+    pill.className = 'btn btn-ok btn-sm btn-license';
+    pill.textContent = '✓ Pro aktiv';
     proBanner.classList.remove('hidden');
     proBanner.innerHTML =
       `Aktivierte Offline-Lizenz: <strong>${esc(state.license.payload?.edition || 'BelegTresor Pro')}</strong> ` +
@@ -173,13 +173,12 @@ function updateLicenseUI() {
     exportHint.textContent =
       'Pro aktiv: Unbegrenzter Monatsstapel, voller EXTF-700-CSV- & Belegpaket-ZIP-Download freigeschaltet.';
   } else {
-    pill.className = 'btn btn-sm';
-    pill.innerHTML =
-      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:4px;" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3"/></svg>Free · Pro freischalten';
+    pill.className = 'btn btn-sm btn-license';
+    pill.textContent = 'Pro · 24 €/Jahr';
     proBanner.classList.add('hidden');
     removeBtn.classList.add('hidden');
     exportHint.textContent =
-      'Kostenlos: Einzelprüfung, Trojaner-Inspektor, GoBD-Druckbericht & 3-Zeilen DATEV-Kontierung. Voller CSV- & ZIP-Export mit Pro (24 € / Jahr).';
+      'Kostenlos: Einzelprüfung, Sichtbild-vs.-XML-Abgleich, GoBD-Bericht & 3-Zeilen DATEV-Kontierung. Voller CSV- & ZIP-Export mit Pro (24 € / Jahr).';
   }
 }
 
@@ -242,6 +241,7 @@ async function handleFileList(fileList) {
     const buf = await f.arrayBuffer();
     await ingestNamedBytes(f.name, new Uint8Array(buf), i === files.length - 1, i < files.length - 1);
   }
+  setDemoCompactMode(true);
 }
 
 async function loadAllSamples({ compactDemo = false, scroll = true } = {}) {
@@ -280,26 +280,19 @@ function renderSampleButtons() {
   const samples = globalThis.BELEGTRESOR_SAMPLES || [];
   if (!container) return;
 
+  const shortLabels = {
+    'valid-zugferd': 'Gültige ZUGFeRD',
+    'trojaner-zugferd': 'Abweichende IBAN (Trojaner)',
+    'faulty-xrechnung': 'Fehlerhafte XRechnung',
+  };
+
   container.innerHTML = samples
     .map(
-      (s) => `
-      <div class="sample-card">
-        <div>
-          <div class="sample-card-top">
-            <span class="sample-title">${esc(s.label)}</span>
-            <span class="badge badge-${esc(s.tone)}">${esc(s.badge)}</span>
-          </div>
-          <p class="sample-desc">${esc(s.description)}</p>
-        </div>
-        <div class="sample-actions">
-          <button type="button" class="btn btn-primary btn-sm" data-load-sample="${esc(s.id)}">
-            1-Klick prüfen
-          </button>
-          <button type="button" class="btn btn-ghost btn-sm" data-download-sample="${esc(s.id)}" title="Original-Testdatei speichern">
-            ↓ ${esc(s.filename.endsWith('.pdf') ? 'PDF' : 'XML')}
-          </button>
-        </div>
-      </div>
+      (s, idx) => `
+      ${idx > 0 ? '<span class="sample-sep" aria-hidden="true">·</span>' : ''}
+      <button type="button" class="sample-link" data-load-sample="${esc(s.id)}" title="${esc(s.description)}">
+        ${esc(shortLabels[s.id] || s.label)}
+      </button>
     `
     )
     .join('');
@@ -309,7 +302,8 @@ function renderSampleButtons() {
       const sample = samples.find((x) => x.id === btn.dataset.loadSample);
       if (!sample) return;
       await ingestNamedBytes(sample.filename, base64ToBytes(sample.base64), true);
-      document.getElementById('resultsAnchor')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setDemoCompactMode(true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   });
 
@@ -324,7 +318,8 @@ function renderSampleButtons() {
   const loadAllBtn = document.getElementById('loadAllSamplesBtn');
   if (loadAllBtn) {
     loadAllBtn.addEventListener('click', async () => {
-      await loadAllSamples({ compactDemo: false, scroll: true });
+      await loadAllSamples({ compactDemo: true, scroll: false });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   }
 }
@@ -1013,11 +1008,11 @@ function statusBadgeHtml(status) {
     case 'PASS':
       return '<span class="badge badge-ok">✓ Gültig</span>';
     case 'TROJANER':
-      return '<span class="badge badge-danger">! TROJANER-ALARM</span>';
+      return '<span class="badge badge-danger">Trojaner-Alarm</span>';
     case 'FAIL':
-      return '<span class="badge badge-danger">✕ Regel-Fehler</span>';
+      return '<span class="badge badge-danger">Regelfehler</span>';
     case 'WARN':
-      return '<span class="badge badge-warn">! Hinweis</span>';
+      return '<span class="badge badge-warn">Hinweis</span>';
     default:
       return '<span class="badge badge-info">Geprüft</span>';
   }
@@ -1026,7 +1021,12 @@ function statusBadgeHtml(status) {
 function renderAll() {
   const resultsWrap = document.getElementById('resultsSection');
   const demoBar = document.getElementById('demoModeBar');
-  if (state.items.length === 0) {
+  const demoText = document.getElementById('demoModeText');
+  const hasFiles = state.items.length > 0;
+  document.body.classList.toggle('has-files', hasFiles);
+  document.body.classList.remove('reveal-landing-sections');
+
+  if (!hasFiles) {
     resultsWrap.classList.add('hidden');
     if (demoBar) demoBar.classList.add('hidden');
     document.body.classList.remove('demo-compact');
@@ -1034,6 +1034,16 @@ function renderAll() {
     return;
   }
   resultsWrap.classList.remove('hidden');
+  if (demoBar) {
+    demoBar.classList.remove('hidden');
+  }
+  if (demoText) {
+    const count = state.items.length;
+    demoText.textContent =
+      count === 1
+        ? '1 Beleg lokal geprüft — Druck-PDF vs. XML & EN 16931 aktiv'
+        : `${count} Belege lokal geprüft — Druck-PDF vs. XML & DATEV-Stapel aktiv`;
+  }
 
   if (state.selectedIndex >= state.items.length) state.selectedIndex = state.items.length - 1;
   if (state.selectedIndex < 0) state.selectedIndex = 0;
@@ -1286,6 +1296,15 @@ function syncSkrControls() {
     btn.classList.toggle('active', active);
     btn.setAttribute('aria-pressed', active ? 'true' : 'false');
   });
+  const drawerSummary = document.getElementById('datevSettingsSummary');
+  if (drawerSummary) {
+    const skr = state.datevOptions.skr || '03';
+    const berater = state.datevOptions.beraterNr || '1001';
+    const mandant = state.datevOptions.mandantenNr || '1';
+    const dirSuffix = state.datevOptions.direction === 'outgoing' ? ' · Ausgang' : '';
+    const acctSuffix = state.datevOptions.defaultAccount ? ` · Konto ${state.datevOptions.defaultAccount}` : '';
+    drawerSummary.textContent = `DATEV-Parameter anpassen (SKR${skr} · Berater ${berater} · Mandant ${mandant}${dirSuffix}${acctSuffix})`;
+  }
 }
 
 function updateRawCsvAndResetState() {
@@ -1456,6 +1475,17 @@ async function init() {
   document.getElementById('addMoreFilesBtn')?.addEventListener('click', () => fileInput.click());
   document.getElementById('exitDemoViewBtn')?.addEventListener('click', () => {
     setDemoCompactMode(!state.demoCompact);
+  });
+
+  document.querySelectorAll('a[href="#funktionsweise"], a[href="#preise"]').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      if (document.body.classList.contains('has-files')) {
+        e.preventDefault();
+        document.body.classList.add('reveal-landing-sections');
+        const target = document.querySelector(link.getAttribute('href'));
+        target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
   });
 
   document.getElementById('clearAllBtn').addEventListener('click', () => {
