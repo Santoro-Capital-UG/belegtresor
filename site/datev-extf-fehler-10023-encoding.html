@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' blob: data:; connect-src 'none';">
+  <meta name="color-scheme" content="light">
+  <script>
+    try {
+      const stored = localStorage.getItem('color-scheme');
+      if (stored === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = 'dark';
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else {
+        document.querySelector('meta[name="color-scheme"]').content = 'light';
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch {}
+  </script>
+  <title>DATEV EXTF-700 Fehler 10023, CP1252-Umlaute &amp; Header beheben — BelegTresor</title>
+  <meta name="description" content="DATEV EXTF-700 Importfehler (#REW10023, Kopfzeilen-Fehler, UTF-8 BOM, kaputte Umlaute ä/ö/ü/ß) systematisch diagnostizieren und mit sauberer Windows-1252-Kodierung (CP1252) beheben.">
+  <link rel="canonical" href="https://belegtresor.com/datev-extf-fehler-10023-encoding.html">
+  <meta property="og:title" content="DATEV EXTF-700 Importfehler, Umlaute (CP1252) &amp; Format-700-Header beheben — BelegTresor">
+  <meta property="og:description" content="Schritt-für-Schritt-Diagnose für DATEV Kanzlei-Rechnungswesen: UTF-8 vs. Windows-1252 (CP1252) Byte-Tabelle, BOM-Falle, CRLF und alle Pflichtfelder des 31-Felder EXTF-700-Headers.">
+  <meta property="og:url" content="https://belegtresor.com/datev-extf-fehler-10023-encoding.html">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:site_name" content="BelegTresor">
+  <meta property="og:image" content="https://belegtresor.com/assets/og-card.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="720">
+  <meta property="og:image:alt" content="BelegTresor — Offline E-Rechnungs-Prüfstand für ZUGFeRD, XRechnung &amp; DATEV EXTF-700">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="DATEV EXTF-700 Fehler 10023, CP1252-Umlaute &amp; Header-Struktur beheben">
+  <meta name="twitter:description" content="Warum UTF-8 BOM, kaputte CP1252-Umlaute und fehlende Header-Felder den DATEV-ASCII-Import stoppen — mit Referenz-Tabelle und lokalem EXTF-700-Export.">
+  <meta name="twitter:image" content="https://belegtresor.com/assets/og-card.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "BelegTresor Prüfstand",
+            "item": "https://belegtresor.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "DATEV EXTF-700 Encoding & Header-Fehler beheben",
+            "item": "https://belegtresor.com/datev-extf-fehler-10023-encoding.html"
+          }
+        ]
+      },
+      {
+        "@type": "HowTo",
+        "name": "DATEV EXTF-700 Encoding-, BOM- und Kopfzeilenfehler in 3 Schritten beheben",
+        "description": "Technische Anleitung zum Erkennen von UTF-8-BOM-Bytes, Windows-1252-Zeichensatzfehlern (CP1252) und fehlerhaften 31-Felder EXTF-700-Kopfzeilen für den Import in DATEV Kanzlei-Rechnungswesen.",
+        "totalTime": "PT3M",
+        "tool": [
+          {
+            "@type": "HowToTool",
+            "name": "BelegTresor DATEV EXTF-700 Generator (direkt im Browser, CP1252)"
+          }
+        ],
+        "step": [
+          {
+            "@type": "HowToStep",
+            "position": 1,
+            "name": "Zeichensatz (Windows-1252) und UTF-8 BOM in Zeile 1 prüfen",
+            "text": "Kontrollieren Sie die CSV-Datei auf UTF-8-Bytefolgen (sichtbar als Ã¤, Ã¶, Ã¼, ÃŸ) und eine versteckte UTF-8-BOM (EF BB BF) vor dem Feld \"EXTF\". DATEV Kanzlei-Rechnungswesen verlangt Windows-1252 (ANSI / CP1252) ohne BOM und Windows-Zeilenumbrüche (CRLF)."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 2,
+            "name": "Format-700-Header auf exakt 31 Felder und 116 Datenspalten abgleichen",
+            "text": "Stellen Sie sicher, dass Zeile 1 exakt 31 Semikolon-getrennte Felder enthält (\"EXTF\";700;21;\"Buchungsstapel\";13;...), Wirtschaftsjahrbeginn und Sachkontenlänge (4) passen und Zeile 2 sowie jede Buchungszeile exakt 116 Spalten umfassen."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 3,
+            "name": "Buchungsstapel deterministisch aus Original-E-Rechnungen in CP1252 erzeugen",
+            "text": "Erstellen Sie die EXTF_Buchungsstapel.csv direkt aus den geprüften ZUGFeRD- oder XRechnungen in BelegTresor statt über Excel. BelegTresor schreibt binär sauberes Windows-1252 (CP1252) mit CRLF und exakt 31 Header-Feldern lokal im Browser."
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Warum bricht DATEV den ASCII-Import wegen einer UTF-8 BOM vor \"EXTF\" ab?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Speichert ein Programm eine CSV als UTF-8 mit BOM, stehen vor dem ersten Anführungszeichen drei unsichtbare Bytes (EF BB BF). DATEV liest diese Bytes als Teil des ersten Kopfzeilenfelds, erkennt das Kennzeichen \"EXTF\" nicht mehr und bricht den Import mit einem Format- bzw. Kopfzeilenfehler ab."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Was ist der Unterschied zwischen Windows-1252 (CP1252) und ISO-8859-1 beim DATEV-Export?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Für normale deutsche Umlaute (ä, ö, ü, ß) stimmen Windows-1252 und ISO-8859-1 überein. Das Euro-Zeichen (€, Byte 0x80) sowie typografische Anführungszeichen und Gedankenstriche existieren jedoch nur in Windows-1252 (CP1252), nicht in ISO-8859-1. Deshalb fordert die DATEV-Schnittstelle ausdrücklich Windows-1252."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Welche häufigsten Fehler lösen DATEV-Meldungen wie #REW10023 oder Kopfzeilen-Abbrüche aus?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "In der Praxis liegen vier Ursachen vorn: eine fehlende oder falsch formatierte EXTF-Kopfzeile (nicht exakt 31 Felder), falsche Datums- oder Wirtschaftsjahr-Angaben in Feld 13/15/16, ein fehlerhafter Zeichensatz (UTF-8 / BOM statt CP1252) oder eine abweichende Spaltenzahl ab Zeile 2 (nicht exakt 116 Spalten)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Muss der Zeilenumbruch in einer DATEV EXTF-700 Datei zwingend CRLF sein?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "DATEV Kanzlei-Rechnungswesen erwartet Windows-Zeilenumbrüche (CR+LF, Hex 0D 0A). Dateien von macOS- oder Linux-Skripten enthalten oft nur LF (0A), was ältere Importprofile oder prüfende Vorsysteme irritieren kann. BelegTresor erzeugt jede EXTF-700-Datei standardmäßig mit CRLF."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Wie vermeide ich CP1252- und Header-Fehler bei monatlichen E-Rechnungsstapeln dauerhaft?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Verzichten Sie auf das manuelle Nachbearbeiten fertiger CSV-Dateien in Excel. Prüfen und kontieren Sie Ihre ZUGFeRD- und XRechnungen direkt im Browser-Prüfstand von BelegTresor (SKR03/SKR04) und exportieren Sie dort die fertige Windows-1252 EXTF_Buchungsstapel.csv samt DATEV_Belegpaket.zip."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar topbar-minimal">
+    <div class="topbar-inner">
+      <a href="./index.html" class="brand" aria-label="BelegTresor Startseite">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="40" height="40" rx="8" fill="#FAF9F6"/>
+            <rect x="0.5" y="0.5" width="39" height="39" rx="7.5" stroke="#DCDFD9"/>
+            <path d="M20 5C11.7157 5 5 11.7157 5 20C5 28.2843 11.7157 35 20 35C28.2843 35 35 28.2843 35 20C35 11.7157 28.2843 5 20 5Z" fill="#0F5132" fill-opacity="0.07"/>
+            <path d="M13 11H23L28 16V29H13V11Z" fill="#FFFFFF" stroke="#0F5132" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M23 11V16H28" fill="#EAF4EE" stroke="#0F5132" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="20.5" cy="22.5" r="3" fill="#0F5132"/>
+            <path d="M20.5 24V26.5" stroke="#0F5132" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="20.5" cy="22.5" r="1.2" fill="#FFFFFF"/>
+          </svg>
+        </span>
+        <span class="brand-name">BelegTresor</span>
+      </a>
+
+      <nav class="topbar-nav" aria-label="Hauptnavigation">
+        <a href="./index.html#funktionsweise" class="nav-link">Funktionsweise</a>
+        <a href="./index.html#preise" class="nav-link">Preise</a>
+        <a href="./impressum.html" class="nav-link">Impressum</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <a href="./index.html" class="btn btn-sm btn-primary">Zum Prüfstand</a>
+        <button type="button" id="themeToggleBtn" class="btn btn-ghost btn-icon-only" aria-label="Farbschema umschalten" title="Hell-/Dunkelmodus wechseln">
+          <span class="theme-icon-dark" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></span>
+          <span class="theme-icon-light" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
+          <span class="sr-only">Hell-/Dunkelmodus wechseln</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="guide-page">
+    <a href="./index.html" class="guide-breadcrumb">← Zurück zum BelegTresor Prüfstand</a>
+
+    <section class="guide-hero">
+      <div class="guide-badge">DATEV-Technikreferenz · EXTF 700 v13 &amp; Windows-1252</div>
+      <h1 class="guide-title">DATEV EXTF-700 Importfehler, Umlaute (CP1252) &amp; Format-700-Header Schritt für Schritt beheben</h1>
+      <p class="guide-lead">
+        Wenn <em>DATEV Kanzlei-Rechnungswesen</em> einen Buchungsstapel beim ASCII-Import abweist (etwa wegen Format-/Header-Fehlern wie <code>#REW10023</code>, falscher Feldanzahl oder verstümmelten Umlauten), liegt das Problem fast immer auf Byte-Ebene: UTF-8 statt Windows-1252 (CP1252), eine versteckte BOM oder ein fehlerhaftes Feld in der 31-Felder-EXTF-Kopfzeile.
+      </p>
+      <div class="guide-meta-bar">
+        <span>Stand: 3. Dezember 2026</span>
+        <span class="guide-meta-sep" aria-hidden="true">·</span>
+        <span>Fachredaktion BelegTresor</span>
+        <span class="guide-meta-sep" aria-hidden="true">·</span>
+        <span>Spezifikation: DATEV-Format EXTF 700, Kategorie 21, Version 13</span>
+      </div>
+      <div class="guide-tldr">
+        <strong>Technische Kurzdiagnose:</strong> Eine gültige DATEV EXTF-700-Datei erfordert zwingend <strong>Windows-1252 (CP1252) ohne BOM</strong>, <strong>CRLF-Zeilenumbrüche</strong>, genau <strong>31 Felder</strong> in Zeile&nbsp;1 (beginnend mit <code>"EXTF";700;21;"Buchungsstapel";13;</code>) und exakt <strong>116 Spalten</strong> in Zeile&nbsp;2 sowie jeder Buchungszeile. BelegTresor erzeugt dieses Format aus ZUGFeRD- und XRechnungen deterministisch direkt im Browser.
+      </div>
+      <div class="guide-hero-actions">
+        <a href="./index.html" class="btn btn-primary">Saubere CP1252 EXTF-700 erzeugen</a>
+        <a href="./index.html?demo=1" class="btn">Live-Demo mit EXTF-Vorschau öffnen</a>
+      </div>
+    </section>
+
+    <div class="trust-strip guide-trust-strip" aria-label="Vertrauens- und Sicherheitsmerkmale">
+      <div class="trust-strip-item">
+        <div class="trust-strip-head">
+          <span class="trust-strip-dot" aria-hidden="true"></span>
+          <strong>0 Bytes Datei-Upload</strong>
+        </div>
+        <p>EXTF-700-Generator läuft direkt im Browser (<span class="mono">connect-src 'none'</span>).</p>
+      </div>
+      <div class="trust-strip-item">
+        <div class="trust-strip-head">
+          <span class="trust-strip-dot" aria-hidden="true"></span>
+          <strong>Offener Prüfcode</strong>
+        </div>
+        <p>CP1252-Encoder und Header-Logik offen auf <a href="https://github.com/Santoro-Capital-UG/belegtresor" target="_blank" rel="noopener noreferrer">GitHub</a> prüfbar.</p>
+      </div>
+      <div class="trust-strip-item">
+        <div class="trust-strip-head">
+          <span class="trust-strip-dot" aria-hidden="true"></span>
+          <strong>Deutscher Anbieter</strong>
+        </div>
+        <p>Santoro Capital UG (haftungsbeschränkt), Halstenbek · HRB 14666 PI.</p>
+      </div>
+    </div>
+
+    <article class="guide-card">
+      <h2>1. Encoding-Diagnose: UTF-8 vs. Windows-1252 (CP1252) &amp; die BOM-Falle</h2>
+      <p>
+        Moderne ERP-Exporte, Python-Skripte und Web-Tools speichern CSV-Dateien standardmäßig als <strong>UTF-8</strong>. DATEV Kanzlei-Rechnungswesen liest EXTF-Buchungsstapel jedoch nach dem ANSI-Zeichensatz <strong>Windows-1252 (CP1252)</strong> ein. Die folgende Byte-Tabelle hilft Ihnen, Encoding-Fehler in Sekunden zu identifizieren:
+      </p>
+
+      <div class="guide-table-wrap" tabindex="0" role="region" aria-label="Zeichensatz-Diagnose zwischen UTF-8 und Windows-1252 CP1252 für DATEV">
+        <table class="guide-table">
+          <thead>
+            <tr>
+              <th scope="col">Zeichen / Merkmal</th>
+              <th scope="col">Korrekt in CP1252 (Hex)</th>
+              <th scope="col">Fehlerbild bei UTF-8 in DATEV</th>
+              <th scope="col">Folge beim Import</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">UTF-8 BOM am Dateianfang</th>
+              <td><strong>Kein BOM</strong> (Datei beginnt mit <code>22</code> = <code>"</code>)</td>
+              <td class="mismatch-cell"><code>ï»¿"EXTF"</code> (Bytes <code>EF BB BF</code>)</td>
+              <td>DATEV erkennt Feld 1 <code>"EXTF"</code> nicht — sofortiger Abbruch der Kopfzeile</td>
+            </tr>
+            <tr>
+              <th scope="row">Umlaute <code>ä</code> / <code>ö</code> / <code>ü</code></th>
+              <td class="mono">0xE4 / 0xF6 / 0xFC</td>
+              <td class="mono mismatch-cell">Ã¤ / Ã¶ / Ã¼ (2 Bytes)</td>
+              <td>Verstümmelte Lieferantennamen und Buchungstexte im Journal</td>
+            </tr>
+            <tr>
+              <th scope="row">Großumlaute <code>Ä</code> / <code>Ö</code> / <code>Ü</code></th>
+              <td class="mono">0xC4 / 0xD6 / 0xDC</td>
+              <td class="mono mismatch-cell">Ã„ / Ã– / Ãœ (2 Bytes)</td>
+              <td>Unleserliche Firmenbezeichnungen, erschwerte Kreditorsuche</td>
+            </tr>
+            <tr>
+              <th scope="row">Eszett <code>ß</code></th>
+              <td class="mono">0xDF</td>
+              <td class="mono mismatch-cell">ÃŸ (Bytes <code>C3 9F</code>)</td>
+              <td>Kaputte Straßennamen und Sachverhalte im Buchungstext</td>
+            </tr>
+            <tr>
+              <th scope="row">Euro-Zeichen <code>€</code></th>
+              <td class="mono">0x80 (nur CP1252!)</td>
+              <td class="mono mismatch-cell">â‚¬ (3 Bytes) / fehlt in ISO-8859-1</td>
+              <td>Unzulässige Zeichen im Buchungstext; ISO-8859-1 kennt <code>€</code> nicht</td>
+            </tr>
+            <tr>
+              <th scope="row">Zeilenumbruch</th>
+              <td class="mono">CRLF (<code>0D 0A</code>)</td>
+              <td class="mono">Nur LF (<code>0A</code>) bei macOS/Linux</td>
+              <td>Kann Zeilenende-Erkennung in älteren Importprofilen stören</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="guide-callout alert">
+        <strong>Achtung bei „CSV UTF-8 (durch Trennzeichen getrennt)“ in Microsoft Excel:</strong> Diese Exportoption schreibt immer eine UTF-8-BOM (<code>EF BB BF</code>) an den Dateianfang und macht den DATEV-EXTF-Header unlesbar. Zudem entfernt Excel beim Öffnen häufig führende Nullen im 4-stelligen Belegdatum <code>TTMM</code> (aus <code>0312</code> wird <code>312</code>).
+      </div>
+    </article>
+
+    <article class="guide-card">
+      <h2>2. Referenz: Die Pflichtfelder des 31-Felder EXTF-700-Headers (Zeile 1)</h2>
+      <p>
+        Format- und Strukturmeldungen wie <code>#REW10023</code> (ungültiges Feldformat oder fehlende Pflichtangabe in Kopf- oder Buchungszeile) entstehen häufig durch ein verrutschtes Semikolon in Zeile&nbsp;1. Eine normgerechte EXTF-Kopfzeile besitzt exakt <strong>31 Felder</strong> (also genau <strong>30 Semikolons</strong>):
+      </p>
+
+      <div class="guide-table-wrap" tabindex="0" role="region" aria-label="Feld-für-Feld-Referenz des DATEV EXTF-700 v13 Headers">
+        <table class="guide-table">
+          <thead>
+            <tr>
+              <th scope="col">Feld</th>
+              <th scope="col">Bezeichnung</th>
+              <th scope="col">Sollwert (Beispiel)</th>
+              <th scope="col">Typische Fehlerquelle</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row" class="mono">1</th>
+              <td>DATEV-Format-KZ</td>
+              <td class="mono">"EXTF"</td>
+              <td>Fehlende Anführungszeichen oder vorangestellte UTF-8 BOM</td>
+            </tr>
+            <tr>
+              <th scope="row" class="mono">2</th>
+              <td>Versionsnummer</td>
+              <td class="mono">700</td>
+              <td>Veraltete Versionsnummer (z.&nbsp;B. <code>300</code>/<code>510</code>) passt nicht zu 116 Spalten</td>
+            </tr>
+            <tr>
+              <th scope="row" class="mono">3 / 4</th>
+              <td>Datenkategorie &amp; Formatname</td>
+              <td class="mono">21 ; "Buchungsstapel"</td>
+              <td>Falscher Kategorietext oder vertauschte Spalten</td>
+            </tr>
+            <tr>
+              <th scope="row" class="mono">5</th>
+              <td>Formatversion</td>
+              <td class="mono">13</td>
+              <td>Muss zur Spaltenstruktur von Zeile 2 (116 Spalten) passen</td>
+            </tr>
+            <tr>
+              <th scope="row" class="mono">6</th>
+              <td>Erzeugt am (Zeitstempel)</td>
+              <td class="mono">20261203120000000</td>
+              <td>Exakt 17 Stellen (<code>JJJJMMTTHHMMSSFFF</code>) ohne Trennzeichen</td>
+            </tr>
+            <tr>
+              <th scope="row" class="mono">11 / 12</th>
+              <td>Berater- &amp; Mandantennummer</td>
+              <td class="mono">1001 ; 1</td>
+              <td>Nur Ziffern (Berater 4–7 Stellen, Mandant 1–5 Stellen)</td>
+            </tr>
+            <tr>
+              <th scope="row" class="mono">13 / 14</th>
+              <td>WJ-Beginn &amp; Sachkontenlänge</td>
+              <td class="mono">20260101 ; 4</td>
+              <td>WJ-Beginn 8-stellig (<code>JJJJMMTT</code>); Sachkontenlänge muss zum Mandanten passen (Standard <code>4</code>)</td>
+            </tr>
+            <tr>
+              <th scope="row" class="mono">15 / 16</th>
+              <td>Datum von / bis</td>
+              <td class="mono">20261201 ; 20261231</td>
+              <td>Belegdaten im Stapel müssen innerhalb des Wirtschaftsjahres liegen</td>
+            </tr>
+            <tr>
+              <th scope="row" class="mono">23 / 27</th>
+              <td>WKZ &amp; Kontenrahmen (SKR)</td>
+              <td class="mono">"EUR" ; "03" oder "04"</td>
+              <td>Fehlende Anführungszeichen um <code>"03"</code>/<code>"04"</code> (sonst wird führende Null verschluckt)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Muster einer fehlerfreien EXTF-700 v13 Kopfzeile (exakt 31 Felder)</h3>
+      <pre class="guide-code">"EXTF";700;21;"Buchungsstapel";13;20261203120000000;;"BT";"";"";1001;1;20260101;4;20261201;20261231;"BelegTresor";;;1;0;0;"EUR";;;;"03";;;;</pre>
+    </article>
+
+    <article class="guide-card">
+      <h2>3. Reparatur bestehender CSV-Dateien — oder direkter CP1252-Export</h2>
+      <p>
+        Wenn Sie eine bereits exportierte CSV-Datei sofort korrigieren müssen oder für kommende Monate eine fehlerfreie Pipeline suchen, gehen Sie in dieser Reihenfolge vor:
+      </p>
+      <div class="guide-steps">
+        <div class="guide-step-card">
+          <span class="guide-step-num">1</span>
+          <h3 class="guide-step-title">In Texteditor prüfen (nicht Excel)</h3>
+          <p>Öffnen Sie die CSV in einem reinen Code-Editor (z.&nbsp;B. Notepad++). Stellen Sie unter <em>Kodierung</em> auf <code>ANSI / Windows-1252</code> um und prüfen Sie unten rechts auf <code>Windows (CR LF)</code>.</p>
+        </div>
+        <div class="guide-step-card">
+          <span class="guide-step-num">2</span>
+          <h3 class="guide-step-title">Semikolons &amp; Datum kontrollieren</h3>
+          <p>Zählen Sie die Trennzeichen: Zeile&nbsp;1 benötigt exakt 30 Semikolons (31 Felder), jede Zeile ab Zeile&nbsp;2 exakt 115 Semikolons (116 Felder). Prüfen Sie Belegdatum (<code>TTMM</code>) und Komma-Beträge (<code>1190,00</code>).</p>
+        </div>
+        <div class="guide-step-card">
+          <span class="guide-step-num">3</span>
+          <h3 class="guide-step-title">Künftig direkt in CP1252 erzeugen</h3>
+          <p>Legen Sie Ihre ZUGFeRD- und XRechnungen direkt in BelegTresor ab, kontieren Sie inline (SKR03/SKR04) und laden Sie die fertige CP1252-CSV samt <code>DATEV_Belegpaket.zip</code> herunter.</p>
+        </div>
+      </div>
+
+      <div class="guide-callout ok">
+        <strong>Prüfbar vor dem Download:</strong> In BelegTresor können Sie die rohe EXTF-700-Vorschau (Zeile&nbsp;1 bis Buchungszeilen) vor dem Export direkt aufklappen und kontrollieren. Der eigentliche Download schreibt jeden Umlaut (<code>ä</code>, <code>ö</code>, <code>ü</code>, <code>ß</code>) und das Euro-Zeichen deterministisch als echte Windows-1252-Bytes.
+      </div>
+    </article>
+
+    <section class="guide-faq" aria-labelledby="faqHeading">
+      <h2 id="faqHeading">Häufige Fragen zu DATEV EXTF-700 Encoding &amp; Header-Fehlern</h2>
+      <details open>
+        <summary>Warum bricht DATEV den ASCII-Import wegen einer UTF-8 BOM vor „EXTF“ ab?</summary>
+        <div class="guide-faq-answer">
+          <p>Speichert ein Programm eine CSV als UTF-8 mit BOM, stehen vor dem ersten Anführungszeichen drei unsichtbare Bytes (<code>EF BB BF</code>). DATEV liest diese Bytes als Teil des ersten Kopfzeilenfelds, erkennt das Kennzeichen <code>"EXTF"</code> nicht mehr und bricht den Import mit einem Format- bzw. Kopfzeilenfehler ab.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Was ist der Unterschied zwischen Windows-1252 (CP1252) und ISO-8859-1 beim DATEV-Export?</summary>
+        <div class="guide-faq-answer">
+          <p>Für normale deutsche Umlaute (<code>ä</code>, <code>ö</code>, <code>ü</code>, <code>ß</code>) stimmen Windows-1252 und ISO-8859-1 überein. Das Euro-Zeichen (<code>€</code>, Byte <code>0x80</code>) sowie typografische Anführungszeichen und Gedankenstriche existieren jedoch nur in Windows-1252 (CP1252), nicht in ISO-8859-1. Deshalb fordert die DATEV-Schnittstelle ausdrücklich Windows-1252.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Welche häufigsten Fehler lösen DATEV-Meldungen wie #REW10023 oder Kopfzeilen-Abbrüche aus?</summary>
+        <div class="guide-faq-answer">
+          <p>In der Praxis liegen vier Ursachen vorn: eine fehlende oder falsch formatierte EXTF-Kopfzeile (nicht exakt 31 Felder), falsche Datums- oder Wirtschaftsjahr-Angaben in Feld 13/15/16, ein fehlerhafter Zeichensatz (UTF-8 / BOM statt CP1252) oder eine abweichende Spaltenzahl ab Zeile&nbsp;2 (nicht exakt 116 Spalten).</p>
+        </div>
+      </details>
+      <details>
+        <summary>Muss der Zeilenumbruch in einer DATEV EXTF-700 Datei zwingend CRLF sein?</summary>
+        <div class="guide-faq-answer">
+          <p>DATEV Kanzlei-Rechnungswesen erwartet Windows-Zeilenumbrüche (CR+LF, Hex <code>0D 0A</code>). Dateien von macOS- oder Linux-Skripten enthalten oft nur LF (<code>0A</code>), was ältere Importprofile oder prüfende Vorsysteme irritieren kann. BelegTresor erzeugt jede EXTF-700-Datei standardmäßig mit CRLF.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Wie vermeide ich CP1252- und Header-Fehler bei monatlichen E-Rechnungsstapeln dauerhaft?</summary>
+        <div class="guide-faq-answer">
+          <p>Verzichten Sie auf das manuelle Nachbearbeiten fertiger CSV-Dateien in Excel. Prüfen und kontieren Sie Ihre ZUGFeRD- und XRechnungen direkt im Browser-Prüfstand von BelegTresor (SKR03/SKR04) und exportieren Sie dort die fertige Windows-1252 <code>EXTF_Buchungsstapel.csv</code> samt <code>DATEV_Belegpaket.zip</code>.</p>
+        </div>
+      </details>
+    </section>
+
+    <section class="cta-box">
+      <h3>Normgerechte CP1252 EXTF-700 Buchungsstapel direkt im Browser erzeugen</h3>
+      <p>
+        Prüfen Sie ZUGFeRD- und XRechnungen auf Abweichungen &amp; KoSIT-Fehler, passen Sie SKR03/SKR04-Konten inline an und exportieren Sie echtes Windows-1252 (31 Header-Felder, 116 Spalten, CRLF) ohne Datei-Upload.
+      </p>
+      <div class="cta-actions">
+        <a href="./index.html" class="btn btn-primary">Zum DATEV EXTF-700 Prüfstand</a>
+        <a href="./index.html?demo=1" class="btn">Live-Demo mit EXTF-Vorschau starten</a>
+      </div>
+    </section>
+
+    <section class="related-guides" aria-labelledby="relatedHeading">
+      <h2 id="relatedHeading">Weitere Fachratgeber zu DATEV &amp; E-Rechnung</h2>
+      <div class="related-guides-grid">
+        <a href="./datev-buchungsstapel-importfehler-beheben.html" class="related-guide-link">
+          <span class="related-guide-kicker">DATEV-Fehlerdiagnose</span>
+          <span class="related-guide-title">Die 6 häufigsten DATEV Importfehler</span>
+          <span class="related-guide-desc">Excel-Datumsfalle (TTMM), Dezimalkomma und Beleglink-GUID sauber lösen.</span>
+        </a>
+        <a href="./xrechnung-datev-extf-700.html" class="related-guide-link">
+          <span class="related-guide-kicker">DATEV-Workflow</span>
+          <span class="related-guide-title">XRechnung nach DATEV EXTF-700</span>
+          <span class="related-guide-desc">BU-Schlüssel (9/8/40), SKR03/SKR04-Kontierung und Belegpaket-ZIP v6.</span>
+        </a>
+        <a href="./erechnung-pflicht-2027-checkliste.html" class="related-guide-link">
+          <span class="related-guide-kicker">Stichtag 01.01.2027</span>
+          <span class="related-guide-title">E-Rechnungspflicht 2027 Checkliste</span>
+          <span class="related-guide-desc">Übergangsfrist > 800.000 € und 7-Punkte-Plan für KMU &amp; Buchhaltung.</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer site-footer-minimal">
+    <div class="footer-directory">
+      <div class="footer-dir-meta">
+        <div class="footer-brand-line">BelegTresor</div>
+        <p class="footer-dir-note">
+          Clientseitiger E-Rechnungs-Prüfstand für EN 16931, ZUGFeRD 2.x / Factur-X, XRechnung 3.0 (CII &amp; UBL) und DATEV EXTF-700. Verarbeitet Belege ohne Datei-Upload (<span class="mono">connect-src 'none'</span>).
+        </p>
+      </div>
+
+      <nav class="footer-guides-dir" aria-label="Fachratgeber für Kanzleien und Buchhaltung">
+        <div class="footer-dir-heading">Fachratgeber</div>
+        <ul class="footer-guides-list">
+          <li><a href="./erechnung-pflicht-2027-checkliste.html">E-Rechnungspflicht 2027 Checkliste</a></li>
+          <li><a href="./zugferd-pdf-anzeigen-ohne-software.html">ZUGFeRD-PDF ohne Software anzeigen</a></li>
+          <li><a href="./xrechnung-viewer-kostenlos-online.html">XRechnung XML kostenlos anzeigen</a></li>
+          <li><a href="./zugferd-xml-aus-pdf-extrahieren.html">ZUGFeRD XML aus PDF auslesen</a></li>
+          <li><a href="./zugferd-trojaner-pruefen.html">ZUGFeRD-Trojaner erkennen (PDF vs. XML)</a></li>
+          <li><a href="./xrechnung-leitweg-id-pruefen.html">Leitweg-ID prüfen &amp; BR-DE-15 beheben</a></li>
+          <li><a href="./xrechnung-fehler-br-de-15-br-co-15.html">KoSIT-Fehler BR-DE-15 &amp; BR-CO-15</a></li>
+          <li><a href="./datev-extf-fehler-10023-encoding.html" aria-current="page">DATEV EXTF-700 Encoding &amp; Header-Fehler</a></li>
+          <li><a href="./datev-buchungsstapel-importfehler-beheben.html">DATEV Buchungsstapel Importfehler lösen</a></li>
+          <li><a href="./xrechnung-datev-extf-700.html">XRechnung &amp; ZUGFeRD für DATEV EXTF&#8209;700</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="footer-row footer-secondary">
+      <div>
+        © 2026 BelegTresor · Santoro Capital UG (haftungsbeschränkt), Halstenbek · HRB 14666 PI <span class="sr-only">Operated by Santoro Capital UG (haftungsbeschränkt)</span>
+      </div>
+      <nav class="footer-nav" aria-label="Rechtliches und Links">
+        <a href="./index.html">Zum Prüfstand</a>
+        <a href="./index.html?demo=1">Live-Demo</a>
+        <a href="https://github.com/Santoro-Capital-UG/belegtresor" target="_blank" rel="noopener noreferrer">Quellcode (GitHub)</a>
+        <a href="./impressum.html">Impressum &amp; Datenschutz</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    const themeBtn = document.getElementById('themeToggleBtn');
+    if (themeBtn) {
+      themeBtn.addEventListener('click', () => {
+        const meta = document.querySelector('meta[name="color-scheme"]');
+        const curr = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        const next = curr === 'dark' ? 'light' : 'dark';
+        if (meta) meta.content = next;
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('color-scheme', next); } catch {}
+      });
+    }
+  </script>
+</body>
+</html>

@@ -308,6 +308,10 @@ await test('10. SEO-Unterseiten & Impressum: Strict CSP, Zero-CDN, OG/Twitter Ca
   assert.ok(fs.statSync(ogCardPath).size > 10_000, 'assets/og-card.png must be a valid non-empty PNG');
 
   const htmlPages = [
+    'erechnung-pflicht-2027-checkliste.html',
+    'zugferd-pdf-anzeigen-ohne-software.html',
+    'xrechnung-leitweg-id-pruefen.html',
+    'datev-extf-fehler-10023-encoding.html',
     'zugferd-trojaner-pruefen.html',
     'xrechnung-fehler-br-de-15-br-co-15.html',
     'xrechnung-datev-extf-700.html',
@@ -318,6 +322,10 @@ await test('10. SEO-Unterseiten & Impressum: Strict CSP, Zero-CDN, OG/Twitter Ca
   ];
 
   const newSeoPages = new Set([
+    'erechnung-pflicht-2027-checkliste.html',
+    'zugferd-pdf-anzeigen-ohne-software.html',
+    'xrechnung-leitweg-id-pruefen.html',
+    'datev-extf-fehler-10023-encoding.html',
     'xrechnung-viewer-kostenlos-online.html',
     'zugferd-xml-aus-pdf-extrahieren.html',
     'datev-buchungsstapel-importfehler-beheben.html',
@@ -368,7 +376,7 @@ await test('10. SEO-Unterseiten & Impressum: Strict CSP, Zero-CDN, OG/Twitter Ca
   }
 });
 
-await test('11. Sitemap.xml (alle 8 URLs) & Robots.txt mit Basis-URL https://belegtresor.com/', async () => {
+await test('11. Sitemap.xml (alle 12 URLs) & Robots.txt mit Basis-URL https://belegtresor.com/', async () => {
   const sitemapPath = path.join(SITE_DIR, 'sitemap.xml');
   const robotsPath = path.join(SITE_DIR, 'robots.txt');
   assert.ok(fs.existsSync(sitemapPath), 'sitemap.xml must exist in site/');
@@ -377,6 +385,10 @@ await test('11. Sitemap.xml (alle 8 URLs) & Robots.txt mit Basis-URL https://bel
   const sitemap = fs.readFileSync(sitemapPath, 'utf8');
   assert.ok(sitemap.includes('http://www.sitemaps.org/schemas/sitemap/0.9'), 'sitemap.xml must have valid XML schema');
   assert.ok(sitemap.includes('https://belegtresor.com/</loc>'), 'sitemap must list root URL');
+  assert.ok(sitemap.includes('https://belegtresor.com/erechnung-pflicht-2027-checkliste.html</loc>'), 'sitemap must list 2027 checklist guide');
+  assert.ok(sitemap.includes('https://belegtresor.com/zugferd-pdf-anzeigen-ohne-software.html</loc>'), 'sitemap must list zugferd browser guide');
+  assert.ok(sitemap.includes('https://belegtresor.com/xrechnung-leitweg-id-pruefen.html</loc>'), 'sitemap must list leitweg-id guide');
+  assert.ok(sitemap.includes('https://belegtresor.com/datev-extf-fehler-10023-encoding.html</loc>'), 'sitemap must list datev encoding guide');
   assert.ok(sitemap.includes('https://belegtresor.com/xrechnung-viewer-kostenlos-online.html</loc>'), 'sitemap must list xrechnung viewer guide');
   assert.ok(sitemap.includes('https://belegtresor.com/zugferd-xml-aus-pdf-extrahieren.html</loc>'), 'sitemap must list zugferd xml extract guide');
   assert.ok(sitemap.includes('https://belegtresor.com/datev-buchungsstapel-importfehler-beheben.html</loc>'), 'sitemap must list datev import error guide');
@@ -384,6 +396,7 @@ await test('11. Sitemap.xml (alle 8 URLs) & Robots.txt mit Basis-URL https://bel
   assert.ok(sitemap.includes('https://belegtresor.com/xrechnung-fehler-br-de-15-br-co-15.html</loc>'), 'sitemap must list kosit guide');
   assert.ok(sitemap.includes('https://belegtresor.com/xrechnung-datev-extf-700.html</loc>'), 'sitemap must list datev guide');
   assert.ok(sitemap.includes('https://belegtresor.com/impressum.html</loc>'), 'sitemap must list impressum');
+  assert.equal((sitemap.match(/<loc>/g) || []).length, 12, 'sitemap.xml must list exactly 12 public URLs');
 
   const robots = fs.readFileSync(robotsPath, 'utf8');
   assert.ok(robots.includes('User-agent: *'), 'robots.txt must declare User-agent');
@@ -391,11 +404,15 @@ await test('11. Sitemap.xml (alle 8 URLs) & Robots.txt mit Basis-URL https://bel
   assert.ok(robots.includes('Sitemap: https://belegtresor.com/sitemap.xml'), 'robots.txt must declare sitemap URL');
 });
 
-await test('12. llms.txt & index.html Structured Data (JSON-LD + Open Graph/Twitter + Canonical)', async () => {
+await test('12. llms.txt (alle 12 URLs) & index.html Structured Data (JSON-LD + Open Graph/Twitter + Canonical)', async () => {
   const llmsPath = path.join(SITE_DIR, 'llms.txt');
   assert.ok(fs.existsSync(llmsPath), 'llms.txt must exist in site/');
   const llms = fs.readFileSync(llmsPath, 'utf8');
   assert.ok(llms.includes('https://belegtresor.com/'), 'llms.txt must mention canonical site URL');
+  assert.ok(llms.includes('erechnung-pflicht-2027-checkliste.html'), 'llms.txt must cite 2027 checklist guide');
+  assert.ok(llms.includes('zugferd-pdf-anzeigen-ohne-software.html'), 'llms.txt must cite zugferd browser guide');
+  assert.ok(llms.includes('xrechnung-leitweg-id-pruefen.html'), 'llms.txt must cite leitweg-id guide');
+  assert.ok(llms.includes('datev-extf-fehler-10023-encoding.html'), 'llms.txt must cite datev encoding guide');
   assert.ok(llms.includes('xrechnung-viewer-kostenlos-online.html'), 'llms.txt must cite xrechnung viewer guide');
   assert.ok(llms.includes('zugferd-xml-aus-pdf-extrahieren.html'), 'llms.txt must cite zugferd xml extract guide');
   assert.ok(llms.includes('datev-buchungsstapel-importfehler-beheben.html'), 'llms.txt must cite datev import error guide');

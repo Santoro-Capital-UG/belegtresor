@@ -37,42 +37,35 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <header class="topbar">
+  <header class="topbar topbar-minimal">
     <div class="topbar-inner">
-      <a href="index.html" class="brand">
-        <div class="brand-icon" aria-hidden="true">
-          <svg width="34" height="34" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="BelegTresor Kanzlei-Siegel">
+      <a href="index.html" class="brand" aria-label="BelegTresor Startseite">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
             <rect width="40" height="40" rx="8" fill="#FAF9F6"/>
-            <rect x="0.5" y="0.5" width="39" height="39" rx="7.5" stroke="#E2E5E1"/>
-            <path d="M20 5C11.7157 5 5 11.7157 5 20C5 28.2843 11.7157 35 20 35C28.2843 35 35 28.2843 35 20C35 11.7157 28.2843 5 20 5Z" fill="#0F5132" fill-opacity="0.08"/>
+            <rect x="0.5" y="0.5" width="39" height="39" rx="7.5" stroke="#DCDFD9"/>
+            <path d="M20 5C11.7157 5 5 11.7157 5 20C5 28.2843 11.7157 35 20 35C28.2843 35 35 28.2843 35 20C35 11.7157 28.2843 5 20 5Z" fill="#0F5132" fill-opacity="0.07"/>
             <path d="M13 11H23L28 16V29H13V11Z" fill="#FFFFFF" stroke="#0F5132" stroke-width="2" stroke-linejoin="round"/>
             <path d="M23 11V16H28" fill="#EAF4EE" stroke="#0F5132" stroke-width="2" stroke-linejoin="round"/>
             <circle cx="20.5" cy="22.5" r="3" fill="#0F5132"/>
             <path d="M20.5 24V26.5" stroke="#0F5132" stroke-width="2" stroke-linecap="round"/>
             <circle cx="20.5" cy="22.5" r="1.2" fill="#FFFFFF"/>
           </svg>
-        </div>
-        <div>
-          <span class="brand-name">BelegTresor</span>
-          <span class="brand-sub">E-Rechnungs-Auditor · ZUGFeRD-Trojaner-Schutz · DATEV EXTF 700</span>
-        </div>
+        </span>
+        <span class="brand-name">BelegTresor</span>
       </a>
 
-      <nav class="topbar-nav" aria-label="Ratgeber &amp; Dokumentation">
-        <a href="zugferd-trojaner-pruefen.html" class="nav-link" aria-current="page">ZUGFeRD-Trojaner</a>
-        <a href="xrechnung-fehler-br-de-15-br-co-15.html" class="nav-link">KoSIT-Fehler</a>
-        <a href="xrechnung-datev-extf-700.html" class="nav-link">DATEV EXTF-700</a>
+      <nav class="topbar-nav" aria-label="Hauptnavigation">
+        <a href="index.html#funktionsweise" class="nav-link">Funktionsweise</a>
+        <a href="index.html#preise" class="nav-link">Preise</a>
+        <a href="impressum.html" class="nav-link">Impressum</a>
       </nav>
 
       <div class="topbar-actions">
-        <span class="trust-pill" title="Erzwungen durch Content-Security-Policy connect-src 'none'. 0 Bytes Upload.">
-          <span class="trust-dot" aria-hidden="true"></span>
-          <span>100 % Lokal<span class="trust-pill-sub"> · 0 Bytes Upload</span></span>
-        </span>
-        <a href="index.html" class="btn btn-primary btn-sm">Zum Scanner</a>
-        <button type="button" id="themeToggleBtn" class="btn btn-sm" aria-label="Farbschema umschalten">
-          <span class="theme-icon-dark" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></span>
-          <span class="theme-icon-light" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
+        <a href="index.html" class="btn btn-sm btn-primary">Zum Prüfstand</a>
+        <button type="button" id="themeToggleBtn" class="btn btn-ghost btn-icon-only" aria-label="Farbschema umschalten" title="Hell-/Dunkelmodus wechseln">
+          <span class="theme-icon-dark" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></span>
+          <span class="theme-icon-light" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
           <span class="sr-only">Hell-/Dunkelmodus wechseln</span>
         </button>
       </div>
@@ -195,50 +188,59 @@
     <section class="related-guides" aria-labelledby="relatedHeading">
       <h2 id="relatedHeading">Weitere Kanzlei-Ratgeber rund um E-Rechnungen</h2>
       <div class="related-guides-grid">
+        <a href="zugferd-pdf-anzeigen-ohne-software.html" class="related-guide-link">
+          <span class="related-guide-kicker">ZUGFeRD im Browser</span>
+          <span class="related-guide-title">ZUGFeRD-PDF ohne Software anzeigen</span>
+          <span class="related-guide-desc">Druckbild &amp; eingebettetes XML direkt im Browser ohne Installation prüfen.</span>
+        </a>
         <a href="zugferd-xml-aus-pdf-extrahieren.html" class="related-guide-link">
           <span class="related-guide-kicker">PDF/A-3 Analyse</span>
           <span class="related-guide-title">ZUGFeRD XML aus PDF auslesen</span>
           <span class="related-guide-desc">Eingebettete factur-x.xml lokal extrahieren und auf IBAN-Manipulation prüfen.</span>
         </a>
-        <a href="xrechnung-viewer-kostenlos-online.html" class="related-guide-link">
-          <span class="related-guide-kicker">XRechnung Viewer</span>
-          <span class="related-guide-title">XRechnung XML kostenlos anzeigen</span>
-          <span class="related-guide-desc">Reine CII- und UBL-Rechnungen ohne Upload lesbar darstellen und drucken.</span>
-        </a>
-        <a href="datev-buchungsstapel-importfehler-beheben.html" class="related-guide-link">
-          <span class="related-guide-kicker">DATEV-Import</span>
-          <span class="related-guide-title">DATEV EXTF-700 Importfehler lösen</span>
-          <span class="related-guide-desc">CP1252-Umlaute, 31 Header-Felder und 116-Spalten-Fehler sicher vermeiden.</span>
+        <a href="erechnung-pflicht-2027-checkliste.html" class="related-guide-link">
+          <span class="related-guide-kicker">Stichtag 01.01.2027</span>
+          <span class="related-guide-title">E-Rechnungspflicht 2027 Checkliste</span>
+          <span class="related-guide-desc">Übergangsfrist &gt; 800.000 € und 7-Punkte-Plan für KMU &amp; Buchhaltung.</span>
         </a>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="footer-row">
-      <div>
-        <strong>BelegTresor</strong> · 100 % lokale E-Rechnungsverarbeitung ohne Server-Upload (technisch verifizierbar via Browser-CSP <span class="mono">connect-src 'none'</span>)
+  <footer class="site-footer site-footer-minimal">
+    <div class="footer-directory">
+      <div class="footer-dir-meta">
+        <div class="footer-brand-line">BelegTresor</div>
+        <p class="footer-dir-note">
+          Clientseitiger E-Rechnungs-Prüfstand für EN 16931, ZUGFeRD 2.x / Factur-X, XRechnung 3.0 (CII &amp; UBL) und DATEV EXTF-700. Verarbeitet Belege ohne Datei-Upload (<span class="mono">connect-src 'none'</span>).
+        </p>
       </div>
-      <div>
-        Standards: EN 16931 · ZUGFeRD 2.x / Factur-X · XRechnung 3.0 (CII &amp; UBL) · DATEV EXTF 700 v13 &amp; XML v6
-      </div>
+
+      <nav class="footer-guides-dir" aria-label="Fachratgeber für Kanzleien und Buchhaltung">
+        <div class="footer-dir-heading">Fachratgeber</div>
+        <ul class="footer-guides-list">
+          <li><a href="erechnung-pflicht-2027-checkliste.html">E-Rechnungspflicht 2027 Checkliste</a></li>
+          <li><a href="zugferd-pdf-anzeigen-ohne-software.html">ZUGFeRD-PDF ohne Software anzeigen</a></li>
+          <li><a href="xrechnung-viewer-kostenlos-online.html">XRechnung XML kostenlos anzeigen</a></li>
+          <li><a href="zugferd-xml-aus-pdf-extrahieren.html">ZUGFeRD XML aus PDF auslesen</a></li>
+          <li><a href="zugferd-trojaner-pruefen.html" aria-current="page">ZUGFeRD-Trojaner erkennen (PDF vs. XML)</a></li>
+          <li><a href="xrechnung-leitweg-id-pruefen.html">Leitweg-ID prüfen &amp; BR-DE-15 beheben</a></li>
+          <li><a href="xrechnung-fehler-br-de-15-br-co-15.html">KoSIT-Fehler BR-DE-15 &amp; BR-CO-15</a></li>
+          <li><a href="datev-extf-fehler-10023-encoding.html">DATEV EXTF-700 Encoding &amp; Header-Fehler</a></li>
+          <li><a href="datev-buchungsstapel-importfehler-beheben.html">DATEV Buchungsstapel Importfehler lösen</a></li>
+          <li><a href="xrechnung-datev-extf-700.html">XRechnung &amp; ZUGFeRD für DATEV EXTF&#8209;700</a></li>
+        </ul>
+      </nav>
     </div>
-    <nav class="footer-guides-row" aria-label="Alle Kanzlei-Ratgeber">
-      <span class="footer-guides-label">Kanzlei-Ratgeber:</span>
-      <a href="xrechnung-viewer-kostenlos-online.html">XRechnung Viewer</a>
-      <a href="zugferd-xml-aus-pdf-extrahieren.html">ZUGFeRD XML extrahieren</a>
-      <a href="zugferd-trojaner-pruefen.html">ZUGFeRD-Trojaner erkennen</a>
-      <a href="xrechnung-fehler-br-de-15-br-co-15.html">KoSIT BR-DE-15 / BR-CO-15</a>
-      <a href="xrechnung-datev-extf-700.html">DATEV EXTF-700 Export</a>
-      <a href="datev-buchungsstapel-importfehler-beheben.html">DATEV Importfehler &amp; CP1252</a>
-    </nav>
+
     <div class="footer-row footer-secondary">
       <div>
-        © 2026 BelegTresor · Ein Dienst der Santoro Capital UG (haftungsbeschränkt) <span class="sr-only">Operated by Santoro Capital UG (haftungsbeschränkt)</span>
+        © 2026 BelegTresor · Santoro Capital UG (haftungsbeschränkt), Halstenbek · HRB 14666 PI <span class="sr-only">Operated by Santoro Capital UG (haftungsbeschränkt)</span>
       </div>
-      <nav class="footer-nav" aria-label="Schnellzugriff und Rechtliches">
-        <a href="index.html">Zum Scanner</a>
+      <nav class="footer-nav" aria-label="Rechtliches und Links">
+        <a href="index.html">Zum Prüfstand</a>
         <a href="index.html?demo=1">Live-Demo</a>
+        <a href="https://github.com/Santoro-Capital-UG/belegtresor" target="_blank" rel="noopener noreferrer">Quellcode (GitHub)</a>
         <a href="impressum.html">Impressum &amp; Datenschutz</a>
       </nav>
     </div>

@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' blob: data:; connect-src 'none';">
+  <meta name="color-scheme" content="light">
+  <script>
+    try {
+      const stored = localStorage.getItem('color-scheme');
+      if (stored === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = 'dark';
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else {
+        document.querySelector('meta[name="color-scheme"]').content = 'light';
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch {}
+  </script>
+  <title>XRechnung Leitweg-ID prüfen &amp; Fehler BR-DE-15 beheben (Format-Prüfer) — BelegTresor</title>
+  <meta name="description" content="Leitweg-ID direkt im Browser auf Format und Prüfziffer (ISO 7064 Modulo 97-10) prüfen, KoSIT-Fehler BR-DE-15 (BT-10) in CII &amp; UBL sofort beheben und B2G- vs. B2B-Beispiele nachschlagen.">
+  <link rel="canonical" href="https://belegtresor.com/xrechnung-leitweg-id-pruefen.html">
+  <meta property="og:title" content="XRechnung Leitweg-ID prüfen &amp; Fehler BR-DE-15 sofort beheben — BelegTresor">
+  <meta property="og:description" content="Lokaler Leitweg-ID Format- &amp; Prüfziffern-Prüfer (ISO 7064 Mod 97-10) samt CII/UBL-XML-Korrektur für BR-DE-15 — direkt im Browser ohne Upload.">
+  <meta property="og:url" content="https://belegtresor.com/xrechnung-leitweg-id-pruefen.html">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:site_name" content="BelegTresor">
+  <meta property="og:image" content="https://belegtresor.com/assets/og-card.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="720">
+  <meta property="og:image:alt" content="BelegTresor — Offline E-Rechnungs-Prüfstand für ZUGFeRD, XRechnung &amp; DATEV EXTF-700">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="XRechnung Leitweg-ID prüfen &amp; Fehler BR-DE-15 beheben">
+  <meta name="twitter:description" content="Format-Prüfer für deutsche Leitweg-IDs (ISO 7064 Mod 97-10), Aufbau-Beispiele für Bund/Länder/Kommunen und XML-Fix für BR-DE-15.">
+  <meta name="twitter:image" content="https://belegtresor.com/assets/og-card.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "BelegTresor Prüfstand",
+            "item": "https://belegtresor.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "XRechnung Leitweg-ID prüfen & BR-DE-15 beheben",
+            "item": "https://belegtresor.com/xrechnung-leitweg-id-pruefen.html"
+          }
+        ]
+      },
+      {
+        "@type": "HowTo",
+        "name": "Leitweg-ID prüfen und KoSIT-Fehler BR-DE-15 in XRechnung 3.0 beheben",
+        "description": "Schritt-für-Schritt-Anleitung zur Prüfung der Leitweg-ID (Grobadressierung, Feinadressierung, ISO-7064-Prüfziffer) und zur Korrektur des Pflichtfelds BT-10 (BuyerReference) in CII- und UBL-Dateien.",
+        "totalTime": "PT2M",
+        "tool": [
+          {
+            "@type": "HowToTool",
+            "name": "BelegTresor Leitweg-ID Format-Prüfer & XRechnung-Prüfstand (im Browser)"
+          }
+        ],
+        "step": [
+          {
+            "@type": "HowToStep",
+            "position": 1,
+            "name": "Leitweg-ID im Format-Prüfer auf Syntax und Prüfziffer testen",
+            "text": "Geben Sie die vom Auftraggeber mitgeteilte Leitweg-ID in den lokalen Prüfer ein. Der Prüfer kontrolliert Trennzeichen, Segmentlängen und berechnet die zweistellige Prüfziffer nach ISO/IEC 7064 Modulo 97-10."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 2,
+            "name": "Käuferreferenz im XML-Feld BT-10 (BuyerReference) hinterlegen",
+            "text": "Tragen Sie die gültige Leitweg-ID (bei Behörden) bzw. Bestell- oder Kundenreferenz (im reinen B2B) ohne Leerzeichen in <ram:BuyerReference> (CII) oder <cbc:BuyerReference> (UBL 2.1) ein."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 3,
+            "name": "Komplette XRechnung lokal im BelegTresor-Prüfstand validieren",
+            "text": "Legen Sie die korrigierte XML-Datei direkt im BelegTresor-Prüfstand ab, um neben BR-DE-15 auch alle weiteren KoSIT- und EN-16931-Regeln (BR-CO-14, BR-CO-15, IBAN-MOD97) vor dem Versand an ZRE oder OZG-RE ohne Upload abzusichern."
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Wie ist eine gültige deutsche Leitweg-ID aufgebaut?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Eine Leitweg-ID besteht aus zwei oder drei mit Bindestrich getrennten Segmenten: der Grobadressierung (2 bis 12 Ziffern, z. B. 991 für Bund, 992 für Länder oder dem Amtlichen Gemeindeschlüssel), einer optionalen Feinadressierung (bis 30 Zeichen aus A–Z und 0–9) sowie einer zweistelligen Prüfziffer nach ISO/IEC 7064 Modulo 97-10."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Warum meldet der KoSIT-Validator den Fehler BR-DE-15?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Die nationale XRechnung-Geschäftsregel BR-DE-15 verlangt zwingend einen nicht-leeren Eintrag im Feld Käuferreferenz (BT-10, BuyerReference). Fehlt das Element vollständig, ist es leer oder steht es an einer falschen Stelle im XML-Baum, weisen Rechnungseingangsportale wie ZRE und OZG-RE die XRechnung sofort ab."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Brauche ich auch bei einer B2B-XRechnung an ein privates Unternehmen eine Leitweg-ID?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Private Unternehmen besitzen in der Regel keine behördliche Leitweg-ID. Da das XRechnung-Profil (BR-DE-15) das Feld BT-10 dennoch zwingend vorschreibt, tragen Sie im B2B-Geschäft dort eine vereinbarte Käuferreferenz wie Bestellnummer, Kostenstelle oder Kundennummer ein (oder alternativ ZUGFeRD 2.x Profil EN 16931 verwenden, bei dem BT-10 optional ist)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Wie wird die zweistellige Prüfziffer am Ende der Leitweg-ID berechnet?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Grobadressierung und Feinadressierung werden ohne Bindestriche zusammengefügt; Buchstaben A bis Z werden in die Zahlen 10 bis 35 umgewandelt und zwei Nullen angehängt. Die Prüfziffer ergibt sich aus 98 minus dem Rest der Division durch 97 (ISO/IEC 7064 Mod 97-10) und wird zweistellig mit führender Null angegeben."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Wird die eingegebene Leitweg-ID im Format-Prüfer an einen Server übertragen?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Nein. Der Leitweg-ID Format-Prüfer rechnet rein lokal in Ihrem Webbrowser. Die Seite setzt die Content-Security-Policy connect-src 'none' durch, sodass keine Daten an externe Server gesendet werden."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar topbar-minimal">
+    <div class="topbar-inner">
+      <a href="./index.html" class="brand" aria-label="BelegTresor Startseite">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="40" height="40" rx="8" fill="#FAF9F6"/>
+            <rect x="0.5" y="0.5" width="39" height="39" rx="7.5" stroke="#DCDFD9"/>
+            <path d="M20 5C11.7157 5 5 11.7157 5 20C5 28.2843 11.7157 35 20 35C28.2843 35 35 28.2843 35 20C35 11.7157 28.2843 5 20 5Z" fill="#0F5132" fill-opacity="0.07"/>
+            <path d="M13 11H23L28 16V29H13V11Z" fill="#FFFFFF" stroke="#0F5132" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M23 11V16H28" fill="#EAF4EE" stroke="#0F5132" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="20.5" cy="22.5" r="3" fill="#0F5132"/>
+            <path d="M20.5 24V26.5" stroke="#0F5132" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="20.5" cy="22.5" r="1.2" fill="#FFFFFF"/>
+          </svg>
+        </span>
+        <span class="brand-name">BelegTresor</span>
+      </a>
+
+      <nav class="topbar-nav" aria-label="Hauptnavigation">
+        <a href="./index.html#funktionsweise" class="nav-link">Funktionsweise</a>
+        <a href="./index.html#preise" class="nav-link">Preise</a>
+        <a href="./impressum.html" class="nav-link">Impressum</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <a href="./index.html" class="btn btn-sm btn-primary">Zum Prüfstand</a>
+        <button type="button" id="themeToggleBtn" class="btn btn-ghost btn-icon-only" aria-label="Farbschema umschalten" title="Hell-/Dunkelmodus wechseln">
+          <span class="theme-icon-dark" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></span>
+          <span class="theme-icon-light" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
+          <span class="sr-only">Hell-/Dunkelmodus wechseln</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="guide-page">
+    <a href="./index.html" class="guide-breadcrumb">← Zurück zum BelegTresor Prüfstand</a>
+
+    <section class="guide-hero">
+      <div class="guide-badge">KoSIT XRechnung 3.0 · BT-10 &amp; BR-DE-15</div>
+      <h1 class="guide-title">XRechnung Leitweg-ID prüfen &amp; Fehler BR-DE-15 sofort beheben</h1>
+      <p class="guide-lead">
+        Eine fehlende oder vertippte Leitweg-ID gehört zu den häufigsten Gründen, warum Behördenportale (ZRE, OZG-RE) oder Konzerne eine XRechnung 3.0 zurückweisen. Prüfen Sie Aufbau und Prüfziffer (ISO&nbsp;7064 Modulo 97-10) direkt hier im Browser und beheben Sie den KoSIT-Fehler <code>BR-DE-15</code> gezielt in CII- und UBL-Dateien.
+      </p>
+      <div class="guide-meta-bar">
+        <span>Stand: 3. Dezember 2026</span>
+        <span class="guide-meta-sep" aria-hidden="true">·</span>
+        <span>Fachredaktion BelegTresor</span>
+        <span class="guide-meta-sep" aria-hidden="true">·</span>
+        <span>Standard: KoSIT Leitweg-ID &amp; XRechnung 3.0 (BT-10)</span>
+      </div>
+      <div class="guide-tldr">
+        <strong>Kurzfassung zu BR-DE-15:</strong> Die XRechnung-Geschäftsregel <code>BR-DE-15</code> schreibt vor, dass das Element <strong>BuyerReference (<code>BT-10</code>)</strong> stets befüllt ist. Bei Rechnungen an öffentliche Auftraggeber muss dort die vollständige Leitweg-ID im Schema <code>Grobadressierung-[Feinadressierung-]Prüfziffer</code> stehen (z.&nbsp;B. <code>04011000-1234512345-06</code>). Im reinen B2B-Geschäft genügt eine vereinbarte Kunden- oder Bestellreferenz.
+      </div>
+      <div class="guide-hero-actions">
+        <a href="./index.html" class="btn btn-primary">Ganze XRechnung im Browser prüfen</a>
+        <a href="./index.html?demo=1" class="btn">Live-Demo inkl. BR-DE-15 Fehlerfall öffnen</a>
+      </div>
+    </section>
+
+    <div class="trust-strip guide-trust-strip" aria-label="Vertrauens- und Sicherheitsmerkmale">
+      <div class="trust-strip-item">
+        <div class="trust-strip-head">
+          <span class="trust-strip-dot" aria-hidden="true"></span>
+          <strong>0 Bytes Datei-Upload</strong>
+        </div>
+        <p>Format-Prüfer und XRechnung-Scan laufen direkt im Browser (<span class="mono">connect-src 'none'</span>).</p>
+      </div>
+      <div class="trust-strip-item">
+        <div class="trust-strip-head">
+          <span class="trust-strip-dot" aria-hidden="true"></span>
+          <strong>Offener Prüfcode</strong>
+        </div>
+        <p>KoSIT- und EN-16931-Regeln offen auf <a href="https://github.com/Santoro-Capital-UG/belegtresor" target="_blank" rel="noopener noreferrer">GitHub</a> einsehbar.</p>
+      </div>
+      <div class="trust-strip-item">
+        <div class="trust-strip-head">
+          <span class="trust-strip-dot" aria-hidden="true"></span>
+          <strong>Deutscher Anbieter</strong>
+        </div>
+        <p>Santoro Capital UG (haftungsbeschränkt), Halstenbek · HRB 14666 PI.</p>
+      </div>
+    </div>
+
+    <article class="guide-card" aria-labelledby="checkerHeading">
+      <h2 id="checkerHeading">Leitweg-ID Format- &amp; Prüfziffern-Prüfer (100 % lokal im Browser)</h2>
+      <p>
+        Geben Sie eine deutsche Leitweg-ID ein, um Grobadressierung, Feinadressierung und die zweistellige Prüfziffer nach <strong>ISO/IEC&nbsp;7064 Modulo 97-10</strong> sofort offline zu überprüfen:
+      </p>
+
+      <div class="leitweg-checker">
+        <form id="leitwegForm" class="leitweg-checker-form" novalidate>
+          <label for="leitwegInput" class="sr-only">Leitweg-ID eingeben</label>
+          <input
+            id="leitwegInput"
+            type="text"
+            class="leitweg-input"
+            value="04011000-1234512345-06"
+            placeholder="z. B. 04011000-1234512345-06 oder 991-12345-73"
+            autocomplete="off"
+            spellcheck="false"
+          >
+          <button type="submit" class="btn btn-primary">Leitweg-ID prüfen</button>
+        </form>
+
+        <div class="leitweg-samples" aria-label="Beispiel-Leitweg-IDs testen">
+          <span>Beispiele testen:</span>
+          <button type="button" class="sample-pill" data-leitweg-sample="04011000-1234512345-06">Bremen (gültig)</button>
+          <button type="button" class="sample-pill" data-leitweg-sample="991-12345-73">Bund 991 (gültig)</button>
+          <button type="button" class="sample-pill" data-leitweg-sample="09162000-0001-54">München AGS (gültig)</button>
+          <button type="button" class="sample-pill" data-leitweg-sample="991-12345-99">Zahlendreher (Fehler)</button>
+        </div>
+
+        <div id="leitwegResult" class="leitweg-result is-ok" role="status" aria-live="polite">
+          Gültige Leitweg-ID nach KoSIT-Spezifikation (Prüfziffer <code>06</code> entspricht ISO 7064 Modulo 97-10).
+        </div>
+      </div>
+    </article>
+
+    <article class="guide-card">
+      <h2>Aufbau einer deutschen Leitweg-ID — Segmente &amp; echte Beispiele</h2>
+      <p>
+        Die Koordinierungsstelle für IT-Standards (KoSIT) definiert eine feste Struktur aus zwei Pflichtsegmenten und einer optionalen Feinadressierung. Als Trennzeichen ist ausschließlich der einfache Bindestrich (<code>-</code>) zulässig:
+      </p>
+
+      <div class="guide-table-wrap" tabindex="0" role="region" aria-label="Aufbau und Beispiele deutscher Leitweg-IDs">
+        <table class="guide-table">
+          <thead>
+            <tr>
+              <th scope="col">Segment</th>
+              <th scope="col">Format &amp; Länge</th>
+              <th scope="col">Bedeutung</th>
+              <th scope="col">Gültige Beispiele</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">1. Grobadressierung</th>
+              <td class="mono">2–12 Ziffern (Pflicht)</td>
+              <td>Identifiziert die Verwaltungsebene: <code>991</code> (Bund), <code>992</code> (Länder), <code>993</code> (Kommunen/Sonstige) oder den Amtlichen Gemeindeschlüssel (AGS, z.&nbsp;B. <code>04011000</code> Bremen, <code>09162000</code> München).</td>
+              <td class="mono">991 · 992 · 04011000</td>
+            </tr>
+            <tr>
+              <th scope="row">2. Feinadressierung</th>
+              <td class="mono">1–30 Zeichen A–Z, 0–9 (optional)</td>
+              <td>Steuert die Rechnung intern an die zuständige Dienststelle, Kostenstelle oder den Fachbereich. Darf entfallen, wenn die Behörde nur eine zentrale Poststelle führt.</td>
+              <td class="mono">1234512345 · FINANZ01</td>
+            </tr>
+            <tr>
+              <th scope="row">3. Prüfziffer</th>
+              <td class="mono">Exakt 2 Ziffern (Pflicht)</td>
+              <td>Mathematische Prüfsumme über Grobadressierung + Feinadressierung nach <strong>ISO/IEC&nbsp;7064 Mod 97-10</strong> (Wertebereich <code>02</code> bis <code>98</code>). Erkennt Tippfehler sofort.</td>
+              <td class="mono">06 · 73 · 54 · 45</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Referenzbeispiele mit korrekter ISO-7064-Prüfziffer</h3>
+      <ul>
+        <li><code>04011000-1234512345-06</code> — Offizielles KoSIT-Muster (Freie Hansestadt Bremen, AGS <code>04011000</code>)</li>
+        <li><code>991-12345-73</code> — Bundesbehörde / mittelbare Bundesverwaltung (Präfix <code>991</code>)</li>
+        <li><code>992-90009-96</code> — Landesbehörde mit zentralem Rechnungseingangsportal (Präfix <code>992</code>)</li>
+        <li><code>02-FINANZ01-59</code> — Beispiel mit alphanumerischer Feinadressierung (Hamburg, Landesschlüssel <code>02</code>)</li>
+        <li><code>04011000-45</code> — Zulässige zweiteilige Leitweg-ID ohne Feinadressierung</li>
+      </ul>
+    </article>
+
+    <article class="guide-card">
+      <h2>B2G vs. B2B: Wann ist eine Leitweg-ID nötig und wie beheben Sie BR-DE-15?</h2>
+      <p>
+        In der Buchhaltungspraxis sorgt <code>BR-DE-15</code> häufig bei Rechnungen an private Geschäftskunden für Rückfragen. Entscheidend ist das verwendete E-Rechnungs-Profil:
+      </p>
+
+      <div class="guide-table-wrap" tabindex="0" role="region" aria-label="Unterschied zwischen B2G und B2B für das Feld BT-10 Käuferreferenz">
+        <table class="guide-table">
+          <thead>
+            <tr>
+              <th scope="col">Rechnungsempfänger</th>
+              <th scope="col">Eintrag in BT-10 (BuyerReference)</th>
+              <th scope="col">Prüfung nach BR-DE-15</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Öffentlicher Auftraggeber (B2G: Bund, Land, Kommune)</th>
+              <td>Exakte behördliche <strong>Leitweg-ID</strong> aus Auftrag / Vergabeunterlagen</td>
+              <td>Zwingend erforderlich; ZRE/OZG-RE lehnen ohne gültige Leitweg-ID ab</td>
+            </tr>
+            <tr>
+              <th scope="row">Privates Unternehmen (B2B) mit XRechnung 3.0</th>
+              <td>Bestellnummer, Kostenstelle, Projekt-ID oder Kundennummer (kein leeres Feld)</td>
+              <td>In XRechnung 3.0 ist ein nicht-leeres <code>BT-10</code> Pflicht</td>
+            </tr>
+            <tr>
+              <th scope="row">Privates Unternehmen (B2B) mit ZUGFeRD 2.x (EN 16931)</th>
+              <td>Optional (empfohlen bei vereinbarter Bestellnummer)</td>
+              <td><code>BR-DE-15</code> greift im reinen EN-16931-Profil nicht (erst im Profil XRECHNUNG)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Korrekte XML-Einbindung in CII und UBL 2.1</h3>
+      <p>
+        Tragen Sie die geprüfte Leitweg-ID ohne führende oder nachgestellte Leerzeichen exakt an diesen Stellen ein:
+      </p>
+      <pre class="guide-code">&lt;!-- UN/CEFACT CII (XRechnung 3.0 / ZUGFeRD Profil XRECHNUNG) --&gt;
+&lt;ram:ApplicableHeaderTradeAgreement&gt;
+  &lt;ram:BuyerReference&gt;04011000-1234512345-06&lt;/ram:BuyerReference&gt;
+&lt;/ram:ApplicableHeaderTradeAgreement&gt;
+
+&lt;!-- OASIS UBL 2.1 (XRechnung 3.0) --&gt;
+&lt;Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
+         xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"&gt;
+  &lt;cbc:BuyerReference&gt;04011000-1234512345-06&lt;/cbc:BuyerReference&gt;
+&lt;/Invoice&gt;</pre>
+
+      <div class="guide-callout ok">
+        <strong>Typische Ursachen trotz ausgefülltem Feld:</strong> Häufig übernimmt ein ERP-Export versehentlich Leerzeichen (<code>991 - 12345 - 73</code>), Unterstriche statt Bindestrichen oder schreibt die Leitweg-ID in das falsche Feld <em>Bestellnummer</em> (<code>BT-13</code>) statt in die <em>Käuferreferenz</em> (<code>BT-10</code>). BelegTresor prüft die gesamte XML-Datei sofort lokal auf <code>BT-10</code> und alle weiteren KoSIT-Regeln.
+      </div>
+    </article>
+
+    <section class="guide-faq" aria-labelledby="faqHeading">
+      <h2 id="faqHeading">Häufige Fragen zur Leitweg-ID &amp; Fehler BR-DE-15</h2>
+      <details open>
+        <summary>Wie ist eine gültige deutsche Leitweg-ID aufgebaut?</summary>
+        <div class="guide-faq-answer">
+          <p>Eine Leitweg-ID besteht aus zwei oder drei mit Bindestrich getrennten Segmenten: der Grobadressierung (2 bis 12 Ziffern, z.&nbsp;B. <code>991</code> für Bund, <code>992</code> für Länder oder dem Amtlichen Gemeindeschlüssel), einer optionalen Feinadressierung (bis 30 Zeichen aus A–Z und 0–9) sowie einer zweistelligen Prüfziffer nach ISO/IEC&nbsp;7064 Modulo 97-10.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Warum meldet der KoSIT-Validator den Fehler BR-DE-15?</summary>
+        <div class="guide-faq-answer">
+          <p>Die nationale XRechnung-Geschäftsregel <code>BR-DE-15</code> verlangt zwingend einen nicht-leeren Eintrag im Feld Käuferreferenz (<code>BT-10</code>, <code>BuyerReference</code>). Fehlt das Element vollständig, ist es leer oder steht es an einer falschen Stelle im XML-Baum, weisen Rechnungseingangsportale wie ZRE und OZG-RE die XRechnung sofort ab.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Brauche ich auch bei einer B2B-XRechnung an ein privates Unternehmen eine Leitweg-ID?</summary>
+        <div class="guide-faq-answer">
+          <p>Private Unternehmen besitzen in der Regel keine behördliche Leitweg-ID. Da das XRechnung-Profil (<code>BR-DE-15</code>) das Feld <code>BT-10</code> dennoch zwingend vorschreibt, tragen Sie im B2B-Geschäft dort eine vereinbarte Käuferreferenz wie Bestellnummer, Kostenstelle oder Kundennummer ein (oder verwenden alternativ ZUGFeRD&nbsp;2.x Profil EN&nbsp;16931, bei dem <code>BT-10</code> optional ist).</p>
+        </div>
+      </details>
+      <details>
+        <summary>Wie wird die zweistellige Prüfziffer am Ende der Leitweg-ID berechnet?</summary>
+        <div class="guide-faq-answer">
+          <p>Grobadressierung und Feinadressierung werden ohne Bindestriche zusammengefügt; Buchstaben A bis Z werden in die Zahlen 10 bis 35 umgewandelt und zwei Nullen angehängt. Die Prüfziffer ergibt sich aus 98 minus dem Rest der Division durch 97 (ISO/IEC&nbsp;7064 Mod 97-10) und wird zweistellig mit führender Null angegeben.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Wird die eingegebene Leitweg-ID im Format-Prüfer an einen Server übertragen?</summary>
+        <div class="guide-faq-answer">
+          <p>Nein. Der Leitweg-ID Format-Prüfer rechnet rein lokal in Ihrem Webbrowser. Die Seite setzt die Content-Security-Policy <code>connect-src 'none'</code> durch, sodass keine Daten an externe Server gesendet werden.</p>
+        </div>
+      </details>
+    </section>
+
+    <section class="cta-box">
+      <h3>Komplette XRechnung jetzt vor dem Versand im Browser prüfen</h3>
+      <p>
+        Prüfen Sie Ihre vollständige XML-Rechnung neben <code>BR-DE-15</code> auch auf Umsatzsteuer-Summen (<code>BR-CO-14</code>/<code>15</code>), IBAN-Prüfziffern und Pflichtangaben — direkt im Browser ohne Upload.
+      </p>
+      <div class="cta-actions">
+        <a href="./index.html" class="btn btn-primary">XRechnung kostenlos prüfen</a>
+        <a href="./index.html?demo=1" class="btn">Demo mit BR-DE-15 Fehlerbeispiel starten</a>
+      </div>
+    </section>
+
+    <section class="related-guides" aria-labelledby="relatedHeading">
+      <h2 id="relatedHeading">Weitere Fachratgeber zu XRechnung &amp; KoSIT</h2>
+      <div class="related-guides-grid">
+        <a href="./xrechnung-fehler-br-de-15-br-co-15.html" class="related-guide-link">
+          <span class="related-guide-kicker">KoSIT-Fehlerdiagnose</span>
+          <span class="related-guide-title">Fehler BR-DE-15, BR-CO-14 &amp; BR-CO-15</span>
+          <span class="related-guide-desc">Rechenregeln, Rundungsfehler und IBAN-MOD97-Prüfsummen sicher beheben.</span>
+        </a>
+        <a href="./xrechnung-viewer-kostenlos-online.html" class="related-guide-link">
+          <span class="related-guide-kicker">XRechnung Viewer</span>
+          <span class="related-guide-title">XRechnung XML kostenlos anzeigen</span>
+          <span class="related-guide-desc">CII- und UBL-Dateien sofort lesbar anzeigen und als GoBD-Bericht drucken.</span>
+        </a>
+        <a href="./erechnung-pflicht-2027-checkliste.html" class="related-guide-link">
+          <span class="related-guide-kicker">Stichtag 01.01.2027</span>
+          <span class="related-guide-title">E-Rechnungspflicht 2027 Checkliste</span>
+          <span class="related-guide-desc">Übergangsfrist > 800.000 € und 7-Punkte-Plan für KMU &amp; Buchhaltung.</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer site-footer-minimal">
+    <div class="footer-directory">
+      <div class="footer-dir-meta">
+        <div class="footer-brand-line">BelegTresor</div>
+        <p class="footer-dir-note">
+          Clientseitiger E-Rechnungs-Prüfstand für EN 16931, ZUGFeRD 2.x / Factur-X, XRechnung 3.0 (CII &amp; UBL) und DATEV EXTF-700. Verarbeitet Belege ohne Datei-Upload (<span class="mono">connect-src 'none'</span>).
+        </p>
+      </div>
+
+      <nav class="footer-guides-dir" aria-label="Fachratgeber für Kanzleien und Buchhaltung">
+        <div class="footer-dir-heading">Fachratgeber</div>
+        <ul class="footer-guides-list">
+          <li><a href="./erechnung-pflicht-2027-checkliste.html">E-Rechnungspflicht 2027 Checkliste</a></li>
+          <li><a href="./zugferd-pdf-anzeigen-ohne-software.html">ZUGFeRD-PDF ohne Software anzeigen</a></li>
+          <li><a href="./xrechnung-viewer-kostenlos-online.html">XRechnung XML kostenlos anzeigen</a></li>
+          <li><a href="./zugferd-xml-aus-pdf-extrahieren.html">ZUGFeRD XML aus PDF auslesen</a></li>
+          <li><a href="./zugferd-trojaner-pruefen.html">ZUGFeRD-Trojaner erkennen (PDF vs. XML)</a></li>
+          <li><a href="./xrechnung-leitweg-id-pruefen.html" aria-current="page">Leitweg-ID prüfen &amp; BR-DE-15 beheben</a></li>
+          <li><a href="./xrechnung-fehler-br-de-15-br-co-15.html">KoSIT-Fehler BR-DE-15 &amp; BR-CO-15</a></li>
+          <li><a href="./datev-extf-fehler-10023-encoding.html">DATEV EXTF-700 Encoding &amp; Header-Fehler</a></li>
+          <li><a href="./datev-buchungsstapel-importfehler-beheben.html">DATEV Buchungsstapel Importfehler lösen</a></li>
+          <li><a href="./xrechnung-datev-extf-700.html">XRechnung &amp; ZUGFeRD für DATEV EXTF&#8209;700</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="footer-row footer-secondary">
+      <div>
+        © 2026 BelegTresor · Santoro Capital UG (haftungsbeschränkt), Halstenbek · HRB 14666 PI <span class="sr-only">Operated by Santoro Capital UG (haftungsbeschränkt)</span>
+      </div>
+      <nav class="footer-nav" aria-label="Rechtliches und Links">
+        <a href="./index.html">Zum Prüfstand</a>
+        <a href="./index.html?demo=1">Live-Demo</a>
+        <a href="https://github.com/Santoro-Capital-UG/belegtresor" target="_blank" rel="noopener noreferrer">Quellcode (GitHub)</a>
+        <a href="./impressum.html">Impressum &amp; Datenschutz</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    const themeBtn = document.getElementById('themeToggleBtn');
+    if (themeBtn) {
+      themeBtn.addEventListener('click', () => {
+        const meta = document.querySelector('meta[name="color-scheme"]');
+        const curr = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        const next = curr === 'dark' ? 'light' : 'dark';
+        if (meta) meta.content = next;
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('color-scheme', next); } catch {}
+      });
+    }
+
+    (function initLeitwegChecker() {
+      const form = document.getElementById('leitwegForm');
+      const input = document.getElementById('leitwegInput');
+      const resultEl = document.getElementById('leitwegResult');
+      if (!form || !input || !resultEl) return;
+
+      const LAND_MAP = {
+        '01': 'Schleswig-Holstein',
+        '02': 'Hamburg',
+        '03': 'Niedersachsen',
+        '04': 'Bremen',
+        '05': 'Nordrhein-Westfalen',
+        '06': 'Hessen',
+        '07': 'Rheinland-Pfalz',
+        '08': 'Baden-Württemberg',
+        '09': 'Bayern',
+        '10': 'Saarland',
+        '11': 'Berlin',
+        '12': 'Brandenburg',
+        '13': 'Mecklenburg-Vorpommern',
+        '14': 'Sachsen',
+        '15': 'Sachsen-Anhalt',
+        '16': 'Thüringen'
+      };
+
+      function mod97(digitStr) {
+        let rem = 0;
+        for (let i = 0; i < digitStr.length; i++) {
+          rem = (rem * 10 + (digitStr.charCodeAt(i) - 48)) % 97;
+        }
+        return rem;
+      }
+
+      function encodeAlnum(str) {
+        let out = '';
+        for (let i = 0; i < str.length; i++) {
+          const c = str.charCodeAt(i);
+          if (c >= 48 && c <= 57) out += str[i];
+          else if (c >= 65 && c <= 90) out += String(c - 55);
+        }
+        return out;
+      }
+
+      function describeGrob(grob) {
+        if (grob === '991') return 'Bundesverwaltung (991)';
+        if (grob === '992') return 'Landesverwaltung (992)';
+        if (grob === '993') return 'Kommunal / Sonstige (993)';
+        const prefix = grob.slice(0, 2);
+        if (LAND_MAP[prefix]) return 'AGS ' + LAND_MAP[prefix];
+        return 'Grobadressierung';
+      }
+
+      function esc(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function checkLeitweg(raw) {
+        const trimmed = raw.trim();
+        if (!trimmed) {
+          resultEl.className = 'leitweg-result is-error';
+          resultEl.innerHTML = '<strong>Feld leer (BR-DE-15):</strong> Bitte geben Sie eine Leitweg-ID im Format <code>Grobadressierung-[Feinadressierung-]Prüfziffer</code> ein.';
+          return;
+        }
+        if (/\s/.test(trimmed)) {
+          resultEl.className = 'leitweg-result is-error';
+          resultEl.innerHTML = '<strong>Ungültige Leerzeichen:</strong> Eine Leitweg-ID darf keine Leerzeichen enthalten. Entfernen Sie alle Leerzeichen um die Bindestriche (<code>-</code>).';
+          return;
+        }
+        if (/[^A-Za-z0-9-]/.test(trimmed)) {
+          resultEl.className = 'leitweg-result is-error';
+          resultEl.innerHTML = '<strong>Unzulässige Sonderzeichen:</strong> Erlaubt sind ausschließlich Ziffern <code>0–9</code>, Großbuchstaben <code>A–Z</code> und der Bindestrich <code>-</code> als Trennzeichen.';
+          return;
+        }
+
+        const parts = trimmed.split('-');
+        if (parts.length < 2 || parts.length > 3) {
+          resultEl.className = 'leitweg-result is-error';
+          resultEl.innerHTML = '<strong>Ungültige Segmentzahl:</strong> Eine Leitweg-ID besteht aus exakt 2 Teilen (<code>Grob-Prüfziffer</code>) oder 3 Teilen (<code>Grob-Fein-Prüfziffer</code>).';
+          return;
+        }
+
+        const grob = parts[0];
+        const fein = parts.length === 3 ? parts[1] : '';
+        const check = parts[parts.length - 1];
+
+        if (!/^\d{2,12}$/.test(grob)) {
+          resultEl.className = 'leitweg-result is-error';
+          resultEl.innerHTML = '<strong>Grobadressierung ungültig:</strong> Das erste Segment (<code>' + esc(grob) + '</code>) muss aus 2 bis 12 Ziffern bestehen (z.&nbsp;B. <code>991</code>, <code>992</code> oder AGS).';
+          return;
+        }
+        if (parts.length === 3 && !/^[A-Z0-9]{1,30}$/.test(fein)) {
+          resultEl.className = 'leitweg-result is-error';
+          resultEl.innerHTML = '<strong>Feinadressierung ungültig:</strong> Das mittlere Segment (<code>' + esc(fein) + '</code>) darf 1 bis 30 Zeichen aus Großbuchstaben <code>A–Z</code> und Ziffern <code>0–9</code> enthalten.';
+          return;
+        }
+        if (!/^\d{2}$/.test(check)) {
+          resultEl.className = 'leitweg-result is-error';
+          resultEl.innerHTML = '<strong>Prüfziffer ungültig:</strong> Das letzte Segment (<code>' + esc(check) + '</code>) muss aus exakt zwei Ziffern bestehen.';
+          return;
+        }
+
+        const encoded = encodeAlnum(grob + fein);
+        const expected = String(98 - mod97(encoded + '00')).padStart(2, '0');
+        const validMod = mod97(encoded + check) === 1;
+
+        if (!validMod) {
+          const suggested = fein ? grob + '-' + fein + '-' + expected : grob + '-' + expected;
+          resultEl.className = 'leitweg-result is-error';
+          resultEl.innerHTML =
+            '<strong>Prüfziffer fehlerhaft (ISO 7064 Mod 97-10):</strong> Angegeben ist <code>' + esc(check) + '</code>, mathematisch erwartet wird <code>' + expected + '</code>.' +
+            '<div style="margin-top:6px;">Prüfen Sie die Vorlage des Auftraggebers auf Zahlendreher. Rechnerisch korrekte Schreibweise: <code>' + esc(suggested) + '</code></div>';
+          return;
+        }
+
+        resultEl.className = 'leitweg-result is-ok';
+        resultEl.innerHTML =
+          '<strong>Gültige Leitweg-ID (KoSIT &amp; ISO 7064 Mod 97-10 bestanden)</strong>' +
+          '<div class="leitweg-result-grid">' +
+            '<div class="leitweg-part"><span>Grobadressierung</span><strong>' + esc(grob) + '</strong><span style="text-transform:none;letter-spacing:0;margin-top:2px;">' + esc(describeGrob(grob)) + '</span></div>' +
+            '<div class="leitweg-part"><span>Feinadressierung</span><strong>' + (fein ? esc(fein) : '— (entfällt)') + '</strong></div>' +
+            '<div class="leitweg-part"><span>Prüfziffer (Mod 97)</span><strong>' + esc(check) + ' ✓</strong></div>' +
+          '</div>';
+      }
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        checkLeitweg(input.value);
+      });
+
+      input.addEventListener('input', () => {
+        checkLeitweg(input.value);
+      });
+
+      document.querySelectorAll('[data-leitweg-sample]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          input.value = btn.getAttribute('data-leitweg-sample') || '';
+          checkLeitweg(input.value);
+          input.focus();
+        });
+      });
+
+      checkLeitweg(input.value);
+    })();
+  </script>
+</body>
+</html>

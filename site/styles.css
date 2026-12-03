@@ -2608,7 +2608,12 @@ body.demo-compact .panel-body {
   color: var(--text);
 }
 
-.guide-card code {
+.guide-card code,
+.guide-lead code,
+.guide-tldr code,
+.guide-faq-answer code,
+.guide-callout code,
+.guide-table code {
   font-family: var(--font-mono);
   font-size: 0.85em;
   background: var(--surface-alt);
@@ -2616,6 +2621,183 @@ body.demo-compact .panel-body {
   padding: 1px 5px;
   border-radius: var(--radius-xs);
   color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.guide-page,
+.guide-hero,
+.guide-card,
+.guide-faq,
+.related-guides,
+.cta-box {
+  min-width: 0;
+}
+
+.guide-meta-bar {
+  margin: 12px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--text-faint);
+}
+
+.guide-meta-sep {
+  display: inline;
+  margin: 0 6px;
+  color: var(--border-strong);
+  user-select: none;
+}
+
+.guide-trust-strip {
+  margin: 0 0 22px;
+  padding: 16px 4px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.guide-checklist {
+  list-style: none;
+  margin: 14px 0 6px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.guide-checklist li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 11px 13px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin: 0;
+  font-size: 0.91rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.guide-check-box {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-xs);
+  border: 1.5px solid var(--brand-border);
+  background: var(--surface);
+  color: var(--brand);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  margin-top: 1px;
+}
+
+.guide-checklist li strong {
+  color: var(--text);
+  display: block;
+  margin-bottom: 2px;
+}
+
+/* Inline Client-Side Leitweg-ID Format-Prüfer (Zero Network / CSP connect-src 'none') */
+.leitweg-checker {
+  background: var(--surface-alt);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 16px 18px;
+  margin: 14px 0 8px;
+}
+
+.leitweg-checker-form {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+  flex-wrap: wrap;
+}
+
+.leitweg-input {
+  flex: 1 1 240px;
+  min-width: 0;
+  padding: 9px 12px;
+  font-family: var(--font-mono);
+  font-size: 0.94rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.leitweg-input:focus {
+  border-color: var(--brand);
+  outline: 2px solid color-mix(in srgb, var(--brand) 22%, transparent);
+  outline-offset: 0;
+}
+
+.leitweg-samples {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin-top: 10px;
+  font-size: 0.79rem;
+  color: var(--text-muted);
+}
+
+.leitweg-result {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+  line-height: 1.55;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.leitweg-result.is-ok {
+  background: var(--ok-bg);
+  border-color: var(--ok-border);
+  border-left: 3.5px solid var(--ok);
+}
+
+.leitweg-result.is-error {
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+  border-left: 3.5px solid var(--danger);
+  color: var(--danger-strong);
+}
+
+.leitweg-result-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.leitweg-part {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  padding: 7px 10px;
+  min-width: 0;
+}
+
+.leitweg-part span {
+  display: block;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-faint);
+  font-weight: 600;
+}
+
+.leitweg-part strong {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  margin-top: 2px;
 }
 
 .guide-callout {
@@ -3071,8 +3253,23 @@ body.demo-compact .panel-body {
   .related-guides-grid {
     grid-template-columns: 1fr;
   }
-  .xml-fiscal-mini {
+  .xml-fiscal-mini,
+  .leitweg-result-grid {
     grid-template-columns: 1fr;
+  }
+  .leitweg-checker {
+    padding: 13px 12px;
+  }
+  .leitweg-checker-form .btn {
+    width: 100%;
+  }
+  .guide-code {
+    max-width: 100%;
+    font-size: 0.75rem;
+    padding: 12px;
+  }
+  .guide-table-wrap {
+    max-width: 100%;
   }
 }
 

@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' blob: data:; connect-src 'none';">
+  <meta name="color-scheme" content="light">
+  <script>
+    try {
+      const stored = localStorage.getItem('color-scheme');
+      if (stored === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = 'dark';
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else {
+        document.querySelector('meta[name="color-scheme"]').content = 'light';
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch {}
+  </script>
+  <title>ZUGFeRD-PDF &amp; XML kostenlos im Browser anzeigen — ohne Software-Installation — BelegTresor</title>
+  <meta name="description" content="ZUGFeRD-PDF (Factur-X / PDF/A-3) und eingebettetes XML direkt im Browser anzeigen — ohne Software-Installation und mit 0 Bytes Server-Upload. Prüft EN 16931, Profil und PDF-vs.-XML-Abweichungen.">
+  <link rel="canonical" href="https://belegtresor.com/zugferd-pdf-anzeigen-ohne-software.html">
+  <meta property="og:title" content="ZUGFeRD-PDF &amp; eingebettetes XML kostenlos im Browser anzeigen — BelegTresor">
+  <meta property="og:description" content="Öffnen Sie hybride ZUGFeRD- und Factur-X-Rechnungen direkt in Chrome, Edge, Firefox oder Safari: ohne Desktop-Installation, ohne Admin-Rechte und ohne Datei-Upload.">
+  <meta property="og:url" content="https://belegtresor.com/zugferd-pdf-anzeigen-ohne-software.html">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:site_name" content="BelegTresor">
+  <meta property="og:image" content="https://belegtresor.com/assets/og-card.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="720">
+  <meta property="og:image:alt" content="BelegTresor — Offline E-Rechnungs-Prüfstand für ZUGFeRD, XRechnung &amp; DATEV EXTF-700">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ZUGFeRD-PDF &amp; XML kostenlos im Browser anzeigen (ohne Installation)">
+  <meta name="twitter:description" content="Sichtbares PDF und steuerlich verbindliches XML direkt im Browser anzeigen und vergleichen — ohne Software-Installation und ohne Server-Upload.">
+  <meta name="twitter:image" content="https://belegtresor.com/assets/og-card.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "BelegTresor Prüfstand",
+            "item": "https://belegtresor.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "ZUGFeRD-PDF ohne Software anzeigen",
+            "item": "https://belegtresor.com/zugferd-pdf-anzeigen-ohne-software.html"
+          }
+        ]
+      },
+      {
+        "@type": "HowTo",
+        "name": "ZUGFeRD-PDF und eingebettetes XML ohne Software-Installation im Browser anzeigen",
+        "description": "Anleitung zum Öffnen und Prüfen hybrider ZUGFeRD-2.x- und Factur-X-PDF-Rechnungen direkt im Webbrowser ohne Desktop-Programm und ohne Server-Upload.",
+        "totalTime": "PT1M",
+        "tool": [
+          {
+            "@type": "HowToTool",
+            "name": "BelegTresor Browser-Prüfstand (Chrome, Edge, Firefox oder Safari)"
+          }
+        ],
+        "step": [
+          {
+            "@type": "HowToStep",
+            "position": 1,
+            "name": "BelegTresor im Browser öffnen",
+            "text": "Rufen Sie belegtresor.com in einem aktuellen Browser (Chrome, Edge, Firefox oder Safari) auf. Es ist weder ein Download noch eine Installation mit IT-Administratorrechten erforderlich."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 2,
+            "name": "ZUGFeRD-PDF auf die Ablagefläche ziehen",
+            "text": "Ziehen Sie Ihre PDF/A-3-Rechnung auf das Eingabefeld oder wählen Sie die Datei über den Datei-Dialog aus. Ihr Browser entpackt das eingebettete XML (factur-x.xml oder zugferd-invoice.xml) direkt im lokalen Arbeitsspeicher."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 3,
+            "name": "Sichtbild, XML-Werte und Prüfstatus direkt ablesen",
+            "text": "BelegTresor zeigt das ZUGFeRD-Profil, alle Positionen, MwSt-Beträge und den Abgleich zwischen Druck-PDF und XML-Datensatz übersichtlich an. Bei Bedarf drucken Sie den DIN-A4 GoBD-Prüfbericht mit SHA-256-Prüfsumme."
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Warum reicht Adobe Acrobat Reader oder macOS Vorschau für ZUGFeRD-Rechnungen nicht aus?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Standard-PDF-Programme zeigen standardmäßig nur die grafische PDF-Seite. Das steuerlich maßgebliche XML-Dokument im Dateianhang bleibt unsichtbar oder lässt sich nur als roher XML-Quelltext öffnen. Dadurch erkennen Sie weder das ZUGFeRD-Profil noch mögliche Abweichungen zwischen gedrucktem Betrag, IBAN und dem eingebetteten XML."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Muss ich für BelegTresor ein Programm, Java oder eine Browser-Erweiterung installieren?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Nein. BelegTresor läuft vollständig als moderne Web-Anwendung direkt in Ihrem bestehenden Browser (Chrome, Edge, Firefox oder Safari) unter Windows, macOS und Linux. Sie benötigen keine Installationsdatei, kein Java und keine IT-Administratorrechte."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Werden meine ZUGFeRD-PDFs bei der Anzeige im Browser an einen Server gesendet?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Nein. Obwohl BelegTresor im Browser geöffnet wird, findet die gesamte Verarbeitung ausschließlich lokal auf Ihrem Rechner statt. Die Content-Security-Policy connect-src 'none' sperrt jede ausgehende Netzwerkverbindung technisch ab. Im Netzwerk-Tab Ihres Browsers können Sie die 0-Bytes-Übertragung jederzeit selbst nachprüfen."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Welche ZUGFeRD- und Factur-X-Versionen lassen sich im Browser öffnen?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "BelegTresor liest ZUGFeRD 1.0, ZUGFeRD 2.0 bis 2.3 sowie Factur-X 1.0 in sämtlichen Profilen (MINIMUM, BASIC WL, BASIC, EN 16931 / COMFORT, EXTENDED und XRECHNUNG) inklusive komprimierter FlateDecode-PDF-Streams."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Wann lohnt sich BelegTresor im Vergleich zu einem installierten Desktop-Viewer wie Quba?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Desktop-Viewer wie Quba sind bewährte lokale Programme, erfordern aber Download, Installation und regelmäßige Updates auf jedem Arbeitsplatz. BelegTresor startet ohne Installation direkt im Browser, vergleicht zusätzlich das sichtbare PDF automatisch mit dem XML-Datensatz und erstellt bei Bedarf direkt DATEV EXTF-700 Buchungsstapel."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar topbar-minimal">
+    <div class="topbar-inner">
+      <a href="./index.html" class="brand" aria-label="BelegTresor Startseite">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="40" height="40" rx="8" fill="#FAF9F6"/>
+            <rect x="0.5" y="0.5" width="39" height="39" rx="7.5" stroke="#DCDFD9"/>
+            <path d="M20 5C11.7157 5 5 11.7157 5 20C5 28.2843 11.7157 35 20 35C28.2843 35 35 28.2843 35 20C35 11.7157 28.2843 5 20 5Z" fill="#0F5132" fill-opacity="0.07"/>
+            <path d="M13 11H23L28 16V29H13V11Z" fill="#FFFFFF" stroke="#0F5132" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M23 11V16H28" fill="#EAF4EE" stroke="#0F5132" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="20.5" cy="22.5" r="3" fill="#0F5132"/>
+            <path d="M20.5 24V26.5" stroke="#0F5132" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="20.5" cy="22.5" r="1.2" fill="#FFFFFF"/>
+          </svg>
+        </span>
+        <span class="brand-name">BelegTresor</span>
+      </a>
+
+      <nav class="topbar-nav" aria-label="Hauptnavigation">
+        <a href="./index.html#funktionsweise" class="nav-link">Funktionsweise</a>
+        <a href="./index.html#preise" class="nav-link">Preise</a>
+        <a href="./impressum.html" class="nav-link">Impressum</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <a href="./index.html" class="btn btn-sm btn-primary">Zum Prüfstand</a>
+        <button type="button" id="themeToggleBtn" class="btn btn-ghost btn-icon-only" aria-label="Farbschema umschalten" title="Hell-/Dunkelmodus wechseln">
+          <span class="theme-icon-dark" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></span>
+          <span class="theme-icon-light" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
+          <span class="sr-only">Hell-/Dunkelmodus wechseln</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="guide-page">
+    <a href="./index.html" class="guide-breadcrumb">← Zurück zum BelegTresor Prüfstand</a>
+
+    <section class="guide-hero">
+      <div class="guide-badge">Browser-Viewer · ZUGFeRD 2.x &amp; Factur-X</div>
+      <h1 class="guide-title">ZUGFeRD-PDF &amp; eingebettetes XML kostenlos im Browser anzeigen — ohne Software-Installation</h1>
+      <p class="guide-lead">
+        Im normalen PDF-Reader sehen Sie bei einer ZUGFeRD-Rechnung nur das grafische Druckbild, während der steuerlich maßgebliche XML-Datensatz im Anhang verborgen bleibt. Mit BelegTresor öffnen Sie ZUGFeRD-PDFs und deren eingebettetes XML direkt hier im Browser — ohne Desktop-Installation und ohne Datei-Upload.
+      </p>
+      <div class="guide-meta-bar">
+        <span>Stand: 3. Dezember 2026</span>
+        <span class="guide-meta-sep" aria-hidden="true">·</span>
+        <span>Fachredaktion BelegTresor</span>
+        <span class="guide-meta-sep" aria-hidden="true">·</span>
+        <span>Läuft direkt im Browser · Windows, macOS &amp; Linux</span>
+      </div>
+      <div class="guide-tldr">
+        <strong>Direktantwort:</strong> Um eine ZUGFeRD- oder Factur-X-PDF vollständig zu prüfen, ziehen Sie die Datei auf <strong>belegtresor.com</strong>. Ihr Browser liest sowohl das sichtbare PDF als auch die eingebettete <code>factur-x.xml</code> lokal im Arbeitsspeicher aus, stellt beide Ebenen übersichtlich nebeneinander und prüft alle EN-16931-Pflichtfelder. Die Anwendung benötigt keine Installation und überträgt dank <code>connect-src 'none'</code> genau <strong>0&nbsp;Bytes</strong> an fremde Server.
+      </div>
+      <div class="guide-hero-actions">
+        <a href="./index.html" class="btn btn-primary">ZUGFeRD-PDF jetzt im Browser öffnen</a>
+        <a href="./index.html?demo=1" class="btn">Live-Demo mit Beispiel-PDFs testen</a>
+      </div>
+    </section>
+
+    <div class="trust-strip guide-trust-strip" aria-label="Vertrauens- und Sicherheitsmerkmale">
+      <div class="trust-strip-item">
+        <div class="trust-strip-head">
+          <span class="trust-strip-dot" aria-hidden="true"></span>
+          <strong>0 Bytes Datei-Upload</strong>
+        </div>
+        <p>Läuft direkt im Browser ohne Installation (<span class="mono">connect-src 'none'</span>).</p>
+      </div>
+      <div class="trust-strip-item">
+        <div class="trust-strip-head">
+          <span class="trust-strip-dot" aria-hidden="true"></span>
+          <strong>Offener Prüfcode</strong>
+        </div>
+        <p>PDF/A-3-Parser und Prüfregeln offen auf <a href="https://github.com/Santoro-Capital-UG/belegtresor" target="_blank" rel="noopener noreferrer">GitHub</a> einsehbar.</p>
+      </div>
+      <div class="trust-strip-item">
+        <div class="trust-strip-head">
+          <span class="trust-strip-dot" aria-hidden="true"></span>
+          <strong>Deutscher Anbieter</strong>
+        </div>
+        <p>Santoro Capital UG (haftungsbeschränkt), Halstenbek · HRB 14666 PI.</p>
+      </div>
+    </div>
+
+    <article class="guide-card">
+      <h2>In 3 Schritten ZUGFeRD-PDF und XML direkt im Browser anzeigen</h2>
+      <p>
+        Besonders auf geschäftlichen Arbeitsplätzen ohne IT-Administratorrechte spart ein lokaler Browser-Prüfstand den Software-Rollout und bleibt trotzdem vollständig netzwerkfrei:
+      </p>
+      <div class="guide-steps">
+        <div class="guide-step-card">
+          <span class="guide-step-num">1</span>
+          <h3 class="guide-step-title">Prüfstand im Browser öffnen</h3>
+          <p>Starten Sie BelegTresor direkt in Chrome, Edge, Firefox oder Safari. Ein Download oder eine Desktop-Installation entfällt vollständig.</p>
+        </div>
+        <div class="guide-step-card">
+          <span class="guide-step-num">2</span>
+          <h3 class="guide-step-title">PDF/A-3 ablegen</h3>
+          <p>Ziehen Sie Ihre ZUGFeRD- oder Factur-X-Rechnung auf das Feld. Der Browser entpackt die eingebettete XML-Anlage direkt im Arbeitsspeicher.</p>
+        </div>
+        <div class="guide-step-card">
+          <span class="guide-step-num">3</span>
+          <h3 class="guide-step-title">XML-Daten &amp; Abgleich prüfen</h3>
+          <p>Lesen Sie Positionen, Steuersätze, Profil und den direkten Vergleich von PDF-Ansicht und XML-Datensatz sofort ab.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="guide-card">
+      <h2>Vergleich: Wie sich ZUGFeRD-PDFs im Büroalltag öffnen lassen</h2>
+      <p>
+        Je nach Arbeitsplatz, IT-Richtlinien und Datenschutzanforderungen stehen vier Wege zur Auswahl. Die folgende Übersicht vergleicht Einrichtung, Datenschutz und Prüftiefe sachlich:
+      </p>
+
+      <div class="guide-table-wrap" tabindex="0" role="region" aria-label="Vergleich von PDF-Readern, Desktop-Viewern, Cloud-Viewern und BelegTresor im Browser">
+        <table class="guide-table">
+          <thead>
+            <tr>
+              <th scope="col">Werkzeug</th>
+              <th scope="col">Installation nötig?</th>
+              <th scope="col">Datenübertragung</th>
+              <th scope="col">XML-Ansicht &amp; PDF-vs.-XML-Prüfung</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Adobe Reader / macOS Vorschau / Edge</th>
+              <td>Bereits vorhanden</td>
+              <td>Lokal</td>
+              <td>Zeigt nur das PDF-Bild; Anhang nur als roher XML-Code ohne Abgleich</td>
+            </tr>
+            <tr>
+              <th scope="row">Desktop-Viewer (z.&nbsp;B. Quba)</th>
+              <td>Ja (Installer, Admin-Rechte &amp; Updates je PC)</td>
+              <td>Lokal</td>
+              <td>Saubere XML-Anzeige, aber kein automatischer PDF-vs.-XML-Abgleich und kein DATEV EXTF-700</td>
+            </tr>
+            <tr>
+              <th scope="row">Fremder Online-Cloud-Viewer</th>
+              <td>Nein (Browser)</td>
+              <td class="mismatch-cell">Upload auf Drittserver (AV-Vertrag / §&nbsp;203 StGB prüfen)</td>
+              <td>Visualisierung variiert; vertrauliche Rechnungsdaten verlassen das Unternehmen</td>
+            </tr>
+            <tr>
+              <th scope="row">BelegTresor (im Browser)</th>
+              <td><strong>Nein (sofort im Browser)</strong></td>
+              <td><strong>0&nbsp;Bytes Upload</strong> (erzwungen via <code>connect-src 'none'</code>)</td>
+              <td><strong>Lesbare XML-Ansicht + automatischer PDF-vs.-XML-Abgleich + EN&nbsp;16931 + GoBD-Druck</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <article class="guide-card">
+      <h2>Was BelegTresor aus Ihrer ZUGFeRD-PDF sichtbar macht</h2>
+      <p>
+        Eine ZUGFeRD-Rechnung im Format PDF/A-3 (ISO&nbsp;19005-3) kombiniert zwei Datenebenen in einer einzigen Datei. Gemäß dem BMF-Schreiben vom 15.&nbsp;Oktober 2024 geht der strukturierte XML-Teil bei Abweichungen steuerlich vor. BelegTresor macht deshalb vier Bereiche auf einen Blick nachvollziehbar:
+      </p>
+      <ul>
+        <li><strong>ZUGFeRD- &amp; Factur-X-Profil:</strong> Erkennt sofort, ob die Datei ein vollwertiges B2B-Profil (<code>EN 16931 / COMFORT</code>, <code>EXTENDED</code>, <code>XRECHNUNG</code>) oder lediglich ein eingeschränktes Profil wie <code>MINIMUM</code> oder <code>BASIC WL</code> enthält.</li>
+        <li><strong>Kaufmännische Rechnungsansicht:</strong> Stellt Verkäufer, Käufer, Rechnungsnummer (<code>BT-1</code>), Leistungs- und Fälligkeitsdatum, Einzelpositionen, Umsatzsteuersätze (19&nbsp;%, 7&nbsp;%, 0&nbsp;%) sowie Skonto- und Zahlungshinweise übersichtlich dar.</li>
+        <li><strong>Automatischer Abgleich Druck-PDF gegen XML:</strong> Vergleicht Bruttobetrag, Empfänger-IBAN, Rechnungsnummer und USt-IdNr. des sichtbaren PDF-Textes mit dem eingebetteten XML und weist auf jede Differenz hin.</li>
+        <li><strong>Original-XML &amp; DIN-A4 GoBD-Prüfbericht:</strong> Der ausgelesene XML-Quelltext bleibt jederzeit aufklappbar; für die sachliche Rechnungsfreigabe steht ein druckfähiger DIN-A4-Prüfbericht mit SHA-256-Dateifingerabdruck bereit.</li>
+      </ul>
+
+      <div class="guide-callout ok">
+        <strong>Hinweis für den Einkauf und die Buchhaltung:</strong> Wenn Sie prüfen möchten, wie eine reguläre ZUGFeRD-PDF im Vergleich zu einer abweichenden Hybridrechnung aussieht, öffnen Sie die <a href="./index.html?demo=1">integrierte Live-Demo</a> mit drei echten Beispielbelegen — ganz ohne eigene Dateien.
+      </div>
+    </article>
+
+    <section class="guide-faq" aria-labelledby="faqHeading">
+      <h2 id="faqHeading">Häufige Fragen zum Anzeigen von ZUGFeRD-PDFs im Browser</h2>
+      <details open>
+        <summary>Warum reicht Adobe Acrobat Reader oder macOS Vorschau für ZUGFeRD-Rechnungen nicht aus?</summary>
+        <div class="guide-faq-answer">
+          <p>Standard-PDF-Programme zeigen standardmäßig nur die grafische PDF-Seite. Das steuerlich maßgebliche XML-Dokument im Dateianhang bleibt unsichtbar oder lässt sich nur als roher XML-Quelltext öffnen. Dadurch erkennen Sie weder das ZUGFeRD-Profil noch mögliche Abweichungen zwischen gedrucktem Betrag, IBAN und dem eingebetteten XML.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Muss ich für BelegTresor ein Programm, Java oder eine Browser-Erweiterung installieren?</summary>
+        <div class="guide-faq-answer">
+          <p>Nein. BelegTresor läuft vollständig als moderne Web-Anwendung direkt in Ihrem bestehenden Browser (Chrome, Edge, Firefox oder Safari) unter Windows, macOS und Linux. Sie benötigen keine Installationsdatei, kein Java und keine IT-Administratorrechte.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Werden meine ZUGFeRD-PDFs bei der Anzeige im Browser an einen Server gesendet?</summary>
+        <div class="guide-faq-answer">
+          <p>Nein. Obwohl BelegTresor im Browser geöffnet wird, findet die gesamte Verarbeitung ausschließlich lokal auf Ihrem Rechner statt. Die Content-Security-Policy <code>connect-src 'none'</code> sperrt jede ausgehende Netzwerkverbindung technisch ab. Im Netzwerk-Tab Ihres Browsers können Sie die 0-Bytes-Übertragung jederzeit selbst nachprüfen.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Welche ZUGFeRD- und Factur-X-Versionen lassen sich im Browser öffnen?</summary>
+        <div class="guide-faq-answer">
+          <p>BelegTresor liest ZUGFeRD&nbsp;1.0, ZUGFeRD&nbsp;2.0 bis 2.3 sowie Factur-X&nbsp;1.0 in sämtlichen Profilen (<code>MINIMUM</code>, <code>BASIC WL</code>, <code>BASIC</code>, <code>EN 16931 / COMFORT</code>, <code>EXTENDED</code> und <code>XRECHNUNG</code>) inklusive komprimierter FlateDecode-PDF-Streams.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Wann lohnt sich BelegTresor im Vergleich zu einem installierten Desktop-Viewer wie Quba?</summary>
+        <div class="guide-faq-answer">
+          <p>Desktop-Viewer wie Quba sind bewährte lokale Programme, erfordern aber Download, Installation und regelmäßige Updates auf jedem Arbeitsplatz. BelegTresor startet ohne Installation direkt im Browser, vergleicht zusätzlich das sichtbare PDF automatisch mit dem XML-Datensatz und erstellt bei Bedarf direkt DATEV EXTF-700 Buchungsstapel.</p>
+        </div>
+      </details>
+    </section>
+
+    <section class="cta-box">
+      <h3>ZUGFeRD-PDF jetzt direkt hier im Browser anzeigen</h3>
+      <p>
+        Einzelbelege sind dauerhaft kostenlos prüfbar — direkt im Browser ohne Software-Installation, ohne Benutzerkonto und ohne Server-Upload.
+      </p>
+      <div class="cta-actions">
+        <a href="./index.html" class="btn btn-primary">ZUGFeRD-PDF jetzt öffnen</a>
+        <a href="./index.html?demo=1" class="btn">Live-Demo mit 3 Beispielbelegen starten</a>
+      </div>
+    </section>
+
+    <section class="related-guides" aria-labelledby="relatedHeading">
+      <h2 id="relatedHeading">Weitere Fachratgeber zu ZUGFeRD &amp; XRechnung</h2>
+      <div class="related-guides-grid">
+        <a href="./zugferd-xml-aus-pdf-extrahieren.html" class="related-guide-link">
+          <span class="related-guide-kicker">PDF/A-3 Detailanalyse</span>
+          <span class="related-guide-title">ZUGFeRD XML aus PDF auslesen</span>
+          <span class="related-guide-desc">Eingebettete Dateinamen, Profile und Schutz vor IBAN-Abweichungen im Detail.</span>
+        </a>
+        <a href="./xrechnung-viewer-kostenlos-online.html" class="related-guide-link">
+          <span class="related-guide-kicker">XRechnung Viewer</span>
+          <span class="related-guide-title">XRechnung XML kostenlos anzeigen</span>
+          <span class="related-guide-desc">Reine CII- und UBL-2.1-Dateien lesbar machen und als DIN-A4-Bericht drucken.</span>
+        </a>
+        <a href="./erechnung-pflicht-2027-checkliste.html" class="related-guide-link">
+          <span class="related-guide-kicker">Stichtag 01.01.2027</span>
+          <span class="related-guide-title">E-Rechnungspflicht 2027 Checkliste</span>
+          <span class="related-guide-desc">800.000-€-Übergangsfrist, Ausnahmen und 7-Punkte-Plan für KMU &amp; Buchhaltung.</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer site-footer-minimal">
+    <div class="footer-directory">
+      <div class="footer-dir-meta">
+        <div class="footer-brand-line">BelegTresor</div>
+        <p class="footer-dir-note">
+          Clientseitiger E-Rechnungs-Prüfstand für EN 16931, ZUGFeRD 2.x / Factur-X, XRechnung 3.0 (CII &amp; UBL) und DATEV EXTF-700. Verarbeitet Belege ohne Datei-Upload (<span class="mono">connect-src 'none'</span>).
+        </p>
+      </div>
+
+      <nav class="footer-guides-dir" aria-label="Fachratgeber für Kanzleien und Buchhaltung">
+        <div class="footer-dir-heading">Fachratgeber</div>
+        <ul class="footer-guides-list">
+          <li><a href="./erechnung-pflicht-2027-checkliste.html">E-Rechnungspflicht 2027 Checkliste</a></li>
+          <li><a href="./zugferd-pdf-anzeigen-ohne-software.html" aria-current="page">ZUGFeRD-PDF ohne Software anzeigen</a></li>
+          <li><a href="./xrechnung-viewer-kostenlos-online.html">XRechnung XML kostenlos anzeigen</a></li>
+          <li><a href="./zugferd-xml-aus-pdf-extrahieren.html">ZUGFeRD XML aus PDF auslesen</a></li>
+          <li><a href="./zugferd-trojaner-pruefen.html">ZUGFeRD-Trojaner erkennen (PDF vs. XML)</a></li>
+          <li><a href="./xrechnung-leitweg-id-pruefen.html">Leitweg-ID prüfen &amp; BR-DE-15 beheben</a></li>
+          <li><a href="./xrechnung-fehler-br-de-15-br-co-15.html">KoSIT-Fehler BR-DE-15 &amp; BR-CO-15</a></li>
+          <li><a href="./datev-extf-fehler-10023-encoding.html">DATEV EXTF-700 Encoding &amp; Header-Fehler</a></li>
+          <li><a href="./datev-buchungsstapel-importfehler-beheben.html">DATEV Buchungsstapel Importfehler lösen</a></li>
+          <li><a href="./xrechnung-datev-extf-700.html">XRechnung &amp; ZUGFeRD für DATEV EXTF&#8209;700</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="footer-row footer-secondary">
+      <div>
+        © 2026 BelegTresor · Santoro Capital UG (haftungsbeschränkt), Halstenbek · HRB 14666 PI <span class="sr-only">Operated by Santoro Capital UG (haftungsbeschränkt)</span>
+      </div>
+      <nav class="footer-nav" aria-label="Rechtliches und Links">
+        <a href="./index.html">Zum Prüfstand</a>
+        <a href="./index.html?demo=1">Live-Demo</a>
+        <a href="https://github.com/Santoro-Capital-UG/belegtresor" target="_blank" rel="noopener noreferrer">Quellcode (GitHub)</a>
+        <a href="./impressum.html">Impressum &amp; Datenschutz</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    const themeBtn = document.getElementById('themeToggleBtn');
+    if (themeBtn) {
+      themeBtn.addEventListener('click', () => {
+        const meta = document.querySelector('meta[name="color-scheme"]');
+        const curr = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        const next = curr === 'dark' ? 'light' : 'dark';
+        if (meta) meta.content = next;
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('color-scheme', next); } catch {}
+      });
+    }
+  </script>
+</body>
+</html>
