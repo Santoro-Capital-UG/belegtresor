@@ -12,7 +12,7 @@
 
 ## ⚡ Schnellstart & Live-Demo
 
-* **Live GitHub Pages Demo:** **[https://santoro-capital-ug.github.io/belegtresor/](https://santoro-capital-ug.github.io/belegtresor/)** (0 Bytes Upload — verifizierbar im DevTools Network Tab).
+* **Offizielle Live-App (läuft direkt im Browser, 0 Bytes Upload):** **[https://belegtresor.com/](https://belegtresor.com/)** (0 Bytes Upload — verifizierbar im DevTools Network Tab).
 * **Lokal ausführen (ohne Build-Step):**
   ```bash
   git clone https://github.com/Santoro-Capital-UG/belegtresor.git
@@ -24,6 +24,19 @@
   ```bash
   node tests/verify.mjs
   ```
+
+---
+
+
+### Kostenlose Kanzlei-Mini-Tools (100 % lokal im Browser)
+
+* **Live-Demo (3 Beispielbelege inkl. PDF-vs.-XML-Manipulation):** https://belegtresor.com/?demo=1
+* **IBAN & BIC prüfen (ISO 7064 Mod 97-10):** https://belegtresor.com/iban-pruefen-bic-rechner
+* **USt-IdNr. prüfen (DE Mod 11,10 + EU-27):** https://belegtresor.com/ust-id-format-pruefen
+* **Skonto-Rechner (§ 17 UStG) & XRechnung `#SKONTO#` Generator:** https://belegtresor.com/skonto-rechner-buchhaltung
+* **Leitweg-ID Prüfer (BR-DE-15):** https://belegtresor.com/xrechnung-leitweg-id-pruefen
+* **E-Rechnungspflicht 2027 Checkliste:** https://belegtresor.com/erechnung-pflicht-2027-checkliste
+* **Preise & Lizenz (maschinenlesbar):** https://belegtresor.com/pricing.md
 
 ---
 
@@ -150,7 +163,7 @@ Getestete Szenarien:
 8. **CSP- & Offline-Integrität:** Nachweis der strikten `connect-src 'none'` Policy und Zero-CDN-Vollständigkeit.
 9. **Gumroad Checkout-Anbindung:** Prüfung der Gumroad-Checkout-URL und Anbieter-Hinweise (Santoro Capital UG).
 10. **SEO-Unterseiten & Impressum:** Vollständigkeitsprüfung aller Ratgeber-Unterseiten und Impressum auf CSP-Sicherheit, Zero-CDN und interne Links.
-11. **Sitemap & Robots:** Validierung von `sitemap.xml` und `robots.txt` auf Basis-URL `https://santoro-capital-ug.github.io/belegtresor/`.
+11. **Sitemap & Robots:** Validierung von `sitemap.xml` und `robots.txt` auf Basis-URL `https://belegtresor.com/`.
 
 ---
 
