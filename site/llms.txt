@@ -25,7 +25,7 @@
 - [Skonto berechnen und Zahlungsbedingungen für BT-20 vorbereiten](https://belegtresor.com/skonto-rechner-buchhaltung)
 - [USt-IdNr. auf Format und deutsche Prüfziffer prüfen](https://belegtresor.com/ust-id-format-pruefen)
 - [Von der E-Rechnung zum DATEV-Buchungsstapel](https://belegtresor.com/xrechnung-datev-extf-700)
-- [XRechnung-Fehler beheben: BR-DE-15, BR-CO-15 & Rechenregeln sicher lösen](https://belegtresor.com/xrechnung-fehler-br-de-15-br-co-15)
+- [BR-CO-15 mit eigenen Summen nachrechnen und BR-DE-15 prüfen](https://belegtresor.com/xrechnung-fehler-br-de-15-br-co-15)
 - [Leitweg-ID und Käuferreferenz in der XRechnung prüfen](https://belegtresor.com/xrechnung-leitweg-id-pruefen)
 - [XRechnung kostenlos im Browser anzeigen](https://belegtresor.com/xrechnung-viewer-kostenlos-online)
 - [ZUGFeRD-PDF und XML zusammen anzeigen](https://belegtresor.com/zugferd-pdf-anzeigen-ohne-software)
