@@ -148,11 +148,17 @@
       <p>Wählen Sie beide Dateien gemeinsam aus. Bei gleichem Verkäufernamen, gleicher Rechnungsnummer und gleichem Datum bleiben beide aus dem Stapel. Identische Dateien liest die App nur einmal ein. Früher verbuchte Rechnungen kennt sie nicht.</p>
       <p><a href="./?demo=1&amp;fall=dublette">Am Beispiel vergleichen</a> · Wechseln Sie zwischen PDF und XML. Entfernen Sie anschließend eine Kopie aus der Liste. Für die verbleibende Rechnung erscheint genau eine Buchungszeile. Die Dateien auf Ihrem Gerät bleiben erhalten.</p>
     </article>
+    <article class="guide-card" id="anzahlung">
+      <h2>Warum sind von 1.190,00 € nur noch 989,98 € offen?</h2>
+      <p>In der Musterrechnung sind bereits 200,00 € bezahlt. Die Rundung zieht weitere 0,02 € ab. Der Buchungsvorschlag enthält das Brutto von 1.190,00 € (BT-112). Der Zahlbetrag (BT-115) beträgt 989,98 €. Diese Felder unterscheidet auch die <a href="https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-tc434/BR-CO-16/" target="_blank" rel="noopener noreferrer">Rechenregel BR-CO-16</a>.</p>
+      <p><a href="./?demo=1&amp;fall=anzahlung">Anzahlung und Rundung vergleichen</a> · <a href="./samples/04_rechnung_mit_anzahlung.pdf" download>Muster als PDF mit XML laden</a></p>
+    </article>
     <article class="guide-card" id="testdaten">
       <h2>Wie haben wir die Beträge geprüft?</h2>
       <p>Wir haben alle 86 XML-Dateien der <a href="https://github.com/itplr-kosit/xrechnung-testsuite/releases/tag/v2026-08-31" target="_blank" rel="noopener noreferrer">KoSIT-Testsuite vom 31. August 2026</a> eingelesen. Jeweils neun Summenfelder stimmten mit einer zweiten Auswertung des XML überein. Dazu gehört auch die Unterscheidung zwischen einem fehlenden Betrag und null Euro.</p>
       <p>Einzeln ergaben 44 Dateien Buchungsvorschläge. Für diese haben wir CSV-Beträge, Belegverweise und Originaldateien im ZIP geprüft. 41 weitere Dateien blieben zur manuellen Bearbeitung draußen. Bei einer Datei passte der Zahlbetrag nicht zu den Summen (BR-CO-16).</p>
-      <p>Dieser Test prüft die Datenübernahme. Der KoSIT-Validator prüft zusätzlich etwa Codelisten, die BelegTresor nicht abdeckt. <a href="https://github.com/Santoro-Capital-UG/belegtresor#vergleich-mit-der-kosit-testsuite" target="_blank" rel="noopener noreferrer">Test selbst wiederholen</a></p>
+      <p>Bei 26 Beispielen aus dem <a href="https://github.com/ZUGFeRD/corpus/tree/031269e9c4f15dc1ce79da7e4b3f7dd5d294f059/XML-Rechnung/FX" target="_blank" rel="noopener noreferrer">ZUGFeRD-Korpus</a> und einer <a href="https://github.com/akretion/factur-x/blob/d0c39409ec2d058ef461d1107791c5dce0f2e513/tests/fixtures/pdf/invoice_EN16931.pdf" target="_blank" rel="noopener noreferrer">Factur-X-Datei von Akretion</a> stimmten die im PDF-Text erkannten Zahlbeträge mit dem XML überein. Für die Gegenprobe änderten wir in jeder Kopie nur den XML-Zahlbetrag um einen Cent. Bei allen 27 Kopien erkannte die App die Differenz und hielt den Beleg zurück. Bei Scans oder mehrdeutigen Angaben kann der Vergleich offenbleiben.</p>
+      <p>Die Ergebnisse beziehen sich auf diese Dateien. Der KoSIT-Validator prüft zusätzlich etwa Codelisten, die BelegTresor nicht abdeckt. <a href="https://github.com/Santoro-Capital-UG/belegtresor#vergleich-mit-der-kosit-testsuite" target="_blank" rel="noopener noreferrer">XML-Test wiederholen</a> · <a href="https://github.com/Santoro-Capital-UG/belegtresor#vergleich-von-pdf-text-und-xml" target="_blank" rel="noopener noreferrer">PDF-Test wiederholen</a></p>
     </article>
     <section class="cta-box">
       <h3>Passt die Vorschau zu Ihrer Buchhaltung?</h3>

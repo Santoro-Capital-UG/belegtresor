@@ -24,6 +24,8 @@ import {
   bytesToBase64,
   generateDatevExtf,
   extractVisibleInvoiceFacts,
+  extractTextFromPdfContentStream,
+  datevExclusionReason,
   runTrojanerCheck,
   verifyLicenseKey,
 } from '../site/core.js';
@@ -323,11 +325,22 @@ await test('Anzahlung und Rundung getrennt vom Rechnungsbrutto in UBL, CII und P
   const u=await auditInvoiceFile('rounded.xml',withRounding);
   assert.equal(u.invoice.monetary.roundingAmount,-0.03);
   assert.equal(u.status,'PASS');
-  const xml=audit1.pdfInfo.primaryXml.xml.replace(/<ram:DuePayableAmount>[^<]+/, '<ram:TotalPrepaidAmount>100.00</ram:TotalPrepaidAmount><ram:RoundingAmount>-0.02</ram:RoundingAmount><ram:DuePayableAmount>1089.98');
+  const xml=audit1.pdfInfo.primaryXml.xml
+    .replace('<ram:GrandTotalAmount>', '<ram:RoundingAmount>-0.02</ram:RoundingAmount><ram:GrandTotalAmount>')
+    .replace(/<ram:DuePayableAmount>[^<]+/, '<ram:TotalPrepaidAmount>100.00</ram:TotalPrepaidAmount><ram:DuePayableAmount>1089.98');
   const audit=await auditInvoiceFile('rounded.xml',xml);
   assert.equal(audit.invoice.monetary.roundingAmount,-0.02);
   assert.equal(audit.status,'PASS');
   const compare=(...lines)=>runTrojanerCheck({isPdf:true,visibleFacts:extractVisibleInvoiceFacts([...lines,'IBAN DE89 3704 0044 0532 0130 00'])},audit.invoice).comparisons.find(c=>c.key==='amount');
+  const onlyGross=runTrojanerCheck({isPdf:true,visibleFacts:audit1.pdfInfo.visibleFacts},audit.invoice);
+  assert.equal(onlyGross.comparisons.find(c=>c.key==='amount').match,true);
+  assert.equal(onlyGross.comparisons.find(c=>c.key==='due').match,null);
+  assert.equal(onlyGross.status,'WARN');
+  assert.equal(datevExclusionReason({...audit,trojanCheck:onlyGross},{includeUnsafe:true}),'unverified');
+  const balanced=runTrojanerCheck({isPdf:true,visibleFacts:extractVisibleInvoiceFacts([
+    'Zahlbetrag 1.089,99 EUR','Bruttosumme 1.190,00 EUR','IBAN DE89 3704 0044 0532 0130 00'])},audit.invoice);
+  assert.equal(balanced.status,'DANGER');
+  assert.equal(datevExclusionReason({...audit,trojanCheck:balanced,status:'TROJANER'}),'mismatch');
   assert.equal(compare('Gesamtbetrag (Brutto): 1.190,00 €').match,true);
   assert.equal(compare('Zu zahlen 1.089,98 €').match,true);
   assert.equal(compare('Amount due 1089.98').match,true);
@@ -341,6 +354,93 @@ await test('Anzahlung und Rundung getrennt vom Rechnungsbrutto in UBL, CII und P
   assert.equal(compare('Gesamtbetrag 1.190,00 €','Gesamtbetrag 1.160,00 €').match,null);
   assert.equal(compare('Total 1.160,00 € 1.190,00 €').match,null);
 });
+
+await test('PDF-Beträge nach Feldnamen trennen, auch bei Abschlägen, Währungsangaben und negativen Werten', async () => {
+  const match=(...lines)=>runTrojanerCheck({isPdf:true,visibleFacts:extractVisibleInvoiceFacts(lines)},audit1.invoice).comparisons.find(c=>c.key==='amount').match;
+  const ignored=['Bruttopreis 4,25 EUR','Brutto-Einzelpreis 5,00 EUR','getLineTradeAgreementBruttopreis : 43,20',
+    'Gesamtbetrag der Zuschläge 5,80','Gesamtbetrag der Abschläge 0,23','Total HT 990,00 EUR',
+    'Total TVA 77,00', 'Total Tax 66,00','Gesamtbetrag der Zahlungen 15,21 EUR', 'Total: 8,25 %'];
+  for(const label of ignored){
+    assert.equal(match(label),null,label);
+    assert.equal(match(label,'Bruttosumme 1.190,00 EUR'),true,label);
+  }
+  for(const label of ['Total TTC 1 190,00', 'Net à payer 1\u202f190,00 EUR', 'Endbetrag 1.190,00',
+    'Bruttobetrag 1190.00','Gesamtbetrag inkl. Umsatzsteuer 1.190,00 EUR','Zu zahlen bis 31.12.2026 1.190,00 EUR'])
+    assert.equal(match(label),true,label);
+  for(const label of ['Brutto 23,99-', 'Zahlbetrag 1 23,99','Zahlbetrag (1.190,00 €)', 'Zahlbetrag 1190,00 USD',
+    'Gesamtbetrag -1.190,00 €','Gesamtbetrag', 'Bruttobetrag 1.190,00 EUR 55,00 EUR'])
+    assert.equal(match(label),null,label);
+  assert.equal(match('Zahlbetrag 0,00 €'),false);
+  assert.equal(match('Endbetrag 1.190,00 EUR', 'Zahlbetrag 1190,01 EUR'),false);
+  assert.equal(match('Bruttosumme 1.190,00', 'Gesamtbetrag 1200,00'),null);
+  const two={...audit1.pdfInfo.visibleFacts,visibleIbans:[audit1.invoice.payment.iban,'extra']};
+  const check=runTrojanerCheck({isPdf:true,visibleFacts:two},audit1.invoice);
+  assert.equal(check.comparisons.find(t=>t.key==='iban').match,null);
+  assert.equal(check.incomplete,true);
+  assert.equal(datevExclusionReason({...audit1,trojanCheck:check},{includeUnsafe:true}),'unverified');
+});
+
+await test('Rechnungsnummer nur vollständig vergleichen und widersprüchliche Nummern zurückhalten', async () => {
+  const id=audit1.invoice.id;
+  const check=(...lines)=>runTrojanerCheck({isPdf:true,visibleFacts:extractVisibleInvoiceFacts([
+    ...lines,'IBAN DE89 3704 0044 0532 0130 00','Bruttosumme 1.190,00 EUR'])},audit1.invoice);
+  const number=c=>c.comparisons.find(t=>t.key==='invoiceId');
+  for (const line of ['Zahlungsreferenz '+id,'Ursprungsbeleg-Nr : '+id,'XX'+id,id+'0',id+'-X']) {
+    assert.equal(number(check(line)).match,null,line);
+    assert.equal(number(check(line)).pdfValue,'Nicht erkannt');
+  }
+  for(const line of [id,'Rechnungsnummer: '+id,'Handelsrechnung (380) 01.12.2026 Nr. '+id+' vom',
+    'Schlussrechnung Bau (877) 01.12.2026 Nr. '+id+' vom','Rechnung Nr. '+id,'Invoice No. '+id,'Beleg-Nr.: '+id]) {
+    assert.equal(number(check(line,'Ursprungsbeleg-Nr : OTHER-1','Rechnung gemäß Bestellung Nr. OTHER-1 vom 03.12.2026.')).match,true,line);
+  }
+  const different=check('Rechnungsnummer: '+id+'0','Bestellung '+id,id);
+  const unclear=check('Rechnungsnummer: '+id,'Rechnungsnummer: OTHER-1');
+  assert.equal(number(different).match,false);
+  assert.equal(number(different).pdfValue,id+'0');
+  assert.equal(number(unclear).match,null);
+  for (const trojanCheck of [different,unclear]) {
+    assert.equal(trojanCheck.incomplete,false);
+    assert.equal(trojanCheck.status,'WARN');
+    assert.equal(datevExclusionReason({...audit1,trojanCheck},{includeUnsafe:true}),'unverified');
+  }
+});
+
+await test('Getrennte PDF-Zellen nur bei eindeutiger Zeile verbinden', async () => {
+  const cell=(x,y,text,font=10)=>'BT /F1 '+font+' Tf 1 0 0 1 '+x+' '+y+' Tm ('+text+') Tj ET ';
+  const label=cell(30,200,'NET A PAYER');
+  const value=cell(170,200,'1.190,00 EUR',14);
+  const check=ops=>extractVisibleInvoiceFacts(extractTextFromPdfContentStream(ops)).visibleGrandTotal?.isLabeledTotal;
+  assert.equal(check(label+value),true);
+  assert.equal(check('1 0 0 1 0 0 cm '+label+value),true);
+  for (const stream of [label+cell(170,199,'1.190,00 EUR'),label+cell(5,200,'1.190,00 EUR'),
+      label+value+cell(230,200,'75,00'),label+cell(63,200,'other')+value,
+      '2 0 0 2 0 0 cm '+label+value,label+'BT 3 Tr (1.190,00 EUR) Tj ET',
+      label+cell(170,200,'1.190,00 EUR',24),label+cell(170,200,'15.12.2026')])
+    assert.ok(!check(stream));
+  assert.deepEqual(extractTextFromPdfContentStream(') > BT 3 Tr (Zahlbetrag 50,00) Tj ET'),[]);
+});
+
+await test('Anzahlung und Rundung im gesonderten Muster bleiben von der Buchungssumme getrennt', async () => {
+  const ctx={};
+  vm.runInNewContext(fs.readFileSync(path.join(SITE_DIR,'samples_bundle.js'),'utf8'),ctx);
+  const sample=ctx.BELEGTRESOR_PREPAYMENT;
+  const data=base64ToBytes(sample.base64);
+  assert.equal(ctx.BELEGTRESOR_SAMPLES.length,3);
+  assert.deepEqual(data,new Uint8Array(fs.readFileSync(path.join(SAMPLES_DIR,sample.filename))));
+  const c=await auditInvoiceFile(sample.filename,data);
+  assert.equal(c.status,'PASS');
+  const m=c.invoice.monetary;
+  assert.deepEqual([m.grandTotal,m.prepaidAmount,m.roundingAmount,m.duePayable],[1190,200,-.02,989.98]);
+  const order=[...c.pdfInfo.primaryXml.xml.matchAll(/<ram:(RoundingAmount|GrandTotalAmount|TotalPrepaidAmount|DuePayableAmount)>/g)].map(t=>t[1]);
+  assert.deepEqual(order,['RoundingAmount','GrandTotalAmount','TotalPrepaidAmount','DuePayableAmount']);
+  const a=c.trojanCheck.comparisons.find(x=>x.key==='amount');
+  assert.equal(a.label,'Zahlbetrag (BT-115)');
+  assert.equal(a.match,true);
+  const csv=generateDatevExtf([c]);
+  assert.equal(csv.rowCount,1);
+  assert.match(new TextDecoder('windows-1252').decode(csv.csvBytes),/1190,00/);
+});
+
 
 await test('USt-Aufteilung ohne erfundenen Standardsteuersatz oder unvollständige Teilbuchung', async () => {
   const absent=ublXml.replace(/<cac:TaxSubtotal>[\s\S]*?<\/cac:TaxSubtotal>/g,'');

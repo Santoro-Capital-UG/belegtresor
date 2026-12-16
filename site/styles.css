@@ -4947,3 +4947,30 @@ body.has-files:not(.reveal-landing-sections) .landing-below-fold {
   .guide-card .example-results li { grid-template-columns:1fr; gap:4px; }
   .guide-card code { overflow-wrap:anywhere; }
 }
+
+/* Highlight a balance that differs from the gross amount being posted. */
+.settlement {
+  margin: .25rem 0 1rem;
+  padding: 1rem 1.1rem;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.settlement h3 { margin: 0; font-size: 1rem; color: var(--text); }
+.settlement dl { margin: .7rem 0; display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit,minmax(min(100%, 130px), 1fr)); }
+.settlement dt { font-size: .75rem; color: var(--text-muted); }
+.settlement dd {
+  margin: .15rem 0 0;
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.settlement dl div:last-child dd { color: var(--brand); }
+.settlement p { margin: 0; font-size: .84rem; line-height: 1.45; color: var(--text-muted); }
+@media (max-width: 720px) {
+  .settlement { padding: .8rem; }
+  .settlement dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 350px) { .settlement dl { grid-template-columns: 1fr; } }

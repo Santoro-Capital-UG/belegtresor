@@ -12,6 +12,14 @@ ZUGFeRD, Factur-X und XRechnung im Browser lesen, prüfen und für die Buchhaltu
 
 Das ZIP enthält synthetische Daten, eine EXTF-700-CSV mit 125 Spalten, eine Zuordnungsdatei und den zugehörigen Musterbeleg. Öffnen Sie das Beispiel in einer Testumgebung. **Bitte keine Musterdaten buchen.**
 
+## Warum weichen Brutto und Zahlbetrag voneinander ab?
+
+[Rechnung mit Anzahlung öffnen](https://belegtresor.com/?demo=1&fall=anzahlung&utm_source=github_bt&utm_medium=readme) · [PDF mit eingebettetem XML](site/samples/04_rechnung_mit_anzahlung.pdf)
+
+In diesem zusätzlichen Beispiel stehen **1.190,00 € brutto** im Buchungsvorschlag. Die Kundin hat bereits 200,00 € gezahlt. Die Rundung beträgt −0,02 €. Damit sind **989,98 € offen**. Die Beträge lassen sich im Beleg, im Prüfbericht und in der CSV-Vorschau vergleichen.
+
+BelegTresor vergleicht den Zahlbetrag (BT-115) mit dem Zahlbetrag und die Bruttosumme (BT-112) mit der Bruttosumme. Weichen beide XML-Werte voneinander ab und ist im PDF-Text nur das Brutto lesbar, bleibt die Rechnung zur Prüfung außerhalb des Stapels. Auch mehrdeutige IBANs und widersprüchliche Rechnungsnummern brauchen eine manuelle Prüfung.
+
 ## XML-Anhang kostenlos speichern
 
 Bei einem lesbaren ZUGFeRD-Beleg können Sie mit **XML speichern** den entpackten Anhang als eigene Datei sichern. Der ursprüngliche Inhalt bleibt erhalten. Bei mehreren möglichen Rechnungs-XMLs ist die Zuordnung unklar. In diesem Fall bleiben Einzel-Download und DATEV-Export für den Beleg gesperrt. [Anleitung mit Beispiel](https://belegtresor.com/zugferd-xml-aus-pdf-extrahieren?utm_source=github_bt&utm_medium=readme)
@@ -43,6 +51,17 @@ Die Tests benötigen Node.js 22.12 oder neuer und Python 3. Sie verwenden für d
 node tests/verify.mjs
 python3 -m http.server 8080 --bind 127.0.0.1 --directory site
 ```
+
+## Vergleich von PDF-Text und XML
+
+Der Test verwendet 26 PDF-Beispiele aus dem [ZUGFeRD-Korpus](https://github.com/ZUGFeRD/corpus/tree/031269e9c4f15dc1ce79da7e4b3f7dd5d294f059/XML-Rechnung/FX) und ein [Factur-X-Beispiel von Akretion](https://github.com/akretion/factur-x/blob/d0c39409ec2d058ef461d1107791c5dce0f2e513/tests/fixtures/pdf/invoice_EN16931.pdf). Er benötigt Python ab 3.10 mit `pypdf` (getestet mit 7.3.1), Popplers `pdftotext` und Node.js. Mit `--fetch` lädt er fehlende Beispiele in einen separaten Ordner. Ohne diese Option arbeitet er offline. Die SHA-256-Prüfsummen stehen im Test.
+
+```sh
+python3 tests/verify-hybrid.py /tmp/belegtresor-beispiele --fetch
+python3 tests/verify-hybrid.py /tmp/belegtresor-beispiele
+```
+
+Bei allen 27 Originalen stimmte der Zahlbetrag im PDF-Text mit dem XML überein. Zwölf ergaben Buchungsvorschläge. Für die Gegenprobe erhöht der Test in einer temporären Kopie nur den XML-Zahlbetrag um einen Cent und kontrolliert, dass der PDF-Text gleich bleibt. Die App erkannte die Differenz bei 27 von 27 Kopien und ließ alle aus dem Export. Die Ergebnisse beziehen sich auf diese Dateien. Der Textvergleich erfasst weder Bilder noch alle möglichen PDF-Layouts.
 
 ## Vergleich mit der KoSIT-Testsuite
 

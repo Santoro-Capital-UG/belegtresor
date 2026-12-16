@@ -13,6 +13,7 @@
 - [Konditionen](https://belegtresor.com/pricing.md) für die kostenlose Vorschau und den kostenpflichtigen Export mit BelegTresor Pro.
 
 - [Dublettenbeispiel](https://belegtresor.com/?demo=1&fall=dublette) zeigt dieselbe synthetische Rechnung als PDF und XML. Die lokale Stapelprüfung hält beide bei gleichem Verkäufernamen, gleicher Rechnungsnummer und gleichem Datum zurück. Es gibt keinen Abgleich mit früheren Buchungen.
+- [Anzahlung und Rundung vergleichen](https://belegtresor.com/?demo=1&fall=anzahlung). Im Beispiel enthält der Buchungsvorschlag 1.190,00 € brutto. Abzüglich 200,00 € Anzahlung und mit −0,02 € Rundung bleiben 989,98 € offen. [Aufschlüsselung und Musterdatei](https://belegtresor.com/xrechnung-datev-extf-700#anzahlung).
 - [Prüfumfang und Testdaten](https://belegtresor.com/xrechnung-datev-extf-700#testdaten). Die automatischen Vorschläge gelten für ein Kalenderjahr je Stapel. Sonderbelege und erweiterte XRechnungsprofile bitte manuell prüfen.
 
 ## Seiten

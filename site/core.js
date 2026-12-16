@@ -4,7 +4,7 @@
  * Node.js 20+, and Cloudflare Workers.
  */
 
-export const ENGINE_VERSION = '2.2.0';
+export const ENGINE_VERSION = '2.3.0';
 
 // Ed25519 SubjectPublicKeyInfo (SPKI) Base64 — paired with offline signing key
 export const LICENSE_PUBLIC_KEY_SPKI_B64 =
@@ -476,18 +476,59 @@ function decodePdfHexString(hexRaw) {
   return decodeWin1252Bytes(bytes);
 }
 
+// Join a detached amount only for a simple, unrotated pair of adjacent
+// text objects on the same baseline in the same page stream. Reading the
+// next string without coordinates can attach a price from a different row.
+function joinInvoiceAmountCells(lines, cells) {
+  const title = /^(?:zu zahlen|zahlbetrag|fälliger betrag|restbetrag|gesamtbetrag|bruttosumme|bruttobetrag|rechnungsbetrag|endbetrag|amount due|balance due|grand total|total ttc|net [aà] payer|total [aà] payer)\s*:?\s*$/iu;
+  const money = /^(?:EUR\s*|€\s*)?[+−-]?\s*[\d., ]{1,27}[.,]\d{2}(?:\s*(?:EUR|€))?$/i;
+  // Reject ambiguous rows. Bin by point so that even a large PDF cannot
+  // trigger a full scan for every label.
+  const rows = new Map();
+  for (const cell of cells) {
+    if (!cell) continue;
+    const k = Math.round(cell.y);
+    const row = rows.get(k) || [];
+    if (row.length < 25) row.push(cell);
+    rows.set(k, row);
+  }
+  const combined = [];
+  for (let i=0; i<lines.length; i++) {
+    const a=cells[i], b=cells[i+1];
+    if (a && b && title.test(lines[i]) && money.test(lines[i+1]) &&
+        Math.abs(a.y - b.y) <= 0.25 && Math.max(a.size, b.size) <= 1.5 * Math.min(a.size, b.size) &&
+        b.x - a.x >= 2.5 * a.size && b.x - a.x <= 28 * a.size) {
+      const row = rows.get(Math.round(a.y));
+      if (row.length <= 24 && row.includes(b) &&
+          !row.some(c => c !== a && c !== b && (c.x >= a.x || money.test(c.text) || title.test(c.text)))) {
+        combined.push(lines[i]+' '+lines[i+1]);
+        i++;
+        continue;
+      }
+    }
+    combined.push(lines[i]);
+  }
+  return combined;
+}
+
 /**
  * Extract human-visible text lines from a decoded PDF content stream
  * supporting Tj, TJ (with kerning spacing), ', ", and Td/TD/Tm/T-star/ET line boundaries.
  */
 export function extractTextFromPdfContentStream(contentStr) {
-  const lines = [];
-  let currentLine = '';
+  const lines = [], cells = [];
+  let currentLine = '', position = null;
+  let transformed = false, size = 0, mode = 0, rise = 0;
+  const stack = [];
 
   const flushLine = () => {
     const trimmed = currentLine.replace(/\s+/g, ' ').trim();
-    if (trimmed) lines.push(trimmed);
+    if (trimmed) {
+      lines.push(trimmed);
+      cells.push(position ? {...position, text:trimmed} : null);
+    }
     currentLine = '';
+    position = null;
   };
 
   let i = 0;
@@ -557,6 +598,8 @@ export function extractTextFromPdfContentStream(contentStr) {
       i++;
       while (i < len && contentStr[i] > ' ' && !'()<>[]/%'.includes(contentStr[i])) i++;
     }
+    // Ignore unmatched delimiters, e.g. bytes in an inline image.
+    if (i === start) { i++; continue; }
     const word = contentStr.slice(start, i);
     if (/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(word)) {
       tokens.push({ type: 'num', value: Number(word) });
@@ -570,8 +613,21 @@ export function extractTextFromPdfContentStream(contentStr) {
   let lastY = null;
   for (let t = 0; t < tokens.length; t++) {
     const tok = tokens[t];
+    if (tok.type === 'op') {
+      const arg = tokens[t-1]?.type === 'num' ? tokens[t-1].value : null;
+      if (tok.value === 'q') stack.push([transformed, size, mode, rise]);
+      if (tok.value === 'Q' && stack.length) [transformed, size, mode, rise] = stack.pop();
+      if (tok.value === 'cm') {
+        const unit = [1, 0, 0, 1, 0, 0];
+        if (!unit.every((v,n) => tokens[t-6+n]?.value === v)) transformed = true;
+      }
+      if (tok.value === 'Tf') size = arg || 0;
+      if (tok.value === 'Tr') mode = arg;
+      if (tok.value === 'Ts') rise = arg;
+    }
     if (tok.type === 'op' && tok.value === 'BT') {
       inText = true;
+      position = null;
       lastY = null;
       continue;
     }
@@ -586,6 +642,7 @@ export function extractTextFromPdfContentStream(contentStr) {
       flushLine();
     } else if (tok.type === 'op' && (tok.value === 'Td' || tok.value === 'TD')) {
       const ty = tokens[t - 1]?.type === 'num' ? tokens[t - 1].value : 0;
+      position = null;
       if (Math.abs(ty) > 1) flushLine();
       else if (currentLine && !currentLine.endsWith(' ')) currentLine += ' ';
     } else if (tok.type === 'op' && tok.value === 'Tm') {
@@ -596,13 +653,20 @@ export function extractTextFromPdfContentStream(contentStr) {
         currentLine += ' ';
       }
       if (ty !== null) lastY = ty;
+      const matrix = tokens.slice(t-6, t).map(v => v.type === 'num' ? v.value : NaN);
+      const [a, b, c, d, x, y] = matrix;
+      position = !currentLine && !transformed && mode === 0 && rise === 0 && size >= 4 && size <= 30 &&
+        a === 1 && b === 0 && c === 0 && d === 1 && Number.isFinite(x) && Number.isFinite(y)
+        ? {x, y, size} : null;
     } else if (tok.type === 'op' && (tok.value === 'Tj' || tok.value === "'" || tok.value === '"')) {
       if (tok.value === "'" || tok.value === '"') flushLine();
       const prev = tokens[t - 1];
+      if (mode === 3 || mode === 7) continue;
       if (prev && prev.type === 'str') {
         currentLine += prev.value;
       }
     } else if (tok.type === 'op' && tok.value === 'TJ') {
+      if (mode === 3 || mode === 7) continue;
       // Walk backwards to matching '['
       let k = t - 1;
       if (tokens[k]?.type === ']') {
@@ -621,7 +685,7 @@ export function extractTextFromPdfContentStream(contentStr) {
     }
   }
   flushLine();
-  return lines;
+  return joinInvoiceAmountCells(lines, cells);
 }
 
 const IBAN_COUNTRY_LENGTHS = {
@@ -670,22 +734,33 @@ export function extractVisibleInvoiceFacts(visibleLines) {
 
   // 2. Visible Monetary Amounts
   const amounts = [];
-  const totalKeywords = /(gesamtbetrag|rechnungsbetrag|brutto|endbetrag|gesamtsumme|\btotal\b)/i;
-  const subKeywords = /(netto|mwst|\bust\b|steuer|pos\.|zwischensumme|subtotal)/i;
-  const amountRegex = /(?:(?:EUR|€)\s*)?(\d{1,3}(?:\.\d{3})+,\d{2}|\d{1,3}(?:,\d{3})+\.\d{2}|\d+[,\.]\d{2})(?!\d|[.,]\d)(?:\s*(?:€|EUR\b))?/g;
+  // Match standalone total fields, never item prices, tax lines or totals
+  // of allowances. A due amount (BT-115) can differ from gross (BT-112).
+  const totalKeywords = /(?:^|[^\p{L}0-9_])(?:gesamtbetrag|rechnungsbetrag|brutto(?:summe|betrag|gesamtbetrag)?|endbetrag|gesamtsumme|total)(?![\p{L}0-9_])/iu;
+  const dueKeywords = /(?:^|[^\p{L}0-9_])(?:zahlbetrag|zu zahlen|amount due|fälliger betrag|restbetrag|balance due|(?:net|total|montant) [aà] payer)(?![\p{L}0-9_])/iu;
+  const subKeywords = /(?:gesamtbetrag|gesamtsumme|total)\s+(?:der|aller|von|of|for)\s+(?!rechnung\b)|netto|mwst|\bust\b|steuer|\b(?:tva|ht|vat|tax|pos|unit|discount|charges?|allowances?|subtotal)\b|zwischensumme|teilsumme|brutto[ -]?preis|einzelpreis|zuschl[äa]g|abschl[äa]g|rabatt|nachl[äa]s|vorauszahl|anzahlung|bereits (?:ge|be)zahlt|position(?:en|s)?\b/iu;
+  const amountRegex = /(?:EUR\b\s*|€\s*)?((?:[−+-]\s*)?(?:\d{1,3}(?:\.\d{3})+,\d{2}|\d{1,3}(?:,\d{3})+\.\d{2}|\d{1,3}(?: \d{3})+[,.]\d{2}|\d+[,.]\d{2}))(?!\d|[.,]\d)(?:\s*(?:€|EUR\b))?/gi;
 
-  for (const line of visibleLines) {
+  for (const rawLine of visibleLines) {
+    const line = rawLine.replace(/[\s\u2007\u202f]+/g, ' ').trim();
     const hasCurrency = /€|\bEUR\b/i.test(line);
-    const hasSubLabel = subKeywords.test(line);
-    const isDue = /zahlbetrag|zu zahlen|amount due|fälliger betrag|restbetrag|balance due/i.test(line);
-    const hasTotalLabel = isDue || (totalKeywords.test(line) && !hasSubLabel);
+    const hasSubLabel = subKeywords.test(line.replace(/\binkl\.?\s+(?:Umsatzsteuer|MwSt\.?|USt\.?)\b/gi, ''));
+    const isDue = dueKeywords.test(line);
+    const hasTotalLabel = !hasSubLabel && (isDue || totalKeywords.test(line));
     if (!hasCurrency && !hasTotalLabel) continue;
+    if (/\b(?:USD|CHF|GBP|NOK|SEK|PLN|DKK|JPY|CAD|AUD)\b|[$£¥]/i.test(line)) continue;
 
     let m;
     while ((m = amountRegex.exec(line)) !== null) {
-      if (/[\d.,−-]$/.test(line.slice(0, m.index)) || /[−-]\s*$/.test(line.slice(0, m.index))) continue;
-      const val = parseAmountToken(m[1]);
-      if (!Number.isFinite(val) || val <= 0) continue;
+      const prefix = line.slice(0, m.index);
+      const suffix = line.slice(amountRegex.lastIndex);
+      if (/[\d.,/−+-]$/.test(prefix) || /[−+(-]\s*$/.test(prefix) || /^\s*[−)-]/.test(suffix)) continue;
+      if (/^\s*%/.test(suffix)) continue;
+      if (/\d $/.test(prefix) && !/(?:\d{1,2}[./]\d{1,2}[./]\d{2,4}|\d{4}-\d{2}-\d{2}) $/.test(prefix)) continue;
+      const token = m[1].trim().replace(/ /g, '');
+      const abs = parseAmountToken(token.replace(/^[−+-]/, ''));
+      const val = /^[−-]/.test(token) ? -abs : abs;
+      if (!Number.isFinite(val)) continue;
       let score = 0;
       if (hasTotalLabel) score += 100;
       if (hasCurrency) score += 20;
@@ -713,12 +788,11 @@ export function extractVisibleInvoiceFacts(visibleLines) {
 
   // 3. Visible Invoice IDs
   const invoiceIds = [];
-  const invIdRegex = /(?:Rechnungsnummer|Rechnungs-?Nr\.?|Rechnung\s*Nr\.?|Invoice\s*(?:No\.?|Number)|Beleg-?Nr\.?)\s*[:#]?\s*([A-Z0-9][A-Z0-9\-/._]{2,35})/gi;
+  // Do not match the tail of Ursprungsbeleg-Nr. or a reference to
+  // a previous invoice. A prefix of a longer ID cannot establish an ID.
+  const invIdRegex = /(?:^|[|;]\s*)(?:(?:Rechnungsnummer|Rechnungs?-?Nr\.?|Rechnung\s+Nr\.?|Invoice\s*(?:No\.?|Number)|Beleg-?Nr\.?)|[\p{L}-]*(?:rechnung|rechnungskorrektur|gutschrift)(?: [\p{L}-]{1,24}){0,3}(?: \([^()]{1,58}\))? \(\d{3}\)\s+\d{2}\.\d{2}\.\d{4}\s+Nr\.)(?:\s*[:#]\s*|\s+)([\p{L}\d][\p{L}\d/._-]{0,69})(?=\s|$|[|;,])/giu;
   for (const line of visibleLines) {
-    let m;
-    while ((m = invIdRegex.exec(line)) !== null) {
-      invoiceIds.push(m[1].trim());
-    }
+    for (const match of line.trim().replace(/\s+/g,' ').matchAll(invIdRegex)) invoiceIds.push(match[1]);
   }
 
   // 4. Visible VAT IDs
@@ -1811,7 +1885,15 @@ export function runTrojanerCheck(pdfInfo, invoice) {
   // 1. Compare IBAN
   const xmlIban = (invoice.payment.iban || '').replace(/\s+/g, '').toUpperCase();
   const pdfIbans = vf.visibleIbans || [];
-  if (xmlIban && pdfIbans.length > 0) {
+  if (pdfIbans.length > 1 || invoice.payment.ibans?.length > 1) {
+    const banks = invoice.payment.ibans?.length ? invoice.payment.ibans : xmlIban ? [xmlIban] : [];
+    const formatBanks = items => items.length > 1 ? items.length + ' verschiedene IBANs' :
+      items.length ? formatIbanSpaced(items[0]) : 'Nicht erkannt';
+    comparisons.push({
+      key: 'iban', label: 'Zahlungs-IBAN nicht eindeutig',
+      pdfValue: formatBanks(pdfIbans), xmlValue: formatBanks(banks), match: null, severity: 'info',
+    });
+  } else if (xmlIban && pdfIbans.length > 0) {
     const ibanMatch = pdfIbans.includes(xmlIban);
     comparisons.push({
       key: 'iban',
@@ -1851,11 +1933,19 @@ export function runTrojanerCheck(pdfInfo, invoice) {
   for (const other of vf.visibleAmounts || []) {
     if (other.isLabeledTotal && primary?.isLabeledTotal && other.line !== primary.line) candidates.push(other);
   }
-  const multipleOnOneLine = (vf.visibleAmounts || []).some(t =>
-    t.isLabeledTotal && (vf.visibleAmounts || []).some(u => u.isLabeledTotal && u.line === t.line && !sameCents(u.value, t.value)));
   const amountFor = t => t?.amountKind === 'due' ? invoice.monetary.duePayable : invoice.monetary.grandTotal;
-  const ambiguous = multipleOnOneLine || candidates.some(t =>
-    candidates.some(other => t.amountKind === other.amountKind && !sameCents(t.value, other.value)));
+  const byLine = new Map(), byField = new Map();
+  let ambiguous = false;
+  for (const t of vf.visibleAmounts || []) {
+    if (!t.isLabeledTotal) continue;
+    if (byLine.has(t.line) && !sameCents(byLine.get(t.line), t.value)) ambiguous = true;
+    byLine.set(t.line, t.value);
+  }
+  for (const t of candidates) {
+    if (t.value < 0 && !(amountFor(t) < 0)) ambiguous = true;
+    if (byField.has(t.amountKind) && !sameCents(byField.get(t.amountKind), t.value)) ambiguous = true;
+    byField.set(t.amountKind, t.value);
+  }
   const pdfTotal = candidates.find(t => !sameCents(t.value, amountFor(t))) ||
     candidates.find(t => t.amountKind === 'due') || primary;
   const xmlTotal = amountFor(pdfTotal);
@@ -1894,28 +1984,52 @@ export function runTrojanerCheck(pdfInfo, invoice) {
     });
   }
 
+  // A matched gross amount cannot confirm the outstanding balance if the
+  // XML declares a deposit or a rounding difference and the PDF omits BT-115.
+  const due = invoice.monetary.duePayable;
+  const gross = invoice.monetary.grandTotal;
+  const missingDue = Number.isFinite(due) && Number.isFinite(gross) && !sameCents(due, gross)
+    && !candidates.some(candidate => candidate.amountKind === 'due');
+  if (missingDue) comparisons.push({
+    key: 'due', label: 'Zahlbetrag (BT-115)', match: null, severity: 'info',
+    pdfValue: 'Nicht erkannt', xmlValue: formatMoneyDE(due, invoice.currency),
+  });
+
   // 3. Compare Invoice Number
   if (invoice.id && vf.visibleText) {
-    const idInPdf = vf.visibleText.toUpperCase().includes(invoice.id.toUpperCase());
-    const pdfInvId = vf.visibleInvoiceIds?.[0] || (idInPdf ? invoice.id : 'Nicht erkannt');
-    const idMatch = idInPdf ? true : vf.visibleInvoiceIds?.length ? false : null;
+    const labels = [...new Set(vf.visibleInvoiceIds || [])];
+    const expected = invoice.id.trim().toUpperCase();
+    // Only fall back to a complete text cell, never to an arbitrary substring
+    // of a bank account, order reference, date or another invoice number.
+    const standalone = !labels.length && expected.length >= 3 && !/^\d+$/.test(expected)
+      ? vf.visibleLines?.find(l => l.trim().toUpperCase() === expected) : null;
+    const pdfInvId = labels.length > 1 ? 'Mehrere Rechnungsnummern' :
+      labels[0] || standalone?.trim() || 'Nicht erkannt';
+    const idMatch = labels.length === 1 || standalone ? pdfInvId.toUpperCase() === expected : null;
     comparisons.push({
       key: 'invoiceId',
       label: 'Rechnungsnummer',
-      pdfValue: idInPdf ? invoice.id : pdfInvId,
+      pdfValue: pdfInvId,
       xmlValue: invoice.id,
       match: idMatch,
       severity: idMatch === null ? 'info' : idMatch ? 'ok' : 'warning',
     });
-    if (idMatch === false) {
+    if (labels.length > 1) {
+      alerts.push({
+        code: 'PDF_INVOICE_ID_AMBIGUOUS', severity: 'warning',
+        title: 'Mehrere Rechnungsnummern im PDF-Text',
+        message: 'Die ausgelesenen Rechnungsnummern sind nicht eindeutig.',
+        fixHint: 'Prüfen Sie die Nummer im Original und im XML. Der Export lässt den Beleg aus.',
+      });
+    } else if (idMatch === false) {
       alerts.push({
         code: 'TROJANER_INVOICE_ID_MISMATCH',
         severity: 'warning',
         title: 'Abweichende Rechnungsnummer zwischen PDF und XML',
         pdfValue: pdfInvId,
         xmlValue: invoice.id,
-        message: `Sichtbare Rechnungsnummer (${pdfInvId}) stimmt nicht mit der XML-Rechnungsnummer (${invoice.id}) überein.`,
-        fixHint: 'Prüfen Sie, ob versehentlich ein falsches XML an ein anderes PDF angehängt wurde.',
+        message: `Im PDF-Text steht ${pdfInvId}. Im XML steht ${invoice.id}.`,
+        fixHint: 'Prüfen Sie, ob die eingebettete XML-Datei zur Rechnung gehört.',
       });
     }
   }
@@ -1940,17 +2054,20 @@ export function runTrojanerCheck(pdfInfo, invoice) {
         pdfValue: vf.visibleVatIds[0],
         xmlValue: xmlVat,
         message: `PDF zeigt USt-IdNr. ${vf.visibleVatIds[0]}, XML nennt ${xmlVat}.`,
-        fixHint: 'Steuerlich maßgeblich ist das XML — klären Sie die Abweichung vor Vorsteuerabzug.',
+        fixHint: 'Prüfen Sie, ob beide Nummern zum Verkäufer gehören. Klären Sie die Abweichung mit dem Absender.',
       });
     }
   }
 
   // Missing text in a scan is an unknown result. It cannot prove a match.
-  const incomplete = invoice.payment.ibans?.length > 1 || comparisons.some(c => c.match === null && (c.key === 'amount' || c.key === 'iban'));
+  const incomplete = missingDue || invoice.payment.ibans?.length > 1 || pdfIbans.length > 1 ||
+    comparisons.some(c => c.match === null && (c.key === 'amount' || c.key === 'iban'));
   if (incomplete) alerts.push({
     code: 'PDF_COMPARISON_INCOMPLETE', severity: 'warning',
     title: 'Zahlungsdaten nur teilweise lesbar',
-    message: 'Betrag oder IBAN lassen sich auf den beiden Ebenen nicht eindeutig vergleichen.',
+    message: missingDue
+      ? 'Im XML weicht der Zahlbetrag vom Brutto ab. Im PDF-Text ist kein eindeutiger Zahlbetrag erkennbar.'
+      : 'Betrag oder IBAN lassen sich auf den beiden Ebenen nicht eindeutig vergleichen.',
     fixHint: 'Bitte vergleichen Sie die Angaben direkt im Original. Der automatische Export lässt diesen Beleg aus.',
   });
   const hasCritical = alerts.some((a) => a.severity === 'critical');
@@ -2162,7 +2279,9 @@ function selectAccountsAndBu(rate, skr = '03', direction = 'incoming', customAcc
 export function datevExclusionReason(result, options = {}) {
   if (!result?.invoice || result.fatalError || result.validation?.valid !== true ||
       result.validation.errorCount > 0) return 'invalid';
-  if (result.trojanCheck?.incomplete) return 'unverified';
+  if (result.trojanCheck?.incomplete || result.trojanCheck?.alerts?.some(a =>
+      ['TROJANER_INVOICE_ID_MISMATCH','PDF_INVOICE_ID_AMBIGUOUS','TROJANER_VAT_ID_MISMATCH'].includes(a.code)))
+    return 'unverified';
   if (manualBookingReason(result.invoice)) return 'manual';
   if (result.status === 'TROJANER' || result.trojanCheck?.status === 'DANGER') {
     return options.includeUnsafe === true && result.status === 'TROJANER' ? null : 'mismatch';

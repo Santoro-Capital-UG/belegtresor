@@ -289,7 +289,10 @@ async function handleFileList(fileList) {
 }
 
 async function loadAllSamples({ compactDemo = false, scroll = true, exampleId = null, duplicate = false } = {}) {
-  const samples = (globalThis.BELEGTRESOR_SAMPLES || []).filter(s => !exampleId || s.id === exampleId);
+  const examples = globalThis.BELEGTRESOR_SAMPLES || [];
+  const samples = exampleId === 'prepayment'
+    ? [globalThis.BELEGTRESOR_PREPAYMENT].filter(Boolean)
+    : examples.filter(s => !exampleId || s.id === exampleId);
   if (!samples.length || state.busy) return;
   if (state.items.length && !state.hasSamples) {
     showBatchNote('Ihre Belege bleiben geöffnet. Für Beispiele bitte zuerst den Stapel leeren.');
@@ -336,7 +339,8 @@ function setDemoCompactMode(enabled) {
 
 function renderSampleButtons() {
   const container = document.getElementById('samplesGrid');
-  const samples = globalThis.BELEGTRESOR_SAMPLES || [];
+  const samples = [...(globalThis.BELEGTRESOR_SAMPLES || [])];
+  if (globalThis.BELEGTRESOR_PREPAYMENT) samples.push(globalThis.BELEGTRESOR_PREPAYMENT);
   if (!container) return;
 
   const shortLabels = {
@@ -401,21 +405,17 @@ function renderSampleButtons() {
 }
 
 // ============================================================================
-// Split-Screen Invoice Inspector ("Druck-PDF vs. XML-Wahrheit")
+// Split-Screen Invoice Inspector (PDF text and embedded XML)
 // ============================================================================
 
 function extractPdfDisplayMeta(item) {
   const vf = item.pdfInfo?.visibleFacts;
   const lines = vf?.visibleLines || [];
 
-  const findLineValue = (regex) => {
-    const line = lines.find((l) => regex.test(l));
-    return line || '';
-  };
-
-  // Extract visible line items / summary lines from PDF text (excluding header boilerplate)
-  const moneyLineRegex = /\d{1,3}(?:\.\d{3})*,\d{2}\s*(?:€|EUR)/;
-  const pdfAmountLines = lines.filter((l) => moneyLineRegex.test(l)).slice(0, 5);
+  // Keep the PDF pane grounded in extracted text. Detached amounts lack a
+  // caption and can be line prices or taxes. Do not assign them to a total.
+  const pdfAmountLines = [...new Set((vf?.visibleAmounts || [])
+    .filter(a => a.isLabeledTotal).map(a => a.line))].slice(0, 5);
 
   const tc = item.trojanCheck || { comparisons: [] };
   const byKey = (k) => tc.comparisons.find((c) => c.key === k) || null;
@@ -425,10 +425,15 @@ function extractPdfDisplayMeta(item) {
   const idComp = byKey('invoiceId');
   const vatComp = byKey('vatId');
 
-  const pdfSellerLine = lines[0] || 'Kein lesbarer PDF-Text';
-  const rawAddrLine = lines.find((l) => /\b\d{5}\s+[A-ZÄÖÜ]/.test(l)) || '';
-  const pdfAddressLine = rawAddrLine.replace(/\s*\|\s*USt-?IdNr\..*$/i, '').replace(/\s*\|\s*/g, ' · ').trim();
-  const pdfDateLine = findLineValue(/Datum|Rechnungsdatum/i);
+  const normalize = s => String(s || '').normalize('NFC').replace(/\s+/g,' ').trim().toUpperCase();
+  const seller = item.invoice.seller;
+  const name = normalize(seller.name);
+  const pdfSellerLine = (name && lines.find(l => normalize(l) === name)) ||
+    (lines.length ? 'Verkäufer im PDF-Text nicht eindeutig' : 'Kein lesbarer PDF-Text');
+  const address = [seller.street, seller.postcode, seller.city].map(normalize);
+  const rawAddrLine = address.every(Boolean) && lines.find(l => address.every(s => normalize(l).includes(s)));
+  const pdfAddressLine = (rawAddrLine || '').replace(/\s*\|\s*USt-?IdNr\..*$/i, '').replace(/\s*\|\s*/g, ' · ').trim();
+  const pdfDateLine = lines.map(l => l.match(/\bRechnungsdatum\s*:?\s*(?:\d{2}\.\d{2}\.\d{4}|\d{4}-\d{2}-\d{2})\b/i)?.[0]).find(Boolean);
 
   return {
     lines,
@@ -441,6 +446,11 @@ function extractPdfDisplayMeta(item) {
     idComp,
     vatComp,
   };
+}
+
+function displayXmlIbans(payment) {
+  const values = payment.ibans?.length ? payment.ibans : payment.iban ? [payment.iban] : [];
+  return values.length ? values.map(iban => formatIbanSpaced(iban)).join(' · ') : 'Keine IBAN angegeben';
 }
 
 function renderSplitScreenInspector(item) {
@@ -462,7 +472,7 @@ function renderSplitScreenInspector(item) {
       : tc.incomplete
         ? 'Abgleich der Zahlungsdaten unvollständig'
       : isWarn
-        ? 'Abweichung zwischen Druck-PDF und XML festgestellt'
+        ? 'Angaben im PDF und XML prüfen'
         : 'Die verglichenen Felder stimmen überein';
 
     const amountMismatch = amountComp?.match === false;
@@ -472,15 +482,19 @@ function renderSplitScreenInspector(item) {
     const tag = c => c?.match === true ? '✓ Identisch' : c?.match === false ? 'Abweichung' : 'Offen';
     const excluded = state.plan.reasons.get(item);
 
+    const amountLabel = amountComp?.match == null ? 'Betrag im PDF' :
+      amountComp.label.includes('BT-115') ? 'Zahlbetrag im PDF' : 'Bruttobetrag im PDF';
+    const fieldTone = (comparison, mismatch) =>
+      comparison?.match === true ? 'field-ok' : comparison?.match === false ? mismatch : '';
     const pdfAmountDisplay = amountComp?.pdfValue || 'Nicht erkannt';
     const xmlAmountDisplay = amountComp?.xmlValue || formatMoneyDE(inv.monetary.duePayable ?? inv.monetary.grandTotal, inv.currency);
     const pdfIbanDisplay = ibanComp?.pdfValue || 'Nicht erkannt';
-    const xmlIbanDisplay = ibanComp?.xmlValue || formatIbanSpaced(inv.payment.iban);
+    const xmlIbanDisplay = ibanComp?.xmlValue || displayXmlIbans(inv.payment);
     const pdfIdDisplay = idComp?.pdfValue || 'Nicht erkannt';
     const xmlIdDisplay = idComp?.xmlValue || inv.id || '—';
 
     return `
-      <section class="split-inspector-wrap ${toneClass}" aria-label="Split-Screen Vergleich: Druck-PDF vs. XML-Wahrheit">
+      <section class="split-inspector-wrap ${toneClass}" aria-label="Vergleich von PDF-Text und XML">
         <div class="split-verdict-bar">
           <div class="split-verdict-main">
             <span class="split-verdict-icon" aria-hidden="true">
@@ -536,7 +550,7 @@ function renderSplitScreenInspector(item) {
               ${
                 meta.pdfAmountLines.length > 0
                   ? `<div class="paper-lines" aria-label="Sichtbare Betragszeilen im PDF">
-                      <div class="paper-lines-label">Extrahierte Druck-Positionen (PDF-Textstrom)</div>
+                      <div class="paper-lines-label">Summenzeilen im PDF-Text</div>
                       <ul>
                         ${meta.pdfAmountLines.map((ln) => `<li>${esc(ln)}</li>`).join('')}
                       </ul>
@@ -544,17 +558,17 @@ function renderSplitScreenInspector(item) {
                   : ''
               }
 
-              <div class="compare-field ${amountMismatch ? 'field-pdf-ref' : 'field-ok'}">
+              <div class="compare-field ${fieldTone(amountComp, 'field-pdf-ref')}">
                 <div class="compare-field-top">
-                  <span class="compare-field-label">Ausgewiesener Gesamtbetrag (Druck)</span>
+                  <span class="compare-field-label">${esc(amountLabel)}</span>
                   <span class="compare-field-tag">${tag(amountComp)}</span>
                 </div>
                 <div class="compare-field-val num">${esc(pdfAmountDisplay)}</div>
               </div>
 
-              <div class="compare-field ${ibanMismatch ? 'field-pdf-ref' : 'field-ok'}">
+              <div class="compare-field ${fieldTone(ibanComp, 'field-pdf-ref')}">
                 <div class="compare-field-top">
-                  <span class="compare-field-label">Aufgedruckte Zahlungs-IBAN</span>
+                  <span class="compare-field-label">Zahlungs-IBAN im PDF</span>
                   <span class="compare-field-tag">${tag(ibanComp)}</span>
                 </div>
                 <div class="compare-field-val mono iban-val">${esc(pdfIbanDisplay)}</div>
@@ -607,7 +621,7 @@ function renderSplitScreenInspector(item) {
                 <div><span>Fällig (BT-9)</span><strong class="num">${esc(formatDateDE(inv.dueDate))}</strong></div>
               </div>
 
-              <div class="compare-field ${amountMismatch ? 'field-mismatch' : 'field-ok'}">
+              <div class="compare-field ${fieldTone(amountComp, 'field-mismatch')}">
                 <div class="compare-field-top">
                   <span class="compare-field-label">${esc(amountComp?.label || 'Betrag im XML')}</span>
                   ${
@@ -624,7 +638,7 @@ function renderSplitScreenInspector(item) {
                 }
               </div>
 
-              <div class="compare-field ${ibanMismatch ? 'field-mismatch' : 'field-ok'}">
+              <div class="compare-field ${fieldTone(ibanComp, 'field-mismatch')}">
                 <div class="compare-field-top">
                   <span class="compare-field-label">Zahlungs-IBAN (<span class="mono">BT-84</span>)</span>
                   ${
@@ -664,11 +678,10 @@ function renderSplitScreenInspector(item) {
                     (a) => `
                   <div class="issue-card ${a.severity === 'critical' ? 'error' : 'warning'}">
                     <div class="issue-head">
-                      <span class="issue-code">${esc(a.code)}</span>
                       <span class="issue-title">${esc(a.title)}</span>
                     </div>
                     <p class="issue-msg">${esc(a.message)}</p>
-                    <p class="issue-fix"><strong>Kanzlei-Sofortmaßnahme:</strong> ${esc(a.fixHint)}</p>
+                    <p class="issue-fix">${esc(a.fixHint)}</p>
                   </div>
                 `
                   )
@@ -678,16 +691,16 @@ function renderSplitScreenInspector(item) {
         }
 
         <details class="split-raw-details">
-          <summary>Vollständige Feld-Abgleichstabelle &amp; extrahierten PDF-Textstrom anzeigen (${tc.comparisons.length} Prüffelder · ${meta.lines.length} Textzeilen)</summary>
+          <summary>Alle verglichenen Felder und den PDF-Text anzeigen (${tc.comparisons.length} Prüffelder · ${meta.lines.length} Textzeilen)</summary>
           <div class="split-raw-inner">
             ${
               tc.comparisons.length > 0
-                ? `<div class="table-scroll" tabindex="0" role="region" aria-label="Feld-Abgleichstabelle PDF vs XML">
+                ? `<div class="table-scroll" tabindex="0" role="region" aria-label="Verglichene Felder in PDF und XML">
                     <table>
                       <thead>
                         <tr>
                           <th scope="col">Prüffeld</th>
-                          <th scope="col">Sichtbares Druck-PDF</th>
+                          <th scope="col">Ausgelesener PDF-Text</th>
                           <th scope="col">Steuerliches XML</th>
                           <th scope="col">Differenz / Status</th>
                         </tr>
@@ -804,7 +817,7 @@ function renderSplitScreenInspector(item) {
                   ibanCount === 1 ? '<span class="ok-pill">✓ Prüfsumme</span>' :
                   ibanCount > 1 ? `<span class="badge badge-warn">${ibanCount} IBANs</span>` : '<span>Keine Prüfung</span>'}
               </div>
-              <div class="compare-field-val mono iban-val">${inv.payment.iban ? esc(formatIbanSpaced(inv.payment.iban)) : 'Keine IBAN angegeben'}</div>
+              <div class="compare-field-val mono iban-val">${esc(displayXmlIbans(inv.payment))}</div>
             </div>
           </div>
         </div>
@@ -954,14 +967,20 @@ function renderGobdPrintSheet(item) {
                   <tr>
                     <th>Netto / Umsatzsteuer</th>
                     <td class="num">${esc(formatMoneyDE(inv.monetary.taxBasisTotal, inv.currency))} / ${esc(formatMoneyDE(inv.monetary.taxTotal, inv.currency))}</td>
-                    <th>Brutto / Zahlbetrag</th>
+                    <th>Brutto (BT-112)</th>
                     <td class="num"><strong>${esc(formatMoneyDE(inv.monetary.grandTotal, inv.currency))}</strong></td>
+                  </tr>
+                  <tr>
+                    <th>Bezahlt / Rundung</th>
+                    <td class="num">${esc(formatMoneyDE(inv.monetary.prepaidAmount, inv.currency))} / ${esc(formatMoneyDE(inv.monetary.roundingAmount, inv.currency))}</td>
+                    <th>Zahlbetrag (BT-115)</th>
+                    <td class="num"><strong>${esc(formatMoneyDE(inv.monetary.duePayable, inv.currency))}</strong></td>
                   </tr>
                   <tr>
                     <th>Verkäufer USt-IdNr.</th>
                     <td class="mono">${esc(inv.seller.vatId || '—')}</td>
                     <th>Zahlungs-IBAN (XML)</th>
-                    <td class="mono"><strong>${esc(formatIbanSpaced(inv.payment.iban))}</strong></td>
+                    <td class="mono"><strong>${esc(displayXmlIbans(inv.payment))}</strong></td>
                   </tr>
                 </tbody>
               </table>
@@ -977,7 +996,7 @@ function renderGobdPrintSheet(item) {
                 <thead>
                   <tr>
                     <th>Prüffeld</th>
-                    <th>Sichtbares Druck-PDF</th>
+                    <th>Ausgelesener PDF-Text</th>
                     <th>XML-Daten</th>
                     <th>Befund</th>
                   </tr>
@@ -986,7 +1005,7 @@ function renderGobdPrintSheet(item) {
                   ${tc.comparisons
                     .map(
                       (c) => `
-                    <tr class="${c.match ? '' : 'print-row-danger'}">
+                    <tr class="${c.match === false ? 'print-row-danger' : ''}">
                       <td><strong>${esc(c.label)}</strong></td>
                       <td class="mono">${esc(c.pdfValue)}</td>
                       <td class="mono"><strong>${esc(c.xmlValue)}</strong></td>
@@ -1223,6 +1242,33 @@ function renderInvoiceList() {
   });
 }
 
+function hasSettlementDetails(inv) {
+  const m = inv?.monetary;
+  return !!m && (!!m.prepaidAmount || !!m.roundingAmount || m.duePayable < 0 ||
+    (Number.isFinite(m.duePayable) && Number.isFinite(m.grandTotal) && m.duePayable !== m.grandTotal));
+}
+
+function renderSettlement(item) {
+  const inv = item.invoice;
+  if (!hasSettlementDetails(inv)) return '';
+  const m = inv.monetary;
+  const valid = item.validation?.valid && !state.plan.reasons.get(item);
+  const display = v => Number.isFinite(v) ? esc(formatMoneyDE(v, inv.currency)) : 'Fehlt';
+  const notice = m.duePayable < 0 ? 'Der Zahlbetrag ist negativ. Bitte Gutschrift oder Überzahlung am Original klären.' :
+    valid ? 'Der Buchungsvorschlag verwendet das Rechnungsbrutto. Bereits verbuchte Zahlungen getrennt abgleichen.' :
+    'Diese Werte stammen aus dem XML. Bitte prüfen Sie die Hinweise zum Beleg.';
+  return `<section class="settlement" aria-label="Brutto und Zahlbetrag im XML">
+    <h3>Vom Brutto zum Zahlbetrag</h3>
+    <dl>
+      <div><dt>Brutto · BT-112</dt><dd>${display(m.grandTotal)}</dd></div>
+      <div><dt>Bezahlt · BT-113</dt><dd>${display(m.prepaidAmount)}</dd></div>
+      <div><dt>Rundung · BT-114</dt><dd>${display(m.roundingAmount)}</dd></div>
+      <div><dt>Zahlbetrag · BT-115</dt><dd>${display(m.duePayable)}</dd></div>
+    </dl>
+    <p>${notice}</p>
+  </section>`;
+}
+
 function renderSelectedAudit() {
   const item = state.items[state.selectedIndex];
   const headerEl = document.getElementById('detailHeader');
@@ -1289,8 +1335,9 @@ function renderSelectedAudit() {
     </div>`;
   }
 
-  // 1. Flagship Interactive Split-Screen Inspector ("Druck-PDF vs. XML-Wahrheit")
+  // 1. Flagship Interactive Split-Screen Inspector (PDF text and embedded XML)
   if (item.invoice) {
+    html += renderSettlement(item);
     html += renderSplitScreenInspector(item);
   }
 
@@ -1489,8 +1536,10 @@ function renderDatevSection() {
   if (extf.skippedDuplicateCount) issues.push(`Dublettenverdacht · ${extf.skippedDuplicateCount} ausgeschlossen`);
   if (extf.skippedInvalidCount) issues.push('Fehlerhafte Belege ausgeschlossen: ' + extf.skippedInvalidCount);
   if (extf.skippedManualCount) issues.push('Manuell zu kontieren und ausgeschlossen: ' + extf.skippedManualCount);
-  if (extf.skippedUnverifiedCount) issues.push('Unvollständige Abgleiche ausgeschlossen: ' + extf.skippedUnverifiedCount);
+  if (extf.skippedUnverifiedCount) issues.push('Ungeklärte Abgleiche ausgeschlossen: ' + extf.skippedUnverifiedCount);
   if (extf.skippedTrojanerCount) issues.push('PDF/XML-Abweichungen ausgeschlossen: ' + extf.skippedTrojanerCount);
+  if (state.items.some(item => !state.plan.reasons.get(item) && hasSettlementDetails(item.invoice)))
+    issues.push('Bruttobeträge im Stapel. Abweichende Zahlbeträge am Beleg prüfen.');
   if (state.datevOptions.includeUnsafe) issues.push('Achtung, abweichende PDF/XML-Werte zugelassen');
   statsEl.textContent = (extf.rowCount === 1 ? '1 Buchungszeile' : extf.rowCount + ' Buchungszeilen') +
     ' · SKR' + state.datevOptions.skr + ' · ' + extf.columnCount + ' Spalten' +
@@ -1773,7 +1822,8 @@ async function init() {
   const params = new URLSearchParams(location.search);
   if (params.get('demo') === '1') {
     const duplicate = params.get('fall') === 'dublette';
-    await loadAllSamples({compactDemo:true, scroll:false, duplicate, exampleId:duplicate ? 'valid-zugferd' : null});
+    const exampleId = duplicate ? 'valid-zugferd' : params.get('fall') === 'anzahlung' ? 'prepayment' : null;
+    await loadAllSamples({compactDemo:true, scroll:false, duplicate, exampleId});
   }
 
   globalThis.__BT_LOADED = true;
