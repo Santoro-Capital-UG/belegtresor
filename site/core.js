@@ -2433,6 +2433,18 @@ export async function verifyLicenseKey(
     return { valid: false, reason: 'Lizenz-Payload ist kein gültiges JSON.' };
   }
 
+  // Public test credentials from early releases must not confer paid access.
+  // Match only those exact, signed payloads, never names, prefixes or purchase dates.
+  const retired = [
+    '55ee79db1d2cdafde0d6b1d9456fb13eb9202cacb699c9fe4454b11973f71a53',
+  ];
+  const fingerprint = new Uint8Array(await globalThis.crypto.subtle.digest(
+    'SHA-256', new TextEncoder().encode(payloadB64u)
+  ));
+  if (retired.includes(Array.from(fingerprint, octet => octet.toString(16).padStart(2, '0')).join(''))) {
+    return { valid: false, reason: 'Dieser öffentliche Testschlüssel ist keine Kauflizenz. Bitte aktivieren Sie Ihren Kauf.', payload: null };
+  }
+
   if (payload.plan !== 'pro') {
     return { valid: false, reason: 'Schlüssel enthält keine gültige Pro-Berechtigung.' };
   }

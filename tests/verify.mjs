@@ -8,6 +8,7 @@
  * WebCrypto Ed25519 offline license verification, and strict CSP integrity.
  */
 
+import {temporaryLicenses} from './temporary-licenses.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -29,9 +30,6 @@ const REPO_ROOT = path.resolve(__dirname, '..');
 const SITE_DIR = path.join(REPO_ROOT, 'site');
 const SAMPLES_DIR = path.join(SITE_DIR, 'samples');
 
-// Valid evaluation demo license key signed with the public Ed25519 key embedded in core.js
-const DEMO_LICENSE_KEY =
-  'BTPRO-eyJwbGFuIjoicHJvIiwiZWRpdGlvbiI6IkJlbGVnVHJlc29yIFBybyAoSmFocmVzbGl6ZW56KSIsImhvbGRlciI6IkVWQUxVQVRJT04tREVNTy0yMDI2IiwibGljZW5zZUlkIjoiQlQtMjAyNi1QUk8tREVNTzAxIiwiaXNzdWVkIjoiMjAyNi0xMi0wMSIsImV4cCI6IjIwMjctMTItMzEifQ.M-ONqfuOXpqmNXSBmN7fSaMDtuRM3eHUrMZnktHFXem7onMjauR4Xqa2-k0tmQ8QKTNG6N8cilCxenKm6nsDAA';
 
 let passedTests = 0;
 
@@ -242,29 +240,33 @@ with zipfile.ZipFile(sys.argv[1], 'r') as zf:
   }
 });
 
-await test('7. WebCrypto Ed25519 Offline License: akzeptiert echten Demo-Key & lehnt Manipulationen ab', async () => {
-  const validRes = await verifyLicenseKey(DEMO_LICENSE_KEY);
+await test('7. WebCrypto Ed25519 Offline License: prüft isolierte Testlizenz & lehnt manipulierte Keys ab', async () => {
+  const tmp=temporaryLicenses();
+  const keyData={demoLicenseKey:tmp.fixture('BTPRO',{plan:'pro',licenseId:'isolated-test',holder:'fixture',exp:'2099-12-31'})};
+  const verifyFixture=key=>verifyLicenseKey(key,tmp.derBase64);
+  assert.equal((await verifyLicenseKey(keyData.demoLicenseKey)).valid,false);
+  const validRes = await verifyFixture(keyData.demoLicenseKey);
   assert.equal(validRes.valid, true, `Valid demo key rejected: ${validRes.reason}`);
   assert.equal(validRes.payload.plan, 'pro');
-  assert.equal(validRes.payload.licenseId, 'BT-2026-PRO-DEMO01');
+  assert.equal(validRes.payload.licenseId, 'isolated-test');
 
   // Tamper 1 character in payload
-  const [prefixAndPayload, sig] = DEMO_LICENSE_KEY.split('.');
+  const [prefixAndPayload, sig] = keyData.demoLicenseKey.split('.');
   const flippedChar = prefixAndPayload.at(-1) === 'A' ? 'B' : 'A';
   const tamperedPayloadKey = `${prefixAndPayload.slice(0, -1)}${flippedChar}.${sig}`;
-  const badRes1 = await verifyLicenseKey(tamperedPayloadKey);
+  const badRes1 = await verifyFixture(tamperedPayloadKey);
   assert.equal(badRes1.valid, false, 'Tampered payload key MUST be rejected');
 
   // Tamper 1 character in middle of signature (actual cryptographic bit flip)
   const midFlip = sig[10] === 'A' ? 'B' : 'A';
   const tamperedSigKey = `${prefixAndPayload}.${sig.slice(0, 10)}${midFlip}${sig.slice(11)}`;
-  const badRes2 = await verifyLicenseKey(tamperedSigKey);
+  const badRes2 = await verifyFixture(tamperedSigKey);
   assert.equal(badRes2.valid, false, 'Tampered signature key MUST be rejected');
 
   // Tamper trailing padding bit in base64url signature (canonical check!)
   const flippedPad = sig.at(-1) === 'A' ? 'B' : 'A';
   const nonCanonicalSigKey = `${prefixAndPayload}.${sig.slice(0, -1)}${flippedPad}`;
-  const badRes3 = await verifyLicenseKey(nonCanonicalSigKey);
+  const badRes3 = await verifyFixture(nonCanonicalSigKey);
   assert.equal(badRes3.valid, false, 'Non-canonical malleable base64url signature MUST be rejected');
 });
 
