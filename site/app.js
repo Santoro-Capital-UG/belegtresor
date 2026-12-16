@@ -8,6 +8,7 @@ import {
   formatMoneyDE,
   generateDatevExtf,
   datevExclusionReason,
+  planDatevBatch,
   verifyLicenseKey,
 } from './core.js';
 
@@ -193,6 +194,7 @@ function updateLicenseUI() {
 // because another file in the user's selection happens to share its name.
 function resetExportOverride() {
   state.datevOptions.includeUnsafe = false;
+  delete state.datevOptions.calendarYear;
   document.getElementById('optIncludeUnsafe').checked = false;
 }
 
@@ -286,7 +288,7 @@ async function handleFileList(fileList) {
   }
 }
 
-async function loadAllSamples({ compactDemo = false, scroll = true, exampleId = null } = {}) {
+async function loadAllSamples({ compactDemo = false, scroll = true, exampleId = null, duplicate = false } = {}) {
   const samples = (globalThis.BELEGTRESOR_SAMPLES || []).filter(s => !exampleId || s.id === exampleId);
   if (!samples.length || state.busy) return;
   if (state.items.length && !state.hasSamples) {
@@ -303,7 +305,14 @@ async function loadAllSamples({ compactDemo = false, scroll = true, exampleId = 
       await ingestNamedBytes(sample.filename, base64ToBytes(sample.base64));
       state.datevOptions.rowOverrides[sample.filename] = {buchungstext:'MUSTER - nur zur Ansicht - nicht buchen'};
     }
+    if (duplicate) {
+      const attachment = state.items[0].pdfInfo.primaryXml;
+      const name = '01_rechnung_als_xml.xml';
+      await ingestNamedBytes(name, attachment.bytes);
+      state.datevOptions.rowOverrides[name] = {buchungstext:'MUSTER - nur zur Ansicht - nicht buchen'};
+    }
     state.selectedIndex = Math.max(0, state.items.findIndex(x => x.status === 'TROJANER'));
+    if (duplicate) state.selectedIndex = 1;
     if (compactDemo) setDemoCompactMode(true);
     renderAll();
     if (scroll && !compactDemo) document.getElementById('resultsAnchor')?.scrollIntoView({ block: 'start' });
@@ -363,6 +372,21 @@ function renderSampleButtons() {
       triggerBlobDownload(base64ToBytes(sample.base64), sample.filename, sample.mime);
     });
   });
+
+  const duplicate = document.createElement('button');
+  duplicate.className = 'sample-link';
+  duplicate.type = 'button';
+  duplicate.id = 'loadDuplicatesBtn';
+  duplicate.textContent = 'Doppelte Rechnung';
+  duplicate.addEventListener('click', async () => {
+    await loadAllSamples({compactDemo:true, scroll:false, exampleId:'valid-zugferd', duplicate:true});
+    if (state.hasSamples) window.scrollTo({top:0, behavior:'smooth'});
+  });
+  const separator = document.createElement('span');
+  separator.className = 'sample-sep';
+  separator.setAttribute('aria-hidden','true');
+  separator.textContent = '·';
+  container.append(separator, duplicate);
 
   const loadAllBtn = document.getElementById('loadAllSamplesBtn');
   if (loadAllBtn) {
@@ -431,7 +455,7 @@ function renderSplitScreenInspector(item) {
     const { amountComp, ibanComp, idComp, vatComp } = meta;
     const isDanger = tc.status === 'DANGER';
     const isWarn = tc.status === 'WARN';
-    const toneClass = isDanger ? 'tone-danger' : isWarn ? 'tone-warn' : 'tone-ok';
+    const toneClass = isDanger ? 'tone-danger' : isWarn || state.plan.reasons.get(item) ? 'tone-warn' : 'tone-ok';
 
     const verdictTitle = isDanger
       ? 'Zahlungsdaten in PDF und XML weichen ab'
@@ -446,7 +470,7 @@ function renderSplitScreenInspector(item) {
     const idMismatch = idComp?.match === false;
     const vatMismatch = vatComp?.match === false;
     const tag = c => c?.match === true ? '✓ Identisch' : c?.match === false ? 'Abweichung' : 'Offen';
-    const excluded = datevExclusionReason(item, state.datevOptions);
+    const excluded = state.plan.reasons.get(item);
 
     const pdfAmountDisplay = amountComp?.pdfValue || 'Nicht erkannt';
     const xmlAmountDisplay = amountComp?.xmlValue || formatMoneyDE(inv.monetary.duePayable ?? inv.monetary.grandTotal, inv.currency);
@@ -479,7 +503,7 @@ function renderSplitScreenInspector(item) {
             }
             ${
               excluded
-                ? '<span class="verdict-stamp stamp-danger">VOM EXPORT AUSGESCHLOSSEN</span>'
+                ? '<span class="verdict-stamp stamp-warn">AUSSERHALB DES STAPELS</span>'
                 : isDanger ? '<span class="verdict-stamp stamp-danger">AUSNAHME AKTIV</span>'
                 : '<span class="verdict-stamp stamp-ok">IM STAPEL</span>'
             }
@@ -552,7 +576,7 @@ function renderSplitScreenInspector(item) {
 
           <!-- CENTER CONNECTOR -->
           <div class="split-connector" aria-hidden="true">
-            <div class="connector-badge ${isDanger ? 'is-mismatch' : 'is-match'}">${isDanger ? '≠' : '='}</div>
+            <div class="connector-badge ${isDanger ? 'is-mismatch' : isWarn ? 'is-open' : 'is-match'}">${isDanger ? '≠' : isWarn ? '?' : '='}</div>
           </div>
 
           <!-- RIGHT PANE: BINDING XML TRUTH -->
@@ -703,12 +727,17 @@ function renderSplitScreenInspector(item) {
 
   // Pure XML XRechnung Split-Screen View (Commercial Preview vs. EN-16931 / KoSIT Compliance)
   const v = item.validation;
-  const hasIbanErr = v.errors.some((e) => e.code === 'IBAN-MOD97');
-  const hasSumErr = v.errors.some((e) => /^BR-CO-1[0345678]$/.test(e.code) || e.code === 'BT-BASIS');
+  const issues = [...v.errors, ...v.warnings];
+  const held = state.plan.reasons.get(item);
+  const manual = v.warnings.some(e => e.code === 'DATEV-MANUELL');
+  const ibanCheck = v.errors.find(e => ['IBAN-MOD97','BR-DE-23-a','BR-50'].includes(e.code));
+  const ibanCount = inv.payment.ibans?.length || 0;
+  const hasIbanErr = !!ibanCheck;
+  const hasSumErr = v.errors.some((e) => /^BR-CO-1[0345678]$/.test(e.code) || ['BT-BASIS','BT-STEUERBETRAG','BR-12','BR-16','BR-24'].includes(e.code));
   const hasLeitwegErr = v.errors.some((e) => e.code === 'BR-DE-15');
 
   return `
-    <section class="split-inspector-wrap ${v.valid ? 'tone-ok' : 'tone-warn'}" aria-label="XRechnung Beleg- & Regelinspektor">
+    <section class="split-inspector-wrap ${issues.length || held ? 'tone-warn' : 'tone-ok'}" aria-label="XRechnung Beleg- & Regelinspektor">
       <div class="split-verdict-bar">
         <div class="split-verdict-main">
           <span class="split-verdict-icon" aria-hidden="true">
@@ -716,14 +745,15 @@ function renderSplitScreenInspector(item) {
           </span>
           <div>
             <h3 class="split-verdict-title">
-              ${v.valid ? 'Keine Fehler in den geprüften Regeln' : `Im XML wurden ${v.errorCount} Regelfehler gefunden`}
+              ${!v.valid ? `Im XML gefunden · ${v.errorCount} Fehler` : manual ? 'Beleg bitte manuell kontieren' :
+                v.warningCount ? 'Hinweise vor der Übernahme prüfen' : 'Keine Fehler in den geprüften Regeln'}
             </h3>
-            <p class="split-verdict-sub">Reine XML-E-Rechnung (${esc(inv.syntax)}) ohne PDF-Sichtebene — visuelle Rechnungsaufbereitung links, Struktur- &amp; Rechenprüfung rechts.</p>
+            <p class="split-verdict-sub">${esc(inv.syntax)} · Belegart ${esc(inv.typeCode || 'fehlt')} · ${state.plan.reasons.get(item) ? 'Außerhalb des DATEV-Stapels' : 'In der DATEV-Vorschau'} · Auswahl von Regeln, keine vollständige Validierung.</p>
           </div>
         </div>
         <div class="split-verdict-pills">
-          <span class="verdict-stamp ${v.valid ? 'stamp-ok' : 'stamp-danger'}">
-            ${v.valid ? 'PLAUSIBEL' : `${v.errorCount} REGELFEHLER`}
+          <span class="verdict-stamp ${!v.valid ? 'stamp-danger' : v.warningCount || held ? 'stamp-warn' : 'stamp-ok'}">
+            ${!v.valid ? `${v.errorCount} REGELFEHLER` : held ? 'ZURÜCKGESTELLT' : v.warningCount ? `${v.warningCount} ${v.warningCount === 1 ? 'HINWEIS' : 'HINWEISE'}` : 'PLAUSIBEL'}
           </span>
         </div>
       </div>
@@ -733,7 +763,7 @@ function renderSplitScreenInspector(item) {
           <div class="split-pane-head">
             <div class="split-pane-title-group">
               <span class="pane-eyebrow">Visualisierte Belegansicht</span>
-              <strong class="pane-heading">Kaufmännische XRechnung-Vorschau</strong>
+              <strong class="pane-heading">Angaben aus der Rechnung</strong>
             </div>
             <span class="pane-tag">${esc(inv.syntax)}</span>
           </div>
@@ -750,10 +780,10 @@ function renderSplitScreenInspector(item) {
               </div>
             </div>
 
-            <div class="compare-field ${hasLeitwegErr ? 'field-mismatch' : 'field-ok'}">
+            <div class="compare-field ${hasLeitwegErr ? 'field-mismatch' : inv.buyerReference ? 'field-ok' : ''}">
               <div class="compare-field-top">
                 <span class="compare-field-label">Leitweg-ID / Käuferreferenz (<span class="mono">BT-10</span>)</span>
-                ${hasLeitwegErr ? '<span class="mismatch-pill">BR-DE-15 FEHLT</span>' : '<span class="ok-pill">✓ Vorhanden</span>'}
+                ${hasLeitwegErr ? '<span class="mismatch-pill">BR-DE-15 FEHLT</span>' : inv.buyerReference ? '<span class="ok-pill">✓ Vorhanden</span>' : ''}
               </div>
               <div class="compare-field-val mono">${esc(inv.buyerReference || 'Nicht angegeben')}</div>
             </div>
@@ -764,27 +794,29 @@ function renderSplitScreenInspector(item) {
                 ${hasSumErr ? '<span class="mismatch-pill">SUMMENFEHLER</span>' : '<span class="ok-pill">✓ Plausibel</span>'}
               </div>
               <div class="compare-field-val num">${esc(formatMoneyDE(inv.monetary.grandTotal, inv.currency))}</div>
-              <div class="compare-field-note">Netto ${esc(formatMoneyDE(inv.monetary.taxBasisTotal, inv.currency))} + MwSt ${esc(formatMoneyDE(inv.monetary.taxTotal, inv.currency))}</div>
+              <div class="compare-field-note">Netto ${esc(formatMoneyDE(inv.monetary.taxBasisTotal, inv.currency))} · MwSt ${inv.monetary.taxTotal === null ? 'nicht ausgewiesen' : esc(formatMoneyDE(inv.monetary.taxTotal, inv.currency))}</div>
             </div>
 
-            <div class="compare-field ${hasIbanErr ? 'field-mismatch' : 'field-ok'}">
+            <div class="compare-field ${hasIbanErr ? 'field-mismatch' : ibanCount === 1 ? 'field-ok' : ''}">
               <div class="compare-field-top">
                 <span class="compare-field-label">Zahlungs-IBAN (<span class="mono">BT-84</span>)</span>
-                ${hasIbanErr ? '<span class="mismatch-pill">IBAN-MOD97 UNGÜLTIG</span>' : '<span class="ok-pill">✓ ISO 7064 OK</span>'}
+                ${hasIbanErr ? `<span class="mismatch-pill">${esc(ibanCheck.code)} · prüfen</span>` :
+                  ibanCount === 1 ? '<span class="ok-pill">✓ Prüfsumme</span>' :
+                  ibanCount > 1 ? `<span class="badge badge-warn">${ibanCount} IBANs</span>` : '<span>Keine Prüfung</span>'}
               </div>
-              <div class="compare-field-val mono iban-val">${esc(formatIbanSpaced(inv.payment.iban))}</div>
+              <div class="compare-field-val mono iban-val">${inv.payment.iban ? esc(formatIbanSpaced(inv.payment.iban)) : 'Keine IBAN angegeben'}</div>
             </div>
           </div>
         </div>
 
         <div class="split-connector" aria-hidden="true">
-          <div class="connector-badge ${v.valid ? 'is-match' : 'is-mismatch'}">${v.valid ? '✓' : '!'}</div>
+          <div class="connector-badge ${!v.valid ? 'is-mismatch' : v.warningCount ? 'is-open' : 'is-match'}">${issues.length ? '!' : '✓'}</div>
         </div>
 
-        <div class="split-pane pane-xml ${v.valid ? 'pane-xml-ok' : 'pane-xml-danger'}">
+        <div class="split-pane pane-xml ${!v.valid ? 'pane-xml-danger' : v.warningCount ? '' : 'pane-xml-ok'}">
           <div class="split-pane-head">
             <div class="split-pane-title-group">
-              <span class="pane-eyebrow">Deterministische KoSIT / EN-16931 Prüfung</span>
+              <span class="pane-eyebrow">Ausgewählte Prüfregeln</span>
               <strong class="pane-heading">Regel- &amp; Rechenbefund</strong>
             </div>
             <span class="pane-tag mono">${v.passedCount} OK · ${v.errorCount} Fehler</span>
@@ -792,15 +824,16 @@ function renderSplitScreenInspector(item) {
 
           <div class="xml-truth-sheet">
             ${
-              v.errors.length === 0
-                ? `<div class="status-msg ok" style="margin:0;">Alle ${v.passedCount} EN-16931-, KoSIT-BR-DE- und IBAN-Prüfregeln wurden fehlerfrei bestanden.</div>`
+              issues.length === 0
+                ? `<div class="status-msg ok" style="margin:0;">${v.passedCount} Prüfungen bestanden. Prüfen Sie die Kontierung vor dem Import.</div>`
                 : `<div class="issue-list">
-                    ${v.errors
+                    ${issues
                       .map(
                         (e) => `
-                      <div class="issue-card error">
+                      <div class="issue-card ${e.severity}">
                         <div class="issue-head">
                           <span class="issue-code">${esc(e.code)}</span>
+                          <span class="badge ${e.severity === 'error' ? 'badge-danger' : 'badge-warn'}">${e.severity === 'error' ? 'Fehler' : 'Hinweis'}</span>
                           <span class="issue-title">${esc(e.title)}</span>
                         </div>
                         <p class="issue-msg">${esc(e.message)}</p>
@@ -833,7 +866,8 @@ function renderGobdPrintSheet(item) {
   const inv = item.invoice;
   const tc = item.trojanCheck || { status: 'N/A', alerts: [], comparisons: [], summary: '' };
   const v = item.validation || { valid: false, errorCount: 0, warningCount: 0, passedCount: 0, errors: [], warnings: [], passed: [] };
-  const extfSingle = generateDatevExtf([item], state.datevOptions);
+  const batchReason = state.plan.reasons.get(item);
+  const extfSingle = generateDatevExtf(batchReason ? [] : [item], state.datevOptions);
 
   const verdictLabel =
     item.status === 'TROJANER'
@@ -998,7 +1032,7 @@ function renderGobdPrintSheet(item) {
                     .join('')}
                 </tbody>
               </table>`
-            : `<p class="print-ok-note">Alle geprüften EN-16931-, KoSIT-BR-DE-, Summen- (BR-CO-14/15/16) und IBAN-ISO-7064-Prüfregeln sind erfüllt.</p>`
+            : `<p class="print-ok-note">In den ausgewählten Prüfungen sind keine Fehler aufgefallen. Eine vollständige Validierung steht aus.</p>`
         }
       </section>
 
@@ -1038,7 +1072,7 @@ function renderGobdPrintSheet(item) {
                     .join('')}
                 </tbody>
               </table>`
-            : `<p class="print-blocked-note">Beleg vom DATEV-Export ausgeschlossen. Bitte prüfen Sie die Hinweise.</p>`
+            : `<p class="print-blocked-note">Außerhalb des DATEV-Stapels. ${state.plan.duplicates.has(item) ? 'Mögliche Dublette im aktuellen Stapel.' : batchReason === 'period' ? 'Kalenderjahr nicht ausgewählt.' : 'Bitte prüfen Sie die Hinweise.'}</p>`
         }
       </section>
 
@@ -1104,6 +1138,11 @@ function renderAll() {
   if (state.selectedIndex >= state.items.length) state.selectedIndex = state.items.length - 1;
   if (state.selectedIndex < 0) state.selectedIndex = 0;
 
+  state.plan = planDatevBatch(state.items, state.datevOptions);
+  if (state.datevOptions.calendarYear && !state.plan.year) {
+    delete state.datevOptions.calendarYear;
+    state.plan = planDatevBatch(state.items, state.datevOptions);
+  }
   renderKpis();
   renderInvoiceList();
   renderSelectedAudit();
@@ -1112,15 +1151,15 @@ function renderAll() {
 
 function renderKpis() {
   const total = state.items.length;
-  const okCount = state.items.filter((i) => !datevExclusionReason(i)).length;
+  const okCount = state.plan.exportable.length;
   const trojanCount = state.items.filter((i) => i.trojanCheck?.status === 'DANGER').length;
   const errCount = state.items.reduce((sum, i) => sum + (i.validation?.errorCount || 0), 0);
   const totals = new Map();
-  for (const item of state.items) {
-    if (datevExclusionReason(item)) continue;
+  for (const item of state.plan.exportable) {
     const { monetary, currency } = item.invoice;
     const code = currency || 'EUR';
-    totals.set(code, (totals.get(code) || 0) + (monetary.grandTotal ?? monetary.duePayable ?? 0));
+    const sign = item.invoice.typeCode === '381' ? -1 : 1;
+    totals.set(code, (totals.get(code) || 0) + sign * monetary.grandTotal);
   }
   const safeVolume = Array.from(totals, ([code, total]) => formatMoneyDE(total, code)).join(' · ') || '–';
 
@@ -1130,7 +1169,7 @@ function renderKpis() {
       <div class="kpi-value">${total}</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">Plausible Belege</div>
+      <div class="kpi-label">Belege im Stapel</div>
       <div class="kpi-value" style="color: var(--ok)">${okCount}</div>
     </div>
     <div class="kpi-card ${trojanCount > 0 ? 'kpi-danger' : ''}">
@@ -1142,7 +1181,7 @@ function renderKpis() {
       <div class="kpi-value" style="color: ${errCount > 0 ? 'var(--warn)' : 'var(--ok)'}">${errCount}</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">Summe ohne Fehler und Abweichungen</div>
+      <div class="kpi-label">Brutto im Stapel</div>
       <div class="kpi-value">${esc(safeVolume)}</div>
     </div>
   `;
@@ -1161,7 +1200,9 @@ function renderInvoiceList() {
           <button type="button" class="invoice-item ${item.status === 'TROJANER' ? 'invoice-item-trojan' : ''}" data-select-idx="${idx}" aria-current="${idx === state.selectedIndex ? 'true' : 'false'}">
             <div class="invoice-item-row">
               <span class="invoice-name" title="${esc(item.fileName)}">${esc(item.fileName)}</span>
-              ${statusBadgeHtml(item.status)}
+              ${state.plan.duplicates.has(item) ? '<span class="badge badge-warn">Dublettenverdacht</span>' :
+                state.plan.reasons.get(item) === 'period' ? `<span class="badge badge-info">${esc(item.invoice.issueDate.slice(0,4))}</span>` :
+                statusBadgeHtml(item.status)}
             </div>
             <div class="invoice-meta">
               <span>${esc(seller)}</span>
@@ -1233,6 +1274,20 @@ function renderSelectedAudit() {
   });
 
   let html = '';
+  const group = state.plan.duplicates.get(item);
+  if (group) {
+    const other = group[(group.indexOf(item) + 1) % group.length];
+    html += `<div class="batch-notice" role="status">
+      <strong>Mögliche Dublette · ${group.length} Dateien</strong>
+      <span>Verkäufername, Rechnungsnummer und Datum stimmen überein. Alle betroffenen Dateien bleiben außerhalb des Stapels. Vergleichen Sie die Originale und entfernen Sie überzählige Kopien aus der Liste.</span>
+      <button class="btn btn-sm" type="button" id="compareDuplicateBtn">Vergleichen mit ${esc(other.fileName)}</button>
+    </div>`;
+  } else if (state.plan.reasons.get(item) === 'period') {
+    html += `<div class="batch-notice">
+      <strong>Beleg aus ${esc(item.invoice.issueDate.slice(0,4))} · außerhalb des aktuellen Stapels</strong>
+      <button class="btn btn-sm" type="button" id="goToPeriodBtn">Kalenderjahr auswählen</button>
+    </div>`;
+  }
 
   // 1. Flagship Interactive Split-Screen Inspector ("Druck-PDF vs. XML-Wahrheit")
   if (item.invoice) {
@@ -1278,11 +1333,11 @@ function renderSelectedAudit() {
 
   // 3. EN-16931 & KoSIT BR-DE / BR-CO Rule Summary (compact for hybrid PDFs, full list for errors/passed)
   const v = item.validation;
-  const alreadyShowedXmlErrors = !item.pdfInfo?.isPdf && item.invoice && v.errors.length > 0;
-  if (!alreadyShowedXmlErrors) {
+  const xmlSummaryVisible = !item.pdfInfo?.isPdf && item.invoice;
+  if (!xmlSummaryVisible) {
     html += `<h3 class="detail-subhead">Ausgewählte BR-DE- und BR-CO-Regeln</h3>`;
     if (v.errors.length === 0 && v.warnings.length === 0) {
-      html += `<div class="status-msg ok">Alle ${v.passedCount} deterministischen EN-16931-, KoSIT-BR-DE- und IBAN-Modulo-97-Prüfungen bestanden.</div>`;
+      html += `<div class="status-msg ok">${v.passedCount} Prüfungen bestanden. Das Ergebnis gilt für die hier gezeigten Regeln.</div>`;
     } else {
       html += `<div class="issue-list">`;
       for (const issue of [...v.errors, ...v.warnings]) {
@@ -1306,7 +1361,7 @@ function renderSelectedAudit() {
   if (v.passed.length > 0) {
     html += `
       <details class="detail-disclosure">
-        <summary>✓ ${v.passed.length} bestandene EN-16931 &amp; KoSIT Prüfregeln anzeigen</summary>
+        <summary>✓ ${v.passed.length} bestandene Prüfungen anzeigen</summary>
         <ul class="passed-rules-list">
           ${v.passed.map((p) => `<li><strong class="mono">${esc(p.code)}</strong>: ${esc(p.title)}</li>`).join('')}
         </ul>
@@ -1340,7 +1395,7 @@ function renderSelectedAudit() {
                   <td>${esc(l.name)}</td>
                   <td class="num">${esc(l.quantity)}</td>
                   <td class="num">${esc(formatMoneyDE(l.unitPrice, item.invoice.currency))}</td>
-                  <td class="num">${esc(l.taxRate)} %</td>
+                  <td class="num">${l.taxRate === null ? '—' : `${esc(l.taxRate)} %`}</td>
                   <td class="num"><strong>${esc(formatMoneyDE(l.lineTotal, item.invoice.currency))}</strong></td>
                 </tr>
               `
@@ -1354,6 +1409,18 @@ function renderSelectedAudit() {
   }
 
   bodyEl.innerHTML = html;
+  document.getElementById('compareDuplicateBtn')?.addEventListener('click', () => {
+    const next = group[(group.indexOf(item) + 1) % group.length];
+    state.selectedIndex = state.items.indexOf(next);
+    renderInvoiceList();
+    renderSelectedAudit();
+    document.getElementById('compareDuplicateBtn')?.focus({preventScroll:true});
+  });
+  document.getElementById('goToPeriodBtn')?.addEventListener('click', () => {
+    const select = document.getElementById('optCalendarYear');
+    select.focus();
+    select.scrollIntoView({block:'center'});
+  });
   renderGobdPrintSheet(item);
 }
 
@@ -1413,6 +1480,13 @@ function renderDatevSection() {
 
   const allBlocked = extf.rowCount === 0;
   const issues = [];
+  const periodChooser = document.getElementById('periodChooser');
+  periodChooser.hidden = extf.years.length < 2;
+  const period = document.getElementById('optCalendarYear');
+  period.replaceChildren(new Option('Kalenderjahr wählen', ''), ...extf.years.map(y => new Option(y, y)));
+  period.value = extf.year;
+  if (extf.skippedPeriodCount) issues.push(extf.year ? `Andere Jahre · ${extf.skippedPeriodCount}` : 'Bitte ein Kalenderjahr auswählen');
+  if (extf.skippedDuplicateCount) issues.push(`Dublettenverdacht · ${extf.skippedDuplicateCount} ausgeschlossen`);
   if (extf.skippedInvalidCount) issues.push('Fehlerhafte Belege ausgeschlossen: ' + extf.skippedInvalidCount);
   if (extf.skippedManualCount) issues.push('Manuell zu kontieren und ausgeschlossen: ' + extf.skippedManualCount);
   if (extf.skippedUnverifiedCount) issues.push('Unvollständige Abgleiche ausgeschlossen: ' + extf.skippedUnverifiedCount);
@@ -1429,7 +1503,11 @@ function renderDatevSection() {
 
   if (rowsToShow.length === 0) {
     previewBody.innerHTML =
-      '<tr><td colspan="9" style="text-align:center; color:var(--text-muted); padding:18px;">Keine Buchungszeile für den Export. Prüfen Sie die markierten Belege und laden Sie die korrigierten Dateien neu.</td></tr>';
+      `<tr><td colspan="9" style="text-align:center; color:var(--text-muted); padding:18px;">${
+        extf.skippedPeriodCount ? 'Wählen Sie ein Kalenderjahr für diesen Export.' :
+        extf.skippedDuplicateCount ? 'Vergleichen Sie die markierten Belege und entfernen Sie überzählige Kopien aus der Liste.' :
+        'Keine Buchungszeile für den Export. Prüfen Sie die Hinweise zu den markierten Belegen.'
+      }</td></tr>`;
   } else {
     previewBody.innerHTML =
       rowsToShow
@@ -1607,7 +1685,7 @@ async function init() {
       if (key === 'includeUnsafe' && el.checked &&
           !window.confirm('PDF und XML weichen ab. Haben Sie die abweichenden Werte geprüft und möchten Sie diese Belege trotzdem in diesen Stapel aufnehmen?')) el.checked = false;
       state.datevOptions[key] = isCheckbox ? el.checked : el.value;
-      if (key === 'includeUnsafe' && state.items.length) renderSelectedAudit();
+      if (key === 'includeUnsafe' && state.items.length) return renderAll();
       renderDatevSection();
     });
   };
@@ -1617,6 +1695,10 @@ async function init() {
   bindOption('optDirection', 'direction');
   bindOption('optAccount', 'defaultAccount');
   bindOption('optIncludeUnsafe', 'includeUnsafe', true);
+  document.getElementById('optCalendarYear').addEventListener('change', event => {
+    state.datevOptions.calendarYear = event.target.value;
+    renderAll();
+  });
 
   // Export Buttons (Pro-gated with instant Ed25519 unlock dialog)
   document.getElementById('downloadExtfBtn').addEventListener('click', () => {
@@ -1687,10 +1769,11 @@ async function init() {
 
   await restoreSavedLicense();
 
-  // ?demo=1 Query Support: Automatically load all 3 sample invoices & select ZUGFeRD-Trojaner (#2)
+  // The optional duplicate example opens two representations of the same invoice.
   const params = new URLSearchParams(location.search);
   if (params.get('demo') === '1') {
-    await loadAllSamples({ compactDemo: true, scroll: false });
+    const duplicate = params.get('fall') === 'dublette';
+    await loadAllSamples({compactDemo:true, scroll:false, duplicate, exampleId:duplicate ? 'valid-zugferd' : null});
   }
 
   globalThis.__BT_LOADED = true;

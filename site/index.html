@@ -294,6 +294,11 @@
         </div>
 
         <div class="panel-body">
+          <div class="batch-period field" id="periodChooser" hidden>
+            <label for="optCalendarYear">Kalenderjahr des Stapels</label>
+            <select id="optCalendarYear" aria-describedby="periodHint"></select>
+            <span id="periodHint">Wählen Sie für jeden Export ein Jahr. Die Kopfzeile setzt den 1. Januar als Beginn des Wirtschaftsjahrs voraus.</span>
+          </div>
           <!-- Collapsible DATEV Parameter Drawer (closed by default for calm workspace) -->
           <details class="datev-settings-drawer" id="datevSettingsDrawer">
             <summary id="datevSettingsSummary">DATEV-Parameter anpassen (SKR03 · Berater 1001 · Mandant 1)</summary>

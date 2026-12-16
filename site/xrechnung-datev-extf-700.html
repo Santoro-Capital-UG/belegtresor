@@ -139,8 +139,20 @@
     <article class="guide-card">
       <h2>Ihre eigenen Rechnungen vorbereiten</h2>
       <p>Wählen Sie ZUGFeRD-PDFs oder XML-Dateien im Browser aus. BelegTresor prüft ausgewählte Felder und Rechenregeln. Für die vollständige XRechnungsvalidierung gibt es den <a href="https://github.com/itplr-kosit/validator-configuration-xrechnung" target="_blank" rel="noopener noreferrer">KoSIT-Validator</a>.</p>
-      <p>Die automatische Kontierung deckt positive EUR-Beträge in der Umsatzsteuerkategorie S mit 7 oder 19 Prozent ab. Für andere Fälle zeigt die App einen Hinweis zur manuellen Bearbeitung. Eine fehlende Steueraufteilung verhindert den Export des betroffenen Belegs.</p>
+      <p>Vorschläge gibt es für Rechnungen (380) und Gutschriften (381) mit positiven Eurobeträgen, Steuerkategorie S und 7 oder 19 Prozent. Bei Korrekturrechnungen (384), Gutschriftverfahren (389) und erweiterten XRechnungsprofilen ist die Buchung manuell zu prüfen.</p>
+      <p>Der Stapel beginnt am 1. Januar. Enthält die Auswahl mehrere Kalenderjahre, exportieren Sie jedes Jahr einzeln. Bei einem abweichenden Wirtschaftsjahr passt diese Voreinstellung nicht.</p>
       <p>Prüfen Sie Berater- und Mandantennummer, Belegdatum, Kontenrahmen und die vorgeschlagenen Konten mit Ihrer Buchhaltung. Im Muster sehen Sie nur Beispielwerte. Dateien und Vorschau bleiben auf Ihrem Gerät.</p>
+    </article>
+    <article class="guide-card">
+      <h2>Dieselbe Rechnung als PDF und XML erhalten?</h2>
+      <p>Wählen Sie beide Dateien gemeinsam aus. Bei gleichem Verkäufernamen, gleicher Rechnungsnummer und gleichem Datum bleiben beide aus dem Stapel. Identische Dateien liest die App nur einmal ein. Früher verbuchte Rechnungen kennt sie nicht.</p>
+      <p><a href="./?demo=1&amp;fall=dublette">Am Beispiel vergleichen</a> · Wechseln Sie zwischen PDF und XML. Entfernen Sie anschließend eine Kopie aus der Liste. Für die verbleibende Rechnung erscheint genau eine Buchungszeile. Die Dateien auf Ihrem Gerät bleiben erhalten.</p>
+    </article>
+    <article class="guide-card" id="testdaten">
+      <h2>Wie haben wir die Beträge geprüft?</h2>
+      <p>Wir haben alle 86 XML-Dateien der <a href="https://github.com/itplr-kosit/xrechnung-testsuite/releases/tag/v2026-08-31" target="_blank" rel="noopener noreferrer">KoSIT-Testsuite vom 31. August 2026</a> eingelesen. Jeweils neun Summenfelder stimmten mit einer zweiten Auswertung des XML überein. Dazu gehört auch die Unterscheidung zwischen einem fehlenden Betrag und null Euro.</p>
+      <p>Einzeln ergaben 44 Dateien Buchungsvorschläge. Für diese haben wir CSV-Beträge, Belegverweise und Originaldateien im ZIP geprüft. 41 weitere Dateien blieben zur manuellen Bearbeitung draußen. Bei einer Datei passte der Zahlbetrag nicht zu den Summen (BR-CO-16).</p>
+      <p>Dieser Test prüft die Datenübernahme. Der KoSIT-Validator prüft zusätzlich etwa Codelisten, die BelegTresor nicht abdeckt. <a href="https://github.com/Santoro-Capital-UG/belegtresor#vergleich-mit-der-kosit-testsuite" target="_blank" rel="noopener noreferrer">Test selbst wiederholen</a></p>
     </article>
     <section class="cta-box">
       <h3>Passt die Vorschau zu Ihrer Buchhaltung?</h3>

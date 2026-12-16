@@ -16,11 +16,17 @@ Das ZIP enthält synthetische Daten, eine EXTF-700-CSV mit 125 Spalten, eine Zuo
 
 Bei einem lesbaren ZUGFeRD-Beleg können Sie mit **XML speichern** den entpackten Anhang als eigene Datei sichern. Der ursprüngliche Inhalt bleibt erhalten. Bei mehreren möglichen Rechnungs-XMLs ist die Zuordnung unklar. In diesem Fall bleiben Einzel-Download und DATEV-Export für den Beleg gesperrt. [Anleitung mit Beispiel](https://belegtresor.com/zugferd-xml-aus-pdf-extrahieren?utm_source=github_bt&utm_medium=readme)
 
+## Doppelte Buchungen im Stapel erkennen
+
+[Dieselbe Rechnung als PDF und XML öffnen](https://belegtresor.com/?demo=1&fall=dublette&utm_source=github_bt&utm_medium=readme). Bei gleichem Verkäufernamen, Rechnungsdatum und gleicher Rechnungsnummer hält BelegTresor alle betroffenen Dateien zurück. Vergleichen Sie die Belege und entfernen Sie überzählige Kopien aus der Liste. Sind beide Dokumente eigenständig, prüfen Sie sie getrennt. Der Abgleich kennt nur den geöffneten Stapel.
+
+Enthält der Stapel mehrere Kalenderjahre, wählen Sie das Jahr für jeden Export einzeln. Die Kopfzeile setzt ein Wirtschaftsjahr vom 1. Januar bis zum 31. Dezember voraus.
+
 ## Umfang und Grenzen
 
 - Der PDF-Vergleich benötigt eine auslesbare Textebene und eingebettete XML-Daten. Er kann weder die Echtheit des Belegs noch die Identität des Zahlungsempfängers bestätigen.
 - Die App prüft ausgewählte Pflichtfelder und Summen. Für eine vollständige XRechnungsprüfung gibt es den [KoSIT-Validator mit XRechnungskonfiguration](https://github.com/itplr-kosit/validator-configuration-xrechnung).
-- Die automatische Kontierung unterstützt positive EUR-Beträge der Kategorie S mit 7 oder 19 Prozent. Kontrollieren Sie Konten, Steuerzuordnung und Importkonfiguration.
+- Vorschläge gelten für Rechnungen (380) und Gutschriften (381) mit passenden positiven EUR-Beträgen der Kategorie S zu 7 oder 19 Prozent. Korrekturen (384), das Gutschriftverfahren (389), weitere Belegarten und erweiterte XRechnungsprofile müssen manuell beurteilt werden. Kontrollieren Sie Konten, Steuerzuordnung und Importkonfiguration.
 - Das Muster wurde mit den [DATEV-Musterdaten](https://developer.datev.de/de/file-formats/details/datev-format/sample-data) und dem [XML-Schema](https://developer.datev.de/de/file-formats/details/datev-xml-interface-online/xsdminusfiles) abgeglichen. Der Import in ein konkretes DATEV-System steht als eigener Test aus.
 
 [Kostenlose Vorschau und Pro-Export](site/pricing.md) · [Vorhandenen Kauf aktivieren](https://activate.belegtresor.com/activate?product=belegtresor-pro)
@@ -37,6 +43,26 @@ Die Tests benötigen Node.js 22.12 oder neuer und Python 3. Sie verwenden für d
 node tests/verify.mjs
 python3 -m http.server 8080 --bind 127.0.0.1 --directory site
 ```
+
+## Vergleich mit der KoSIT-Testsuite
+
+Laden Sie das ZIP der [KoSIT-Testsuite vom 31. August 2026](https://github.com/itplr-kosit/xrechnung-testsuite/releases/tag/v2026-08-31) neben die Projektdateien. Der Test prüft die SHA-256-Prüfsumme und arbeitet in einem temporären Verzeichnis. Verwenden Sie die Originaldatei ohne Umbenennen oder Entpacken.
+
+```sh
+python3 tests/verify-xrechnung.py xrechnung-3.0.2-testsuite-2026-08-31.zip
+```
+
+Der Test liest neun Betragsfelder pro Beleg unabhängig mit Python und Dezimalzahlen aus. Bei den 86 Fällen stimmten alle 774 Feldwerte einschließlich fehlender Einträge überein. 44 einzeln exportierbare Dateien durchliefen zusätzlich einen Vergleich von Bruttosumme, CSV, Belegverweis und Originaldatei im ZIP. 41 erforderten eine manuelle Kontierung, eine fiel bei BR-CO-16 auf. Mit beiden XML-Darstellungen im selben Stapel hielt die Dublettenprüfung alle 44 zurück.
+
+Optional lässt sich lokal mit Java, [KoSIT-Validator 1.6.3](https://github.com/itplr-kosit/validator/releases/tag/v1.6.3) und [XRechnung-Konfiguration vom 31. August 2026](https://github.com/itplr-kosit/validator-configuration-xrechnung/releases/tag/v2026-08-31) gegenprüfen.
+
+```sh
+python3 tests/verify-xrechnung.py xrechnung-3.0.2-testsuite-2026-08-31.zip \
+  --validator validator-1.6.3-standalone.jar \
+  --config xrechnung-3.0.2-validator-configuration-2026-08-31.zip
+```
+
+Vier Referenzberichte enthielten Fehlerhinweise. Einmal betraf dies BR-CO-16. Bei den übrigen drei ging es um Codelisten außerhalb des Prüfumfangs der App. Alle vier blieben außerhalb des automatischen Stapels. Diese Stichprobe belegt weder die vollständige EN-16931-Konformität noch einen Import in ein konkretes DATEV-System.
 
 [Lokale Demo](http://127.0.0.1:8080/?demo=1) · [Impressum und Datenschutz](https://belegtresor.com/impressum)
 

@@ -4,7 +4,7 @@
  * Node.js 20+, and Cloudflare Workers.
  */
 
-export const ENGINE_VERSION = '1.1.0';
+export const ENGINE_VERSION = '2.2.0';
 
 // Ed25519 SubjectPublicKeyInfo (SPKI) Base64 — paired with offline signing key
 export const LICENSE_PUBLIC_KEY_SPKI_B64 =
@@ -1138,6 +1138,8 @@ function normalizeIsoDate(raw) {
 
 function detectProfileLabel(profileId, syntax) {
   const p = (profileId || '').toLowerCase();
+  if (p.includes('extension:xrechnung')) return 'XRechnung Extension';
+  if (p.includes('xrechnung:cvd')) return 'XRechnung CVD';
   if (p.includes('xrechnung_3')) return 'XRechnung 3.0';
   if (p.includes('xrechnung_2')) return 'XRechnung 2.x';
   if (p.includes('xrechnung')) return 'XRechnung';
@@ -1146,6 +1148,30 @@ function detectProfileLabel(profileId, syntax) {
   if (p.includes('factur-x') || p.includes('zugferd')) return 'ZUGFeRD / Factur-X EN16931';
   if (p.includes('en16931')) return syntax === 'UBL' ? 'EN 16931 (UBL)' : 'EN 16931 (CII / ZUGFeRD)';
   return syntax === 'UBL' ? 'UBL Invoice' : 'CII Invoice';
+}
+
+// BT-110 may be followed or preceded by a second, accounting-currency VAT total.
+// Never sum different currencies or silently take the first unrelated total.
+function invoiceTaxTotal(nodes, currency, amountNode) {
+  const relevant = nodes.filter(node => amountNode(node)?.attrs.currencyID === currency);
+  const selected = relevant.length === 1 ? relevant[0] :
+    nodes.length === 1 && !amountNode(nodes[0])?.attrs.currencyID ? nodes[0] : null;
+  return { selected, value: selected ? xmlNum(amountNode(selected)) : null };
+}
+
+function paymentAccounts(nodes, syntax) {
+  const cii = syntax === 'CII';
+  const methods = nodes.map(node => {
+    const code = xmlText(node, [cii ? 'TypeCode' : 'PaymentMeansCode']);
+    const account = xmlChild(node, cii ? 'PayeePartyCreditorFinancialAccount' : 'PayeeFinancialAccount');
+    const id = xmlText(account, [cii ? 'IBANID' : 'ID']).replace(/\s+/g,'').toUpperCase();
+    // BT-84 can also be a national identifier for non-SEPA transfers.
+    const iban = cii || code === '58' || /^[A-Z]{2}\d{2}/.test(id) ? id : '';
+    const hasId = !!id || (cii && !!xmlText(account, ['ProprietaryID']));
+    return { code, iban, hasAccount: !!account, hasId };
+  });
+  const ibans = [...new Set(methods.map(m => m.iban).filter(Boolean))];
+  return { methods, ibans, iban: ibans[0] || '' };
 }
 
 export function parseEInvoiceXml(xmlString) {
@@ -1182,16 +1208,19 @@ export function parseEInvoiceXml(xmlString) {
     }
 
     const payMeans = xmlChild(settlement, 'SpecifiedTradeSettlementPaymentMeans');
-    const ibanRaw = xmlText(payMeans, ['PayeePartyCreditorFinancialAccount', 'IBANID']);
+    const accounts = paymentAccounts(xmlChildren(settlement, 'SpecifiedTradeSettlementPaymentMeans'), 'CII');
     const bic = xmlText(payMeans, ['PayeeSpecifiedCreditorFinancialInstitution', 'BICID']);
     const payTerms = xmlChild(settlement, 'SpecifiedTradePaymentTerms');
     const sumNode = xmlChild(settlement, 'SpecifiedTradeSettlementHeaderMonetarySummation');
 
+    const currency = xmlText(settlement, ['InvoiceCurrencyCode']);
+    const totals = xmlChildren(sumNode, 'TaxTotalAmount');
+    const tax = invoiceTaxTotal(totals, currency, n => n);
     const taxBreakdown = xmlChildren(settlement, 'ApplicableTradeTax').map((tax) => ({
       categoryCode: xmlText(tax, ['CategoryCode']),
       rate: xmlNum(tax, ['RateApplicablePercent']) ?? 0,
       basisAmount: xmlNum(tax, ['BasisAmount']) ?? 0,
-      calculatedAmount: xmlNum(tax, ['CalculatedAmount']) ?? 0,
+      calculatedAmount: xmlNum(tax, ['CalculatedAmount']),
     }));
 
     const lines = xmlChildren(tx, 'IncludedSupplyChainTradeLineItem').map((li) => {
@@ -1202,7 +1231,8 @@ export function parseEInvoiceXml(xmlString) {
         quantity: qtyNode ? Number(qtyNode.text.trim().replace(',', '.')) : 1,
         unitCode: qtyNode?.attrs?.unitCode || 'C62',
         unitPrice: xmlNum(li, ['SpecifiedLineTradeAgreement', 'NetPriceProductTradePrice', 'ChargeAmount']),
-        taxRate: xmlNum(li, ['SpecifiedLineTradeSettlement', 'ApplicableTradeTax', 'RateApplicablePercent']) ?? 0,
+        taxCategory: xmlText(li, ['SpecifiedLineTradeSettlement', 'ApplicableTradeTax', 'CategoryCode']),
+        taxRate: xmlNum(li, ['SpecifiedLineTradeSettlement', 'ApplicableTradeTax', 'RateApplicablePercent']),
         lineTotal: xmlNum(li, ['SpecifiedLineTradeSettlement', 'SpecifiedTradeSettlementLineMonetarySummation', 'LineTotalAmount']),
       };
     });
@@ -1214,11 +1244,16 @@ export function parseEInvoiceXml(xmlString) {
       profileLabel: detectProfileLabel(profileId, 'CII'),
       isXRechnung,
       id: xmlText(doc, ['ID']),
-      typeCode: xmlText(doc, ['TypeCode']) || '380',
+      typeCode: xmlText(doc, ['TypeCode']),
+      documentKind: root.localName,
+      hasTaxRepresentative: !!xmlChild(agreement, 'SellerTaxRepresentativeTradeParty'),
+      extraTaxCategories: xmlChildren(settlement, 'SpecifiedTradeAllowanceCharge')
+        .map(charge => xmlText(charge, ['CategoryTradeTax', 'CategoryCode'])),
+      taxTotalAbsent: totals.length === 0,
       issueDate: normalizeIsoDate(xmlText(doc, ['IssueDateTime', 'DateTimeString'])),
       dueDate: normalizeIsoDate(xmlText(payTerms, ['DueDateDateTime', 'DateTimeString'])),
       buyerReference: xmlText(agreement, ['BuyerReference']),
-      currency: xmlText(settlement, ['InvoiceCurrencyCode']),
+      currency,
       seller: {
         name: xmlText(sellerNode, ['Name']),
         vatId: sellerVatId,
@@ -1236,7 +1271,7 @@ export function parseEInvoiceXml(xmlString) {
         country: xmlText(buyerNode, ['PostalTradeAddress', 'CountryID']),
       },
       payment: {
-        iban: ibanRaw.replace(/\s+/g, '').toUpperCase(),
+        ...accounts,
         bic,
         meansCode: xmlText(payMeans, ['TypeCode']),
         terms: xmlText(payTerms, ['Description']),
@@ -1246,7 +1281,7 @@ export function parseEInvoiceXml(xmlString) {
         allowanceTotal: xmlNum(sumNode, ['AllowanceTotalAmount']) ?? 0,
         chargeTotal: xmlNum(sumNode, ['ChargeTotalAmount']) ?? 0,
         taxBasisTotal: xmlNum(sumNode, ['TaxBasisTotalAmount']),
-        taxTotal: xmlNum(sumNode, ['TaxTotalAmount']),
+        taxTotal: tax.value,
         grandTotal: xmlNum(sumNode, ['GrandTotalAmount']),
         prepaidAmount: xmlNum(sumNode, ['TotalPrepaidAmount']) ?? 0,
         roundingAmount: xmlNum(sumNode, ['RoundingAmount']) ?? 0,
@@ -1274,16 +1309,18 @@ export function parseEInvoiceXml(xmlString) {
     }
 
     const payMeans = xmlChild(root, 'PaymentMeans');
-    const ibanRaw = xmlText(payMeans, ['PayeeFinancialAccount', 'ID']);
+    const accounts = paymentAccounts(xmlChildren(root, 'PaymentMeans'), 'UBL');
     const bic = xmlText(payMeans, ['PayeeFinancialAccount', 'FinancialInstitutionBranch', 'ID']);
-    const taxTotalNode = xmlChild(root, 'TaxTotal');
+    const currency = xmlText(root, ['DocumentCurrencyCode']);
+    const tax = invoiceTaxTotal(xmlChildren(root, 'TaxTotal'), currency, n => xmlChild(n, 'TaxAmount'));
+    const taxTotalNode = tax.selected;
     const lmt = xmlChild(root, 'LegalMonetaryTotal');
 
     const taxBreakdown = xmlChildren(taxTotalNode, 'TaxSubtotal').map((sub) => ({
       categoryCode: xmlText(sub, ['TaxCategory', 'ID']),
       rate: xmlNum(sub, ['TaxCategory', 'Percent']) ?? 0,
       basisAmount: xmlNum(sub, ['TaxableAmount']) ?? 0,
-      calculatedAmount: xmlNum(sub, ['TaxAmount']) ?? 0,
+      calculatedAmount: xmlNum(sub, ['TaxAmount']),
     }));
 
     const lineTag = isCreditNote ? 'CreditNoteLine' : 'InvoiceLine';
@@ -1296,7 +1333,8 @@ export function parseEInvoiceXml(xmlString) {
         quantity: qtyNode ? Number(qtyNode.text.trim().replace(',', '.')) : 1,
         unitCode: qtyNode?.attrs?.unitCode || 'C62',
         unitPrice: xmlNum(li, ['Price', 'PriceAmount']),
-        taxRate: xmlNum(li, ['Item', 'ClassifiedTaxCategory', 'Percent']) ?? 0,
+        taxCategory: xmlText(li, ['Item', 'ClassifiedTaxCategory', 'ID']),
+        taxRate: xmlNum(li, ['Item', 'ClassifiedTaxCategory', 'Percent']),
         lineTotal: xmlNum(li, ['LineExtensionAmount']),
       };
     });
@@ -1308,13 +1346,15 @@ export function parseEInvoiceXml(xmlString) {
       profileLabel: detectProfileLabel(profileId, 'UBL'),
       isXRechnung,
       id: xmlText(root, ['ID']),
-      typeCode:
-        xmlText(root, [isCreditNote ? 'CreditNoteTypeCode' : 'InvoiceTypeCode']) ||
-        (isCreditNote ? '381' : '380'),
+      typeCode: xmlText(root, [isCreditNote ? 'CreditNoteTypeCode' : 'InvoiceTypeCode']),
+      documentKind: root.localName,
+      hasTaxRepresentative: !!xmlChild(root, 'TaxRepresentativeParty'),
+      extraTaxCategories: xmlChildren(root, 'AllowanceCharge')
+        .map(charge => xmlText(charge, ['TaxCategory', 'ID'])),
       issueDate: normalizeIsoDate(xmlText(root, ['IssueDate'])),
       dueDate: normalizeIsoDate(xmlText(root, ['DueDate'])),
       buyerReference: xmlText(root, ['BuyerReference']),
-      currency: xmlText(root, ['DocumentCurrencyCode']),
+      currency,
       seller: {
         name:
           xmlText(supplierParty, ['PartyLegalEntity', 'RegistrationName']) ||
@@ -1336,7 +1376,7 @@ export function parseEInvoiceXml(xmlString) {
         country: xmlText(customerParty, ['PostalAddress', 'Country', 'IdentificationCode']),
       },
       payment: {
-        iban: ibanRaw.replace(/\s+/g, '').toUpperCase(),
+        ...accounts,
         bic,
         meansCode: xmlText(payMeans, ['PaymentMeansCode']),
         terms: xmlText(root, ['PaymentTerms', 'Note']),
@@ -1346,7 +1386,7 @@ export function parseEInvoiceXml(xmlString) {
         allowanceTotal: xmlNum(lmt, ['AllowanceTotalAmount']) ?? 0,
         chargeTotal: xmlNum(lmt, ['ChargeTotalAmount']) ?? 0,
         taxBasisTotal: xmlNum(lmt, ['TaxExclusiveAmount']),
-        taxTotal: xmlNum(taxTotalNode, ['TaxAmount']),
+        taxTotal: tax.value,
         grandTotal: xmlNum(lmt, ['TaxInclusiveAmount']),
         prepaidAmount: xmlNum(lmt, ['PrepaidAmount']) ?? 0,
         roundingAmount: xmlNum(lmt, ['PayableRoundingAmount']) ?? 0,
@@ -1457,6 +1497,17 @@ export function validateInvoiceRules(inv) {
     addPass('BR-03', `Gültiges Rechnungsdatum (${inv.issueDate})`);
   }
 
+  if (!inv.typeCode) {
+    addError('BR-04', 'BT-3 Belegart', 'Belegart fehlt',
+      'Ohne Belegart ist das Vorzeichen der Buchung unklar.',
+      'Prüfen Sie TypeCode, InvoiceTypeCode oder CreditNoteTypeCode im Original.');
+  } else if (inv.syntax === 'UBL' && ['380','381'].includes(inv.typeCode) &&
+      (inv.documentKind === 'CreditNote') !== (inv.typeCode === '381')) {
+    addError('BT-BELEGART', 'BT-3 Belegart', 'Belegart passt nicht zur XML-Struktur',
+      'Rechnung und Rechnungskorrektur sind widersprüchlich gekennzeichnet.',
+      'Prüfen Sie das Wurzelelement und die Belegart gemeinsam.');
+  }
+
   // BR-05: Currency
   if (!inv.currency || !/^[A-Z]{3}$/.test(inv.currency)) {
     addError(
@@ -1496,29 +1547,28 @@ export function validateInvoiceRules(inv) {
     addPass('BR-07', `Käufer vorhanden (${inv.buyer.name})`);
   }
 
-  // Seller VAT ID / Tax Number (§14 UStG / BR-DE-16)
-  if (!inv.seller.vatId && !inv.seller.taxNumber) {
-    addError(
-      'BR-DE-16',
-      'BT-31 / BT-32 Steuer-ID',
-      'Fehlende USt-IdNr. oder Steuernummer',
-      'Weder USt-IdNr. (BT-31) noch Steuernummer (BT-32) des Verkäufers sind angegeben (§ 14 Abs. 4 UStG).',
-      'Tragen Sie mindestens die USt-IdNr. (z. B. DE123456789 mit schemeID="VA") ein.'
-    );
-  } else if (
-    inv.seller.vatId &&
-    inv.seller.country === 'DE' &&
-    !/^DE\d{9}$/.test(inv.seller.vatId.replace(/\s+/g, ''))
-  ) {
-    addWarn(
-      'BR-DE-16',
-      'BT-31 USt-IdNr.',
-      'Ungewöhnliches deutsches USt-IdNr.-Format',
-      `USt-IdNr. „${inv.seller.vatId}“ entspricht nicht dem Standardmuster DE + 9 Ziffern.`,
-      'Prüfen Sie die USt-IdNr. auf Tippfehler oder Leerzeichen.'
-    );
-  } else {
-    addPass('BR-DE-16', `Steueridentifikation vorhanden (${inv.seller.vatId || inv.seller.taxNumber})`);
+  // BR-DE-16 refers to VAT codes on lines, allowances and charges, not the
+  // shape of a German identifier. Code O alone does not trigger this rule.
+  const categories = [...inv.lines.map(l => l.taxCategory), ...(inv.extraTaxCategories || [])].filter(Boolean);
+  const requiresTaxId = (categories.length ? categories : inv.taxBreakdown.map(t => t.categoryCode))
+    .some(c => ['S','Z','E','AE','K','G','L','M'].includes(c));
+  if (inv.isXRechnung && requiresTaxId) {
+    if (inv.seller.vatId || inv.seller.taxNumber || inv.hasTaxRepresentative) {
+      addPass('BR-DE-16', 'Steuerkennung oder Steuervertretung vorhanden');
+    } else {
+      addError('BR-DE-16', 'BT-31, BT-32 oder BG-11', 'Steuerangaben fehlen',
+        'Für die angegebene Steuerkategorie fehlt eine Steuerkennung des Verkäufers oder die Steuervertretung.',
+        'Prüfen Sie USt-IdNr., Steuernummer oder die Angaben zur Steuervertretung im Original.');
+    }
+  } else if (!inv.isXRechnung && requiresTaxId && !inv.seller.vatId && !inv.seller.taxNumber && !inv.hasTaxRepresentative) {
+    addWarn('BT-STEUER-ID', 'Steuerangaben', 'Steuerangaben prüfen',
+      'Es wurde keine Steuerkennung oder Steuervertretung gefunden.',
+      'Prüfen Sie vor der Übernahme das Rechnungsprofil und die Angaben zum Verkäufer.');
+  }
+  if (/^DE/i.test(inv.seller.vatId) && !/^DE\d{9}$/.test(inv.seller.vatId.replace(/\s+/g, ''))) {
+    addWarn('UST-ID-FORMAT', 'BT-31 USt-IdNr.', 'Deutsches USt-IdNr.-Format prüfen',
+      'Die angegebene USt-IdNr. weicht vom Muster DE und neun Ziffern ab.',
+      'Prüfen Sie das Original. Der Formatcheck sagt nichts über die Registrierung aus.');
   }
 
   // BR-DE-15: BuyerReference / Leitweg-ID (mandatory for XRechnung)
@@ -1542,35 +1592,56 @@ export function validateInvoiceRules(inv) {
     );
   }
 
-  // IBAN Modulo-97 Check
-  if (inv.payment.iban) {
-    const ibanRes = validateIbanMod97(inv.payment.iban);
+  // Only a credit transfer (30/58) calls for BG-17 under BR-DE-23-a.
+  // A card or a collection via direct debit need not name a payee IBAN.
+  const methods = inv.payment.methods || [];
+  const transfer = method => ['30', '58'].includes(method.code);
+  if (inv.isXRechnung && methods.some(m => transfer(m) && !m.hasAccount)) {
+    addError('BR-DE-23-a', 'BG-17 Überweisung', 'Zahlungskonto für Überweisung fehlt',
+      'Für die angegebene Überweisungsart ist kein Empfängerkonto hinterlegt.',
+      'Prüfen Sie Zahlungsart und Kontodaten beim Rechnungssteller.');
+  }
+  if (methods.some(m => m.hasAccount && !m.hasId)) {
+    addError('BR-50', 'BT-84 Kontokennung', 'Kontokennung fehlt',
+      'Eine Kontoverbindung enthält keine lesbare Kennung.',
+      'Erfragen Sie die Kontoverbindung über einen bekannten Kontaktweg.');
+  }
+  if (methods.some(m => m.code === '58' && m.hasId && !m.iban)) {
+    addWarn('BT-SEPA', 'BT-84 Kontokennung', 'Keine lesbare SEPA-IBAN',
+      'Die Kontokennung lässt sich nicht als SEPA-IBAN prüfen.',
+      'Klären Sie die Zahlungsdaten direkt mit dem Absender.');
+  }
+  const ibans = inv.payment.ibans || (inv.payment.iban ? [inv.payment.iban] : []);
+  if (ibans.length > 1) {
+    addWarn('BT-KONTEN', 'BT-84 Kontokennung', 'Mehrere Empfängerkonten',
+      'Das XML enthält mehrere IBANs. Die Vorschau zeigt die erste. Die Prüfsumme wird für jede einzeln geprüft.',
+      'Gleichen Sie das vorgesehene Konto mit dem Absender ab. Eine gültige Prüfsumme bestätigt keinen Kontoinhaber.');
+  }
+  for (const iban of ibans) {
+    const ibanRes = validateIbanMod97(iban);
     if (!ibanRes.valid) {
-      addError(
-        'IBAN-MOD97',
-        'BT-84 Zahlungs-IBAN',
-        'Ungültige IBAN-Prüfsumme (ISO 13616)',
-        `Die im XML hinterlegte IBAN „${formatIbanSpaced(inv.payment.iban)}“ ist mathematisch ungültig: ${ibanRes.reason}`,
-        ibanRes.expectedCheckDigits
-          ? `Prüfen Sie die Bankverbindung auf Zahlendreher. Für diese Kontonummer wären die Prüfziffern „${ibanRes.expectedCheckDigits}“ mathematisch korrekt.`
-          : 'Korrigieren Sie die IBAN im Faktura-Stammdatensatz (22 Stellen für DE).'
-      );
+      addError('IBAN-MOD97', 'BT-84 Zahlungs-IBAN', 'Ungültige IBAN oder Prüfsumme',
+        `Die IBAN „${formatIbanSpaced(iban)}“ ist rechnerisch ungültig. ${ibanRes.reason}`,
+        (ibanRes.expectedCheckDigits ? `Rechnerischer Anfang bei unveränderten Kontodaten wäre ${ibanRes.expectedCheckDigits}. ` : '') +
+        'Ändern Sie die IBAN nicht selbst. Lassen Sie sich die vollständigen Zahlungsdaten über einen bekannten Kontaktweg bestätigen.');
     } else {
-      addPass('IBAN-MOD97', `IBAN Modulo-97 gültig (${formatIbanSpaced(inv.payment.iban)})`);
+      addPass('IBAN-MOD97', `IBAN Modulo-97 gültig (${formatIbanSpaced(iban)})`);
     }
-  } else {
-    addWarn(
-      'BR-DE-23',
-      'BT-84 Zahlungs-IBAN',
-      'Keine Bankverbindung (IBAN) im XML',
-      'Im XML ist keine Zahlungs-IBAN hinterlegt.',
-      'Für SEPA-Überweisungen (Zahlungsart 58) sollte BT-84 befüllt sein.'
-    );
   }
 
   // BR-CO-10: Sum of Line Net Amounts == LineTotalAmount
   const m = inv.monetary;
-  if (inv.lines.length > 0 && m.lineTotal !== null) {
+  if (!inv.lines.length) {
+    addError('BR-16', 'BG-25 Positionen', 'Keine Rechnungspositionen',
+      'Im XML fehlen auslesbare Rechnungspositionen.', 'Prüfen Sie die Positionen im Original.');
+  } else if (inv.lines.some(line => !Number.isFinite(line.lineTotal))) {
+    addError('BR-24', 'BT-131 Positionsnetto', 'Positionsbetrag fehlt',
+      'Mindestens eine Position hat keinen lesbaren Nettobetrag.', 'Prüfen Sie die Nettoangaben je Position.');
+  }
+  if (!Number.isFinite(m.lineTotal)) {
+    addError('BR-12', 'BT-106 Nettosumme', 'Summe der Positionen fehlt',
+      'Die Nettosumme aller Positionen fehlt oder ist keine Zahl.', 'Prüfen Sie die Gesamtsummen im Original.');
+  } else if (inv.lines.length && inv.lines.every(line => Number.isFinite(line.lineTotal))) {
     const sumLines = round2(inv.lines.reduce((acc, l) => acc + (l.lineTotal ?? 0), 0));
     if (!sameCents(sumLines, m.lineTotal)) {
       addError(
@@ -1607,13 +1678,18 @@ export function validateInvoiceRules(inv) {
       'Die Rechnung enthält keine auslesbare Steueraufschlüsselung.',
       'Prüfen Sie die Umsatzsteuergruppen in der Rechnung, auch bei steuerfreien Umsätzen.');
   } else {
+    if (inv.taxBreakdown.some(t => !Number.isFinite(t.calculatedAmount))) {
+      addError('BT-STEUERBETRAG', 'BT-117 Steuerbetrag', 'Steuerbetrag einer Kategorie fehlt',
+        'Mindestens eine Steuergruppe hat keinen lesbaren Steuerbetrag.',
+        'Prüfen Sie die Beträge der einzelnen Umsatzsteuergruppen.');
+    }
     const bases = inv.taxBreakdown.reduce((sum,t) => sum + t.basisAmount, 0);
     if (!sameCents(bases, m.taxBasisTotal)) {
       addError('BT-BASIS','BG-23 Steuerbemessungsgrundlagen','Die Steuergruppen ergeben nicht das Rechnungsnetto',
         'Die Summe der Bemessungsgrundlagen weicht vom angegebenen Nettobetrag ab.',
         'Prüfen Sie die einzelnen Steuergruppen, Zuschläge und Rabatte vor der Übernahme.');
     }
-    let taxOk = true;
+    let taxOk = inv.taxBreakdown.every(t => Number.isFinite(t.calculatedAmount));
     const sumTax = round2(inv.taxBreakdown.reduce((acc, t) => acc + t.calculatedAmount, 0));
     if (m.taxTotal !== null && !sameCents(sumTax, m.taxTotal)) {
       taxOk = false;
@@ -1629,7 +1705,7 @@ export function validateInvoiceRules(inv) {
       const expectedTax = round2((tb.basisAmount * tb.rate) / 100);
       // The Peppol BR-CO-17 test uses a strict +/-1 currency-unit tolerance.
       // Smaller differences still need review before posting a standard VAT rate.
-      if (tb.categoryCode === 'S' && Math.abs(Math.round(expectedTax * 100) - Math.round(tb.calculatedAmount * 100)) >= 100) {
+      if (tb.categoryCode === 'S' && Number.isFinite(tb.calculatedAmount) && Math.abs(Math.round(expectedTax * 100) - Math.round(tb.calculatedAmount * 100)) >= 100) {
         taxOk = false;
         addError(
           'BR-CO-17',
@@ -1640,13 +1716,19 @@ export function validateInvoiceRules(inv) {
         );
       }
     }
-    if (taxOk) {
+    if (taxOk && Number.isFinite(m.taxTotal)) {
       addPass('BR-CO-14', `Summe der Steuergruppen stimmt mit der Umsatzsteuer überein (${formatMoneyDE(sumTax, inv.currency)})`);
     }
   }
 
   // BR-CO-15: Netto + MwSt == Brutto (GrandTotal)
-  if (m.taxBasisTotal !== null && m.taxTotal !== null && m.grandTotal !== null) {
+  // EN16931 CII also permits identical net and gross without BT-110.
+  // Keep the original value null. The check is limited here to non-taxable
+  // (O) groups with explicitly zero amounts. They always stay out of DATEV.
+  if (inv.syntax === 'CII' && inv.taxTotalAbsent && sameCents(m.taxBasisTotal, m.grandTotal) &&
+      inv.taxBreakdown.length && inv.taxBreakdown.every(t => t.categoryCode === 'O' && t.calculatedAmount === 0)) {
+    addPass('BR-CO-15', 'Netto entspricht Brutto bei nicht steuerbaren Umsätzen ohne ausgewiesene Steuersumme');
+  } else if (m.taxBasisTotal !== null && m.taxTotal !== null && m.grandTotal !== null) {
     const expectedGrand = round2(m.taxBasisTotal + m.taxTotal);
     if (!sameCents(expectedGrand, m.grandTotal)) {
       addError(
@@ -1667,15 +1749,16 @@ export function validateInvoiceRules(inv) {
       'BR-CO-15',
       'BG-22 Gesamtsummen',
       'Unvollständige Summenfelder im XML',
-      'Mindestens eines der Pflicht-Summenfelder (Netto, MwSt, Brutto) fehlt.',
-      'Ergänzen Sie TaxBasisTotalAmount, TaxTotalAmount und GrandTotalAmount.'
+      'Netto, Steuer oder Brutto fehlen oder sind in der Rechnungswährung nicht eindeutig.',
+      'Prüfen Sie die Summen und die Währung der Steuerangabe im Original.'
     );
   }
 
-  if (requiresManualBooking(inv)) {
+  const manual = manualBookingReason(inv);
+  if (manual) {
     addWarn('DATEV-MANUELL', 'Kontierung', 'Manuelle Kontierung erforderlich',
-      'Steuergruppe, Währung oder Beträge passen nicht zur automatischen Kontierung. Prüfen Sie auch Centdifferenzen je Steuersatz. Der Beleg bleibt außerhalb des Stapels.',
-      'Buchen Sie diesen Fall gesondert. Die automatische Zuordnung unterstützt positive EUR-Beträge der Kategorie S mit 7 oder 19 Prozent.');
+      manual + ' Der Beleg bleibt außerhalb des DATEV-Stapels.',
+      'Prüfen Sie den Vorgang gesondert. Automatisch vorbelegt werden nur Rechnungen (380) und passende Gutschriften (381) mit positiven EUR-Beträgen, Kategorie S und 7 oder 19 Prozent.');
   }
   // BR-CO-16: BT-115 = BT-112 - BT-113 + BT-114.
   if (!Number.isFinite(m.duePayable)) {
@@ -1863,7 +1946,7 @@ export function runTrojanerCheck(pdfInfo, invoice) {
   }
 
   // Missing text in a scan is an unknown result. It cannot prove a match.
-  const incomplete = comparisons.some(c => c.match === null && (c.key === 'amount' || c.key === 'iban'));
+  const incomplete = invoice.payment.ibans?.length > 1 || comparisons.some(c => c.match === null && (c.key === 'amount' || c.key === 'iban'));
   if (incomplete) alerts.push({
     code: 'PDF_COMPARISON_INCOMPLETE', severity: 'warning',
     title: 'Zahlungsdaten nur teilweise lesbar',
@@ -2017,13 +2100,36 @@ function formatDatevDDMMYY(isoDate) {
   return '';
 }
 
-function requiresManualBooking(invoice) {
-  const groups = invoice.taxBreakdown;
-  return invoice.currency !== 'EUR' || !groups?.length ||
-    groups.some(g => g.categoryCode !== 'S' || ![7,19].includes(g.rate) ||
-      g.basisAmount <= 0 || !Number.isFinite(g.calculatedAmount) ||
+function manualBookingReason(invoice) {
+  const { typeCode, syntax, documentKind, taxBreakdown: groups } = invoice;
+  if (!['380', '381'].includes(typeCode) || (syntax === 'UBL' &&
+      (documentKind === 'CreditNote') !== (typeCode === '381'))) {
+    const label = ({ '384': 'Korrekturrechnung', '389': 'Gutschriftverfahren', '877': 'Bau-Schlussrechnung' })[typeCode];
+    return typeCode
+      ? `Belegart ${typeCode}${typeof label === 'string' ? ' (' + label + ')' : ''} erfordert eine eigene Buchungsentscheidung.`
+      : 'Die Belegart ist unbekannt.';
+  }
+  if (/kosit:(?:extension:xrechnung|xrechnung:cvd)/i.test(invoice.profileId)) {
+    return 'Dieses erweiterte XRechnungsprofil benötigt zusätzliche Prüfungen.';
+  }
+  if (invoice.currency !== 'EUR') return 'Die Rechnungswährung ist nicht EUR.';
+  if (!invoice.seller.vatId && !invoice.seller.taxNumber && !invoice.hasTaxRepresentative) {
+    return 'Steuerkennung und Steuervertretung sind ungeklärt.';
+  }
+  if (!groups?.length || groups.some(g => g.categoryCode !== 'S' || ![7,19].includes(g.rate))) {
+    return 'Die Steueraufteilung liegt außerhalb der unterstützten Standardfälle.';
+  }
+  if (invoice.lines.some(l => (l.taxCategory && l.taxCategory !== 'S') ||
+      (l.taxRate !== null && !groups.some(g => g.rate === l.taxRate))) ||
+      invoice.extraTaxCategories?.some(c => c !== 'S')) {
+    return 'Die Steuerangaben der Positionen, Rabatte oder Zuschläge passen nicht zur Steueraufteilung.';
+  }
+  if (groups.some(g => g.basisAmount <= 0 || !Number.isFinite(g.calculatedAmount) ||
       !sameCents(round2(g.basisAmount * g.rate / 100), g.calculatedAmount)) ||
-    !sameCents(groups.reduce((sum,g) => sum + g.basisAmount + g.calculatedAmount, 0), invoice.monetary.grandTotal);
+      !sameCents(groups.reduce((sum,g) => sum + g.basisAmount + g.calculatedAmount, 0), invoice.monetary.grandTotal)) {
+    return 'Bitte prüfen Sie Vorzeichen und Centdifferenzen je Steuersatz.';
+  }
+  return null;
 }
 
 function selectAccountsAndBu(rate, skr = '03', direction = 'incoming', customAccount = null) {
@@ -2057,11 +2163,57 @@ export function datevExclusionReason(result, options = {}) {
   if (!result?.invoice || result.fatalError || result.validation?.valid !== true ||
       result.validation.errorCount > 0) return 'invalid';
   if (result.trojanCheck?.incomplete) return 'unverified';
-  if (requiresManualBooking(result.invoice)) return 'manual';
+  if (manualBookingReason(result.invoice)) return 'manual';
   if (result.status === 'TROJANER' || result.trojanCheck?.status === 'DANGER') {
     return options.includeUnsafe === true && result.status === 'TROJANER' ? null : 'mismatch';
   }
   return result.status === 'PASS' || result.status === 'WARN' ? null : 'invalid';
+}
+
+// Different containers can contain the very same invoice, e.g. a PDF and
+// the XML separately. Never let file order select the winner. The comparison
+// is batch-local and intentionally does not store a purchase history.
+export function planDatevBatch(audits, options = {}) {
+  const norm = text => String(text ?? '').normalize('NFKC').trim().replace(/\s+/g,' ').toUpperCase();
+  const reasons = new Map(), groups = new Map(), duplicates = new Map(), periods = new Set();
+  for (const audit of audits) {
+    reasons.set(audit, datevExclusionReason(audit, options));
+    const inv = audit?.invoice;
+    if (!inv?.seller?.name || !inv.id || !validIsoDate(inv.issueDate)) continue;
+    const key = JSON.stringify([norm(inv.seller.name), norm(inv.id), inv.issueDate]);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(audit);
+  }
+  for (const group of groups.values()) {
+    if (group.length > 1) {
+      for (const audit of group) {
+        duplicates.set(audit, group);
+        // Keep the original error for an invalid or otherwise excluded copy.
+        if (!reasons.get(audit)) reasons.set(audit, 'duplicate');
+      }
+    }
+  }
+  // The CSV header is based on one calendar year and each row stores only DDMM.
+  for (const audit of audits) {
+    if (!reasons.get(audit)) periods.add(audit.invoice.issueDate.slice(0, 4));
+  }
+  const years = [...periods].sort();
+  const requested = String(options.calendarYear || '');
+  const year = requested ? (periods.has(requested) ? requested : '') : years.length === 1 ? years[0] : '';
+  const exportable = [];
+  for (const audit of audits) {
+    if (reasons.get(audit)) continue;
+    if (audit.invoice.issueDate.slice(0,4) !== year) reasons.set(audit, 'period');
+    else exportable.push(audit);
+  }
+  const count = code => audits.filter(audit => reasons.get(audit) === code).length;
+  return { exportable, reasons, duplicates, years, year,
+    counts: {
+      skippedTrojanerCount: count('mismatch'), skippedInvalidCount: count('invalid'),
+      skippedManualCount: count('manual'), skippedUnverifiedCount: count('unverified'),
+      skippedDuplicateCount: count('duplicate'), skippedPeriodCount: count('period'),
+    },
+  };
 }
 
 export function generateDatevExtf(auditResults, options = {}) {
@@ -2069,7 +2221,7 @@ export function generateDatevExtf(auditResults, options = {}) {
   const beraterNr = String(options.beraterNr || '1001').replace(/\D/g, '') || '1001';
   const mandantenNr = String(options.mandantenNr || '1').replace(/\D/g, '') || '1';
   const direction = options.direction === 'outgoing' ? 'outgoing' : 'incoming';
-  const exportable = auditResults.filter((r) => !datevExclusionReason(r, options));
+  const { exportable, counts, years, year } = planDatevBatch(auditResults, options);
 
   const now = new Date();
   const pad = (n, w = 2) => String(n).padStart(w, '0');
@@ -2219,10 +2371,9 @@ export function generateDatevExtf(auditResults, options = {}) {
     headerFieldsCount: metaHeader.length,
     columnCount: DATEV_EXTF_COLUMNS.length,
     rowCount: dataLines.length,
-    skippedTrojanerCount: auditResults.filter((r) => datevExclusionReason(r, options) === 'mismatch').length,
-    skippedInvalidCount: auditResults.filter((r) => datevExclusionReason(r, options) === 'invalid').length,
-    skippedManualCount: auditResults.filter(r => datevExclusionReason(r, options) === 'manual').length,
-    skippedUnverifiedCount: auditResults.filter((r) => datevExclusionReason(r, options) === 'unverified').length,
+    ...counts,
+    years,
+    year,
     previewRows: entries.slice(0, 3),
     entries,
   };
@@ -2365,22 +2516,25 @@ function sanitizeZipFilename(name, idx) {
 }
 
 export function buildDatevBelegpaketZip(auditResults, rawFilesByName, options = {}) {
-  const exportable = auditResults.filter((r) => !datevExclusionReason(r, options));
+  const { exportable } = planDatevBatch(auditResults, options);
   if (!exportable.length) throw new Error('Keine exportfähigen Belege für das Belegpaket.');
   const extf = generateDatevExtf(auditResults, options);
   const nowIso = new Date().toISOString().slice(0, 19);
 
   const zipEntries = [];
-  const usedNames = new Set(['document.xml', 'EXTF_Buchungsstapel.csv']);
+  const usedNames = new Set(['document.xml', 'extf_buchungsstapel.csv']);
+  if (new Set(auditResults.map(a => a.fileName)).size !== auditResults.length) {
+    throw new Error('Dateinamen müssen für das Belegpaket eindeutig sein.');
+  }
   const docXmlBlocks = [];
 
   for (let i = 0; i < exportable.length; i++) {
     const res = exportable[i];
     let safeName = sanitizeZipFilename(res.fileName, i);
-    while (usedNames.has(safeName)) {
+    while (usedNames.has(safeName.toLowerCase())) {
       safeName = `${i + 1}_${safeName}`;
     }
-    usedNames.add(safeName);
+    usedNames.add(safeName.toLowerCase());
 
     const rawBytes =
       rawFilesByName instanceof Map ? rawFilesByName.get(res.fileName) : rawFilesByName?.[res.fileName];

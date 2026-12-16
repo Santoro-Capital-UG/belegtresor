@@ -12,6 +12,9 @@
 - [DATEV EXTF 700 mit Musterbeleg](https://belegtresor.com/samples/belegtresor-muster.zip) enthält eine synthetische Buchung. Die CSV hat 125 Spalten. Vor einem eigenen Import sind Kontierung und Einstellungen zu prüfen.
 - [Konditionen](https://belegtresor.com/pricing.md) für die kostenlose Vorschau und den kostenpflichtigen Export mit BelegTresor Pro.
 
+- [Dublettenbeispiel](https://belegtresor.com/?demo=1&fall=dublette) zeigt dieselbe synthetische Rechnung als PDF und XML. Die lokale Stapelprüfung hält beide bei gleichem Verkäufernamen, gleicher Rechnungsnummer und gleichem Datum zurück. Es gibt keinen Abgleich mit früheren Buchungen.
+- [Prüfumfang und Testdaten](https://belegtresor.com/xrechnung-datev-extf-700#testdaten). Die automatischen Vorschläge gelten für ein Kalenderjahr je Stapel. Sonderbelege und erweiterte XRechnungsprofile bitte manuell prüfen.
+
 ## Seiten
 
 - [ZUGFeRD und XRechnung im Browser prüfen](https://belegtresor.com/)

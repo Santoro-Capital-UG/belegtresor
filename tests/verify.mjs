@@ -192,6 +192,116 @@ await test('4. UBL 2.1 Invoice Parser & Split VAT (19% BU 9 + 7% BU 8) DATEV Boo
   assert.equal(extfUbl.entries[1].umsatz, '107,00');
 });
 
+await test('Belegarten in UBL und CII, keine stillschweigende Rechnung bei fehlendem Typ', async () => {
+  const cii = audit1.pdfInfo.primaryXml.xml;
+  for (const [xml, type] of [[ublXml,'cbc:InvoiceTypeCode'],[cii,'ram:TypeCode']]) {
+    const tag = `<${type}>380</${type}>`;
+    assert.ok(xml.includes(tag));
+    for (const code of ['384','389','877','999','']) {
+      const row = await auditInvoiceFile('typ.xml', xml.replace(tag, code ? tag.replace('380',code) : ''));
+      assert.equal(row.invoice.typeCode, code);
+      assert.ok(row.validation.warnings.some(w=>w.code==='DATEV-MANUELL'));
+      if (!code) assert.ok(row.validation.errors.some(e=>e.code==='BR-04'));
+      assert.equal(generateDatevExtf([row],{includeUnsafe:true}).rowCount,0);
+    }
+  }
+  const corrected = ublXml.replaceAll('InvoiceTypeCode','CreditNoteTypeCode').replace('>380<','>381<')
+    .replaceAll('InvoiceLine','CreditNoteLine').replaceAll('InvoicedQuantity','CreditedQuantity')
+    .replace('<Invoice ', '<CreditNote ').replace('</Invoice>','</CreditNote>').replace('schema:xsd:Invoice-2','schema:xsd:CreditNote-2');
+  const credit = await auditInvoiceFile('credit.xml',corrected);
+  assert.deepEqual(generateDatevExtf([credit]).entries.map(e=>e.sh),['H','H']);
+  for (const xml of [corrected.replace('>381<','>380<'),ublXml.replace('>380<','>381<')]) {
+    const wrong = await auditInvoiceFile('art.xml',xml);
+    assert.ok(wrong.validation.errors.some(e=>e.code==='BT-BELEGART'));
+    assert.equal(generateDatevExtf([wrong]).rowCount,0);
+  }
+  const extended = await auditInvoiceFile('extension.xml',ublXml.replace('xrechnung_3.0','xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0'));
+  assert.equal(generateDatevExtf([extended]).skippedManualCount,1);
+});
+
+await test('BR-DE-16 und BR-DE-23-a nur auf passende Steuer- und Zahlungsarten anwenden', async () => {
+  const noId = ublXml.replace(/<cac:PartyTaxScheme>[\s\S]*?<\/cac:PartyTaxScheme>/,'');
+  const reject = await auditInvoiceFile('steuer.xml',noId);
+  assert.ok(reject.validation.errors.some(e=>e.code==='BR-DE-16'));
+  const rep = await auditInvoiceFile('vertretung.xml', noId.replace('<cac:PaymentMeans>', '<cac:TaxRepresentativeParty><cac:PartyName><cbc:Name>Vertretung</cbc:Name></cac:PartyName></cac:TaxRepresentativeParty><cac:PaymentMeans>'));
+  assert.ok(!rep.validation.errors.some(e=>e.code==='BR-DE-16'));
+  const absent = ublXml.replace(/<cac:PayeeFinancialAccount>[\s\S]*?<\/cac:PayeeFinancialAccount>/,'');
+  for (const code of ['30','58','48','59']) {
+    const row = await auditInvoiceFile('art.xml', absent.replace('>58<',`>${code}<`));
+    const requireTransfer = code==='30'||code==='58';
+    assert.equal(row.validation.errors.some(e=>e.code==='BR-DE-23-a'),requireTransfer);
+    assert.ok(!row.validation.passed.some(e=>e.code==='IBAN-MOD97'));
+    assert.equal(generateDatevExtf([row]).rowCount,requireTransfer?0:2);
+  }
+  const noAccountNumber=await auditInvoiceFile('konto.xml',absent.replace('</cac:PaymentMeans>','<cac:PayeeFinancialAccount/></cac:PaymentMeans>'));
+  assert.ok(noAccountNumber.validation.errors.some(e=>e.code==='BR-50'));
+  const bank = ublXml.match(/<cac:PaymentMeans>[\s\S]*?<\/cac:PaymentMeans>/)[0];
+  const two = await auditInvoiceFile('konten.xml',ublXml.replace(bank,bank+bank.replace(/<cbc:ID>[^<]+/,'<cbc:ID>INVALID')));
+  assert.equal(two.invoice.payment.ibans.length,2);
+  assert.ok(two.validation.errors.some(e=>e.code==='IBAN-MOD97'));
+  assert.equal(generateDatevExtf([two]).rowCount,0);
+});
+
+await test('Nur die Steuersumme der Rechnungswährung verwenden, unabhängig von der Reihenfolge', async () => {
+  const gbp = '<cac:TaxTotal><cbc:TaxAmount currencyID="GBP">20.00</cbc:TaxAmount></cac:TaxTotal>';
+  const cii=audit1.pdfInfo.primaryXml.xml;
+  for (const xml of [ublXml.replace('<cac:TaxTotal>',gbp+'<cac:TaxTotal>'),
+      cii.replace('<ram:TaxTotalAmount','<ram:TaxTotalAmount currencyID="GBP">32.00</ram:TaxTotalAmount><ram:TaxTotalAmount')]) {
+    const result = await auditInvoiceFile('waehrung.xml',xml);
+    assert.ok(result.validation.valid);
+    assert.equal(result.invoice.monetary.taxTotal,result.invoice.syntax==='UBL'?26:audit1.invoice.monetary.taxTotal);
+  }
+  for(const extra of [gbp.replace('GBP','EUR'),gbp.replace('GBP','EUR').replace('20.00','26.00')]) {
+    const bad=await auditInvoiceFile('zweifel.xml',ublXml.replace('<cac:TaxTotal>',extra+'<cac:TaxTotal>'));
+    assert.equal(generateDatevExtf([bad]).rowCount,0);
+  }
+  const noAmounts=await auditInvoiceFile('ohnebetrag.xml',ublXml.replace(/<cac:InvoiceLine>[\s\S]*?<\/cac:InvoiceLine>/g,'').replace(/<cbc:LineExtensionAmount [^<]+<\/cbc:LineExtensionAmount>/,''));
+  assert.ok(['BR-12','BR-16'].every(code=>noAmounts.validation.errors.some(e=>e.code===code)));
+  const noLine=await auditInvoiceFile('zeile.xml',ublXml.replace(/<cbc:LineExtensionAmount [^<]+>100\.00<\/cbc:LineExtensionAmount>/,''));
+  assert.ok(noLine.validation.errors.some(e=>e.code==='BR-24'));
+});
+
+await test('Dubletten auch über PDF und XML hinweg sperren, andere Belege weiterhin exportieren', async () => {
+  const copy = await auditInvoiceFile('kopie.xml',audit1.pdfInfo.primaryXml.xml);
+  const normal = await auditInvoiceFile('getrennt.xml',ublXml.replace('2026-12-01',audit1.invoice.issueDate));
+  const map=new Map([[normal.fileName,new TextEncoder().encode(ublXml.replace('2026-12-01',audit1.invoice.issueDate))]]);
+  for (const pair of [[copy,audit1],[audit1,copy]]) {
+    const both = generateDatevExtf(pair,{includeUnsafe:true});
+    assert.equal(both.skippedDuplicateCount,2);
+    assert.equal(both.rowCount,0);
+    assert.throws(()=>buildDatevBelegpaketZip(pair,map),/exportfähig/);
+    const mixed=buildDatevBelegpaketZip([...pair,normal],map);
+    assert.equal(mixed.extf.rowCount,2);
+    assert.deepEqual(mixed.fileNames.slice(2),[normal.fileName]);
+    assert.equal(generateDatevExtf([pair[0]]).rowCount,1);
+  }
+  const like = await auditInvoiceFile('anders.xml',ublXml.replace('2026-12-01',audit1.invoice.issueDate).replace('UBL-2026-77',audit1.invoice.id));
+  assert.equal(generateDatevExtf([like,copy]).rowCount,3);
+  const same = {...normal,invoice:{...normal.invoice,seller:{...normal.invoice.seller,name:' '+normal.invoice.seller.name.toLowerCase()+' '}}};
+  assert.equal(generateDatevExtf([normal,same]).skippedDuplicateCount,2);
+  assert.throws(()=>buildDatevBelegpaketZip([normal,{...like,fileName:normal.fileName}],map),/eindeutig/);
+});
+
+await test('Kalenderjahr bei mehreren Jahren explizit wählen, nur passende Anhänge ins ZIP', async () => {
+  const prior=ublXml.replaceAll('2026','2025');
+  const rows=await Promise.all([auditInvoiceFile('a.xml',ublXml),auditInvoiceFile('b.xml',prior)]);
+  const raw=new Map([['a.xml',new TextEncoder().encode(ublXml)],['b.xml',new TextEncoder().encode(prior)]]);
+  const held=generateDatevExtf(rows);
+  assert.equal(held.rowCount,0);
+  assert.equal(held.skippedPeriodCount,2);
+  assert.deepEqual(held.years,['2025','2026']);
+  assert.throws(()=>buildDatevBelegpaketZip(rows,raw),/exportfähig/);
+  assert.equal(generateDatevExtf(rows,{calendarYear:'2024',includeUnsafe:true}).rowCount,0);
+  for(const [year,file] of [[2025,'b.xml'],['2026','a.xml']]){
+    const zip=buildDatevBelegpaketZip(rows,raw,{calendarYear:year});
+    assert.equal(zip.extf.skippedPeriodCount,1);
+    assert.equal(zip.extf.rowCount,2);
+    assert.ok(zip.extf.csvText.split('\r\n')[0].includes(String(year)+'0101'));
+    assert.deepEqual(zip.fileNames.slice(2),[file]);
+  }
+});
+
+
 await test('Centbeträge, fehlende Währung, Datum und Zahlbetrag separat prüfen', async () => {
   for (const [from,to,code] of [
     ['<cbc:TaxInclusiveAmount currencyID="EUR">226.00','<cbc:TaxInclusiveAmount currencyID="EUR">226.01','BR-CO-15'],

@@ -9,10 +9,12 @@
 - Bis zu drei Buchungszeilen in der Kontierungsvorschau ansehen.
 - [Ein fertiges Musterpaket](https://belegtresor.com/xrechnung-datev-extf-700) mit EXTF-700-CSV, document.xml und einem Beispielbeleg herunterladen. Die Musterdaten sind nur zum Testen bestimmt.
 
+- [Mögliche Dubletten im Stapel erkennen](https://belegtresor.com/?demo=1&fall=dublette). Die Prüfung vergleicht Verkäufername, Belegnummer und Rechnungsdatum nur innerhalb der aktuell geöffneten Dateien.
+
 ## BelegTresor Pro für 24 € zuzüglich gegebenenfalls anfallender Steuern
 
 - Einmalzahlung für zwölf Monate ohne automatische Verlängerung. Der Endpreis steht im [Gumroad-Checkout](https://santorocapital.gumroad.com/l/belegtresor-pro).
-- CSV-Export des eigenen Stapels mit 125 Spalten, Windows-1252 und Kontierungsvorschlägen für SKR03 oder SKR04. Automatische Kontierung für positive EUR-Beträge der Steuerkategorie S mit 7 oder 19 Prozent. Andere Fälle erfordern eine gesonderte manuelle Buchung.
+- CSV-Export des eigenen Stapels mit 125 Spalten, Windows-1252 und Kontierungsvorschlägen für SKR03 oder SKR04. Vorschläge für Rechnungen (380) und Gutschriften (381) mit passenden positiven EUR-Beträgen der Steuerkategorie S zu 7 oder 19 Prozent. Der Export setzt ein Kalenderjahr als Wirtschaftsjahr voraus. Erweiterte XRechnungsprofile und Sonderformen wie das Gutschriftverfahren (389) bleiben außen vor.
 - ZIP mit Belegzuordnung und Originaldateien der enthaltenen Buchungen. Prüfbericht mit SHA-256-Prüfsumme.
 - [Kauf bestätigen und Schlüssel abholen](https://activate.belegtresor.com/activate?product=belegtresor-pro). Den Schlüssel in BelegTresor einfügen. Die App prüft ihn lokal.
 
