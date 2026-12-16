@@ -22,4 +22,5 @@ yarn-error.log*
 
 # Temporary verification artifacts
 *.zip
+!site/samples/belegtresor-muster.zip
 .verify_*

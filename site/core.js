@@ -4,13 +4,13 @@
  * Node.js 20+, and Cloudflare Workers.
  */
 
-export const ENGINE_VERSION = '1.0.0';
+export const ENGINE_VERSION = '1.1.0';
 
 // Ed25519 SubjectPublicKeyInfo (SPKI) Base64 — paired with offline signing key
 export const LICENSE_PUBLIC_KEY_SPKI_B64 =
   'MCowBQYDK2VwAyEArEt/wPwqCAMelBeAgaC6OIeztiCayfEWxgH36okBQP8=';
 
-// Official DATEV EXTF Buchungsstapel Format 700, Version 13 — 116 columns (1-indexed)
+// Official DATEV EXTF Buchungsstapel Format 700, Version 13 — 125 columns (1-indexed)
 export const DATEV_EXTF_COLUMNS = [
   'Umsatz (ohne Soll/Haben-Kz)',
   'Soll/Haben-Kennzeichen',
@@ -51,8 +51,8 @@ export const DATEV_EXTF_COLUMNS = [
   'KOST1 - Kostenstelle',
   'KOST2 - Kostenstelle',
   'Kost-Menge',
-  'EU-Land u. UStID',
-  'EU-Steuersatz',
+  'EU-Land u. UStID (Bestimmung)',
+  'EU-Steuersatz (Bestimmung)',
   'Abw. Versteuerungsart',
   'Sachverhalt L+L',
   'Funktionsergänzung L+L',
@@ -128,6 +128,15 @@ export const DATEV_EXTF_COLUMNS = [
   'Festschreibung',
   'Leistungsdatum',
   'Datum Zuord. Steuerperiode',
+  'Fälligkeit',
+  'Generalumkehr (GU)',
+  'Steuersatz',
+  'Land',
+  'Abrechnungsreferenz',
+  'BVV-Position',
+  'EU-Land u. UStID (Ursprung)',
+  'EU-Steuersatz (Ursprung)',
+  'Abw. Skontokonto',
 ];
 
 // ============================================================================
@@ -661,18 +670,20 @@ export function extractVisibleInvoiceFacts(visibleLines) {
 
   // 2. Visible Monetary Amounts
   const amounts = [];
-  const totalKeywords = /(gesamtbetrag|rechnungsbetrag|zahlbetrag|brutto|endbetrag|fällig|zu zahlen|gesamtsumme|total|grand total|amount due)/i;
-  const subKeywords = /(netto|mwst|ust|steuer|pos\.|zwischensumme|subtotal)/i;
-  const amountRegex = /(?:(?:EUR|€)\s*)?(\d{1,3}(?:\.\d{3})*,\d{2}|\d+,\d{2}|\d{1,3}(?:,\d{3})*\.\d{2})(?:\s*(?:€|EUR\b))?/g;
+  const totalKeywords = /(gesamtbetrag|rechnungsbetrag|brutto|endbetrag|gesamtsumme|\btotal\b)/i;
+  const subKeywords = /(netto|mwst|\bust\b|steuer|pos\.|zwischensumme|subtotal)/i;
+  const amountRegex = /(?:(?:EUR|€)\s*)?(\d{1,3}(?:\.\d{3})+,\d{2}|\d{1,3}(?:,\d{3})+\.\d{2}|\d+[,\.]\d{2})(?!\d|[.,]\d)(?:\s*(?:€|EUR\b))?/g;
 
   for (const line of visibleLines) {
     const hasCurrency = /€|\bEUR\b/i.test(line);
-    const hasTotalLabel = totalKeywords.test(line);
     const hasSubLabel = subKeywords.test(line);
+    const isDue = /zahlbetrag|zu zahlen|amount due|fälliger betrag|restbetrag|balance due/i.test(line);
+    const hasTotalLabel = isDue || (totalKeywords.test(line) && !hasSubLabel);
     if (!hasCurrency && !hasTotalLabel) continue;
 
     let m;
     while ((m = amountRegex.exec(line)) !== null) {
+      if (/[\d.,−-]$/.test(line.slice(0, m.index)) || /[−-]\s*$/.test(line.slice(0, m.index))) continue;
       const val = parseAmountToken(m[1]);
       if (!Number.isFinite(val) || val <= 0) continue;
       let score = 0;
@@ -684,6 +695,7 @@ export function extractVisibleInvoiceFacts(visibleLines) {
         raw: m[0].trim(),
         line,
         isLabeledTotal: hasTotalLabel,
+        amountKind: isDue ? "due" : "gross",
         labelScore: score,
       });
     }
@@ -866,7 +878,6 @@ export async function parsePdfDocument(u8) {
       const text = utf8Decoder.decode(decodedBytes).replace(/^\uFEFF/, '').trim();
       if (text.includes('<x:xmpmeta') || text.startsWith('<?xpacket')) continue;
       if (
-        text.startsWith('<?xml') ||
         /<[a-zA-Z0-9_-]*:?CrossIndustryInvoice\b/.test(text) ||
         /<[a-zA-Z0-9_-]*:?Invoice\b/.test(text) ||
         /<[a-zA-Z0-9_-]*:?CreditNote\b/.test(text)
@@ -876,6 +887,7 @@ export async function parsePdfDocument(u8) {
           filename: filespecTargets.get(obj.objNum) || 'factur-x.xml',
           compressed: /\/FlateDecode\b/.test(obj.dictText),
           byteLength: decodedBytes.length,
+          bytes: decodedBytes,
           xml: text,
         });
       }
@@ -905,6 +917,7 @@ export async function parsePdfDocument(u8) {
             filename: 'embedded-invoice.xml',
             compressed: /\/FlateDecode\b/.test(obj.dictText),
             byteLength: decodedBytes.length,
+            bytes: decodedBytes,
             xml: text,
           });
         }
@@ -1175,7 +1188,7 @@ export function parseEInvoiceXml(xmlString) {
     const sumNode = xmlChild(settlement, 'SpecifiedTradeSettlementHeaderMonetarySummation');
 
     const taxBreakdown = xmlChildren(settlement, 'ApplicableTradeTax').map((tax) => ({
-      categoryCode: xmlText(tax, ['CategoryCode']) || 'S',
+      categoryCode: xmlText(tax, ['CategoryCode']),
       rate: xmlNum(tax, ['RateApplicablePercent']) ?? 0,
       basisAmount: xmlNum(tax, ['BasisAmount']) ?? 0,
       calculatedAmount: xmlNum(tax, ['CalculatedAmount']) ?? 0,
@@ -1205,7 +1218,7 @@ export function parseEInvoiceXml(xmlString) {
       issueDate: normalizeIsoDate(xmlText(doc, ['IssueDateTime', 'DateTimeString'])),
       dueDate: normalizeIsoDate(xmlText(payTerms, ['DueDateDateTime', 'DateTimeString'])),
       buyerReference: xmlText(agreement, ['BuyerReference']),
-      currency: xmlText(settlement, ['InvoiceCurrencyCode']) || 'EUR',
+      currency: xmlText(settlement, ['InvoiceCurrencyCode']),
       seller: {
         name: xmlText(sellerNode, ['Name']),
         vatId: sellerVatId,
@@ -1236,6 +1249,7 @@ export function parseEInvoiceXml(xmlString) {
         taxTotal: xmlNum(sumNode, ['TaxTotalAmount']),
         grandTotal: xmlNum(sumNode, ['GrandTotalAmount']),
         prepaidAmount: xmlNum(sumNode, ['TotalPrepaidAmount']) ?? 0,
+        roundingAmount: xmlNum(sumNode, ['RoundingAmount']) ?? 0,
         duePayable: xmlNum(sumNode, ['DuePayableAmount']),
       },
       taxBreakdown,
@@ -1266,7 +1280,7 @@ export function parseEInvoiceXml(xmlString) {
     const lmt = xmlChild(root, 'LegalMonetaryTotal');
 
     const taxBreakdown = xmlChildren(taxTotalNode, 'TaxSubtotal').map((sub) => ({
-      categoryCode: xmlText(sub, ['TaxCategory', 'ID']) || 'S',
+      categoryCode: xmlText(sub, ['TaxCategory', 'ID']),
       rate: xmlNum(sub, ['TaxCategory', 'Percent']) ?? 0,
       basisAmount: xmlNum(sub, ['TaxableAmount']) ?? 0,
       calculatedAmount: xmlNum(sub, ['TaxAmount']) ?? 0,
@@ -1300,7 +1314,7 @@ export function parseEInvoiceXml(xmlString) {
       issueDate: normalizeIsoDate(xmlText(root, ['IssueDate'])),
       dueDate: normalizeIsoDate(xmlText(root, ['DueDate'])),
       buyerReference: xmlText(root, ['BuyerReference']),
-      currency: xmlText(root, ['DocumentCurrencyCode']) || 'EUR',
+      currency: xmlText(root, ['DocumentCurrencyCode']),
       seller: {
         name:
           xmlText(supplierParty, ['PartyLegalEntity', 'RegistrationName']) ||
@@ -1335,6 +1349,7 @@ export function parseEInvoiceXml(xmlString) {
         taxTotal: xmlNum(taxTotalNode, ['TaxAmount']),
         grandTotal: xmlNum(lmt, ['TaxInclusiveAmount']),
         prepaidAmount: xmlNum(lmt, ['PrepaidAmount']) ?? 0,
+        roundingAmount: xmlNum(lmt, ['PayableRoundingAmount']) ?? 0,
         duePayable: xmlNum(lmt, ['PayableAmount']),
       },
       taxBreakdown,
@@ -1395,6 +1410,16 @@ export function validateIbanMod97(ibanRaw) {
   };
 }
 
+function sameCents(a, b) {
+  return Number.isFinite(a) && Number.isFinite(b) && Math.round(a * 100) === Math.round(b * 100);
+}
+
+function validIsoDate(day) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
+  const parsed = new Date(day + 'T00:00:00Z');
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0,10) === day;
+}
+
 export function validateInvoiceRules(inv) {
   const errors = [];
   const warnings = [];
@@ -1420,7 +1445,7 @@ export function validateInvoiceRules(inv) {
   }
 
   // BR-03: Issue Date
-  if (!inv.issueDate || !/^\d{4}-\d{2}-\d{2}$/.test(inv.issueDate)) {
+  if (!validIsoDate(inv.issueDate)) {
     addError(
       'BR-03',
       'BT-2 Rechnungsdatum',
@@ -1502,8 +1527,8 @@ export function validateInvoiceRules(inv) {
       'BR-DE-15',
       'BT-10 Käuferreferenz / Leitweg-ID',
       'Fehlende Leitweg-ID / Käuferreferenz (XRechnung-Pflichtfeld)',
-      'Das Element BuyerReference (BT-10) fehlt. In XRechnung 3.0 ist die Käuferreferenz / Leitweg-ID zwingend vorgeschrieben (KoSIT-Regel BR-DE-15).',
-      'Fordern Sie die Leitweg-ID (z. B. 991-12345-67) oder Kostenstellen-Referenz beim Auftraggeber an und tragen Sie sie in <ram:BuyerReference> (CII) bzw. <cbc:BuyerReference> (UBL) ein.'
+      'In der XRechnung fehlt die Käuferreferenz (BT-10). Bei öffentlichen Auftraggebern ist das in der Regel die Leitweg-ID.',
+      'Fordern Sie die Käuferreferenz beim Auftraggeber an und tragen Sie sie in <ram:BuyerReference> (CII) bzw. <cbc:BuyerReference> (UBL) ein.'
     );
   } else if (inv.buyerReference) {
     addPass('BR-DE-15', `Käuferreferenz / Leitweg-ID gesetzt (${inv.buyerReference})`);
@@ -1547,7 +1572,7 @@ export function validateInvoiceRules(inv) {
   const m = inv.monetary;
   if (inv.lines.length > 0 && m.lineTotal !== null) {
     const sumLines = round2(inv.lines.reduce((acc, l) => acc + (l.lineTotal ?? 0), 0));
-    if (Math.abs(sumLines - m.lineTotal) > 0.01) {
+    if (!sameCents(sumLines, m.lineTotal)) {
       addError(
         'BR-CO-10',
         'BT-106 Summe Positions-Nettobeträge',
@@ -1563,7 +1588,7 @@ export function validateInvoiceRules(inv) {
   // BR-CO-13: LineTotal - Allowance + Charge == TaxBasisTotal
   if (m.lineTotal !== null && m.taxBasisTotal !== null) {
     const expectedBasis = round2(m.lineTotal - (m.allowanceTotal || 0) + (m.chargeTotal || 0));
-    if (Math.abs(expectedBasis - m.taxBasisTotal) > 0.01) {
+    if (!sameCents(expectedBasis, m.taxBasisTotal)) {
       addError(
         'BR-CO-13',
         'BT-109 Steuerbasis-Netto',
@@ -1576,11 +1601,21 @@ export function validateInvoiceRules(inv) {
     }
   }
 
-  // BR-CO-14: VAT Breakdown Math
-  if (inv.taxBreakdown.length > 0) {
+  // A missing breakdown must never be treated as a domestic 19% invoice.
+  if (!inv.taxBreakdown.length) {
+    addError('BR-CO-18','BG-23 Umsatzsteueraufschlüsselung','Steueraufschlüsselung fehlt',
+      'Die Rechnung enthält keine auslesbare Steueraufschlüsselung.',
+      'Prüfen Sie die Umsatzsteuergruppen in der Rechnung, auch bei steuerfreien Umsätzen.');
+  } else {
+    const bases = inv.taxBreakdown.reduce((sum,t) => sum + t.basisAmount, 0);
+    if (!sameCents(bases, m.taxBasisTotal)) {
+      addError('BT-BASIS','BG-23 Steuerbemessungsgrundlagen','Die Steuergruppen ergeben nicht das Rechnungsnetto',
+        'Die Summe der Bemessungsgrundlagen weicht vom angegebenen Nettobetrag ab.',
+        'Prüfen Sie die einzelnen Steuergruppen, Zuschläge und Rabatte vor der Übernahme.');
+    }
     let taxOk = true;
     const sumTax = round2(inv.taxBreakdown.reduce((acc, t) => acc + t.calculatedAmount, 0));
-    if (m.taxTotal !== null && Math.abs(sumTax - m.taxTotal) > 0.01) {
+    if (m.taxTotal !== null && !sameCents(sumTax, m.taxTotal)) {
       taxOk = false;
       addError(
         'BR-CO-14',
@@ -1592,32 +1627,34 @@ export function validateInvoiceRules(inv) {
     }
     for (const tb of inv.taxBreakdown) {
       const expectedTax = round2((tb.basisAmount * tb.rate) / 100);
-      if (Math.abs(expectedTax - tb.calculatedAmount) > 0.02) {
+      // The Peppol BR-CO-17 test uses a strict +/-1 currency-unit tolerance.
+      // Smaller differences still need review before posting a standard VAT rate.
+      if (tb.categoryCode === 'S' && Math.abs(Math.round(expectedTax * 100) - Math.round(tb.calculatedAmount * 100)) >= 100) {
         taxOk = false;
         addError(
-          'BR-CO-14',
+          'BR-CO-17',
           `BG-23 Steuersatz ${tb.rate}%`,
           `Rechenfehler bei ${tb.rate}% Umsatzsteuer`,
           `${tb.rate}% auf ${formatMoneyDE(tb.basisAmount, inv.currency)} ergibt ${formatMoneyDE(expectedTax, inv.currency)}, im XML stehen jedoch ${formatMoneyDE(tb.calculatedAmount, inv.currency)}.`,
-          `Ändern Sie CalculatedAmount & TaxTotalAmount auf ${expectedTax.toFixed(2)} ${inv.currency}.`
+          `Prüfen Sie die Werte dieser Steuergruppe. Rechnerisch ergibt sich ${expectedTax.toFixed(2)} ${inv.currency}.`
         );
       }
     }
     if (taxOk) {
-      addPass('BR-CO-14', `Umsatzsteuer-Aufschlüsselung rechnerisch exakt (${formatMoneyDE(sumTax, inv.currency)})`);
+      addPass('BR-CO-14', `Summe der Steuergruppen stimmt mit der Umsatzsteuer überein (${formatMoneyDE(sumTax, inv.currency)})`);
     }
   }
 
   // BR-CO-15: Netto + MwSt == Brutto (GrandTotal)
   if (m.taxBasisTotal !== null && m.taxTotal !== null && m.grandTotal !== null) {
     const expectedGrand = round2(m.taxBasisTotal + m.taxTotal);
-    if (Math.abs(expectedGrand - m.grandTotal) > 0.01) {
+    if (!sameCents(expectedGrand, m.grandTotal)) {
       addError(
         'BR-CO-15',
         'BT-112 Rechnungs-Bruttobetrag',
         'Netto + MwSt stimmt nicht mit Brutto überein',
         `Netto (${formatMoneyDE(m.taxBasisTotal, inv.currency)}) + MwSt (${formatMoneyDE(m.taxTotal, inv.currency)}) = ${formatMoneyDE(expectedGrand, inv.currency)}, ausgewiesener Bruttobetrag ist jedoch ${formatMoneyDE(m.grandTotal, inv.currency)}.`,
-        `Korrigieren Sie GrandTotalAmount (BT-112) und DuePayableAmount (BT-115) auf exakt ${expectedGrand.toFixed(2)} ${inv.currency} (bzw. korrigieren Sie zuerst den MwSt-Betrag).`
+        `Prüfen Sie Netto und Steuer. Daraus ergibt sich ein Bruttobetrag (BT-112) von ${expectedGrand.toFixed(2)} ${inv.currency}. Anzahlungen und Rundung wirken sich erst auf BT-115 aus.`
       );
     } else {
       addPass(
@@ -1635,16 +1672,24 @@ export function validateInvoiceRules(inv) {
     );
   }
 
-  // BR-CO-16: GrandTotal - Prepaid == DuePayable
-  if (m.grandTotal !== null && m.duePayable !== null) {
-    const expectedDue = round2(m.grandTotal - (m.prepaidAmount || 0));
-    if (Math.abs(expectedDue - m.duePayable) > 0.01) {
+  if (requiresManualBooking(inv)) {
+    addWarn('DATEV-MANUELL', 'Kontierung', 'Manuelle Kontierung erforderlich',
+      'Steuergruppe, Währung oder Beträge passen nicht zur automatischen Kontierung. Prüfen Sie auch Centdifferenzen je Steuersatz. Der Beleg bleibt außerhalb des Stapels.',
+      'Buchen Sie diesen Fall gesondert. Die automatische Zuordnung unterstützt positive EUR-Beträge der Kategorie S mit 7 oder 19 Prozent.');
+  }
+  // BR-CO-16: BT-115 = BT-112 - BT-113 + BT-114.
+  if (!Number.isFinite(m.duePayable)) {
+    addError('BR-CO-16', 'BT-115 Fälliger Zahlbetrag', 'Zahlbetrag fehlt',
+      'Der fällige Betrag fehlt oder ist keine Zahl.', 'Prüfen Sie DuePayableAmount (CII) oder PayableAmount (UBL).');
+  } else if (m.grandTotal !== null) {
+    const expectedDue = round2(m.grandTotal - (m.prepaidAmount || 0) + (m.roundingAmount || 0));
+    if (!sameCents(expectedDue, m.duePayable)) {
       addError(
         'BR-CO-16',
         'BT-115 Fälliger Zahlbetrag',
-        'Zahlbetrag weicht von Brutto minus Anzahlung ab',
-        `Brutto (${formatMoneyDE(m.grandTotal, inv.currency)}) - Anzahlung (${formatMoneyDE(m.prepaidAmount || 0, inv.currency)}) = ${formatMoneyDE(expectedDue, inv.currency)} ≠ Zahlbetrag (${formatMoneyDE(m.duePayable, inv.currency)}).`,
-        `Setzen Sie DuePayableAmount auf ${expectedDue.toFixed(2)} ${inv.currency}.`
+        'Zahlbetrag passt nicht zu Brutto, Anzahlung und Rundung',
+        `Brutto (${formatMoneyDE(m.grandTotal, inv.currency)}) - Anzahlung (${formatMoneyDE(m.prepaidAmount || 0, inv.currency)}) + Rundung (${formatMoneyDE(m.roundingAmount || 0, inv.currency)}) = ${formatMoneyDE(expectedDue, inv.currency)} ≠ Zahlbetrag (${formatMoneyDE(m.duePayable, inv.currency)}).`,
+        `Prüfen Sie die Anzahlung und den Rundungsbetrag. Rechnerisch ergeben sich ${expectedDue.toFixed(2)} ${inv.currency}.`
       );
     } else {
       addPass('BR-CO-16', `Fälliger Zahlbetrag plausibel (${formatMoneyDE(m.duePayable, inv.currency)})`);
@@ -1676,7 +1721,7 @@ export function runTrojanerCheck(pdfInfo, invoice) {
     };
   }
 
-  const vf = pdfInfo.visibleFacts;
+  const vf = pdfInfo.visibleFacts || {};
   const alerts = [];
   const comparisons = [];
 
@@ -1688,7 +1733,7 @@ export function runTrojanerCheck(pdfInfo, invoice) {
     comparisons.push({
       key: 'iban',
       label: 'Zahlungs-IBAN',
-      pdfValue: formatIbanSpaced(pdfIbans[0]),
+      pdfValue: formatIbanSpaced(ibanMatch ? xmlIban : pdfIbans[0]),
       xmlValue: formatIbanSpaced(xmlIban),
       match: ibanMatch,
       severity: ibanMatch ? 'ok' : 'critical',
@@ -1697,12 +1742,12 @@ export function runTrojanerCheck(pdfInfo, invoice) {
       alerts.push({
         code: 'TROJANER_IBAN_MISMATCH',
         severity: 'critical',
-        title: 'KRITISCH: Abweichende IBAN im versteckten XML (Trojaner-Verdacht!)',
+        title: 'Die Zahlungs-IBAN in PDF und XML weicht ab',
         pdfValue: formatIbanSpaced(pdfIbans[0]),
         xmlValue: formatIbanSpaced(xmlIban),
-        message: `Das sichtbare PDF zeigt IBAN ${formatIbanSpaced(pdfIbans[0])}, aber das steuerlich verbindliche XML weist Zahlungen an eine ANDERE IBAN (${formatIbanSpaced(xmlIban)}) an!`,
+        message: `Der PDF-Text enthält ${formatIbanSpaced(pdfIbans[0])}. Im XML steht ${formatIbanSpaced(xmlIban)}.`,
         fixHint:
-          'STOPP — NICHT ÜBERWEISEN! Rufen Sie den Lieferanten über eine bekannte Telefonnummer zurück und prüfen Sie die Rechnung auf Manipulation (Business Email Compromise / ZUGFeRD-Trojaner).',
+          'Bitte klären Sie die Abweichung vor einer Zahlung direkt mit dem Absender über einen bekannten Kontaktweg.',
       });
     }
   } else if (xmlIban || pdfIbans.length > 0) {
@@ -1711,28 +1756,37 @@ export function runTrojanerCheck(pdfInfo, invoice) {
       label: 'Zahlungs-IBAN',
       pdfValue: pdfIbans[0] ? formatIbanSpaced(pdfIbans[0]) : 'Nicht im PDF-Text erkannt',
       xmlValue: xmlIban ? formatIbanSpaced(xmlIban) : 'Nicht im XML',
-      match: true,
+      match: null,
       severity: 'info',
     });
   }
 
-  // 2. Compare Grand Total / Due Amount
-  const xmlTotal = invoice.monetary.duePayable ?? invoice.monetary.grandTotal;
-  const pdfTotal = vf.visibleGrandTotal;
-  const allVisibleValues = (vf.visibleAmounts || []).map((a) => a.value);
-
-  if (xmlTotal !== null && pdfTotal) {
-    const exactMatchPrimary = Math.abs(pdfTotal.value - xmlTotal) <= 0.01;
-    const appearsAnywhereInPdf = allVisibleValues.some((v) => Math.abs(v - xmlTotal) <= 0.01);
-    const amountMatch = exactMatchPrimary || (appearsAnywhereInPdf && !pdfTotal.isLabeledTotal);
+  // A deposit or rounding can separate BT-112 (gross) from BT-115 (amount due).
+  // Compare like fields. Multiple inconsistent values under the same label require review.
+  const primary = vf.visibleGrandTotal;
+  const candidates = primary?.isLabeledTotal ? [primary] : [];
+  for (const other of vf.visibleAmounts || []) {
+    if (other.isLabeledTotal && primary?.isLabeledTotal && other.line !== primary.line) candidates.push(other);
+  }
+  const multipleOnOneLine = (vf.visibleAmounts || []).some(t =>
+    t.isLabeledTotal && (vf.visibleAmounts || []).some(u => u.isLabeledTotal && u.line === t.line && !sameCents(u.value, t.value)));
+  const amountFor = t => t?.amountKind === 'due' ? invoice.monetary.duePayable : invoice.monetary.grandTotal;
+  const ambiguous = multipleOnOneLine || candidates.some(t =>
+    candidates.some(other => t.amountKind === other.amountKind && !sameCents(t.value, other.value)));
+  const pdfTotal = candidates.find(t => !sameCents(t.value, amountFor(t))) ||
+    candidates.find(t => t.amountKind === 'due') || primary;
+  const xmlTotal = amountFor(pdfTotal);
+  const label = pdfTotal?.amountKind === 'due' ? 'Zahlbetrag (BT-115)' : 'Bruttobetrag (BT-112)';
+  if (!ambiguous && Number.isFinite(xmlTotal) && Number.isFinite(pdfTotal?.value) && pdfTotal.isLabeledTotal) {
+    const amountMatch = sameCents(pdfTotal.value, xmlTotal);
     const diff = round2(xmlTotal - pdfTotal.value);
 
     comparisons.push({
       key: 'amount',
-      label: 'Brutto- / Zahlbetrag',
+      label,
       pdfValue: formatMoneyDE(pdfTotal.value, invoice.currency),
       xmlValue: formatMoneyDE(xmlTotal, invoice.currency),
-      diffValue: diff === 0 ? '0,00 €' : `${diff > 0 ? '+' : ''}${formatMoneyDE(diff, invoice.currency)}`,
+      diffValue: diff === 0 ? formatMoneyDE(0, invoice.currency) : `${diff > 0 ? '+' : ''}${formatMoneyDE(diff, invoice.currency)}`,
       match: amountMatch,
       severity: amountMatch ? 'ok' : 'critical',
     });
@@ -1741,30 +1795,36 @@ export function runTrojanerCheck(pdfInfo, invoice) {
       alerts.push({
         code: 'TROJANER_AMOUNT_MISMATCH',
         severity: 'critical',
-        title: 'KRITISCH: Abweichender Rechnungsbetrag im versteckten XML!',
+        title: 'Beträge in PDF und XML weichen ab',
         pdfValue: formatMoneyDE(pdfTotal.value, invoice.currency),
         xmlValue: formatMoneyDE(xmlTotal, invoice.currency),
-        message: `Auf dem sichtbaren PDF steht ${formatMoneyDE(pdfTotal.value, invoice.currency)}, das maschinenlesbare XML fordert jedoch ${formatMoneyDE(xmlTotal, invoice.currency)} (Differenz: ${diff > 0 ? '+' : ''}${formatMoneyDE(diff, invoice.currency)})!`,
+        message: `${label} im PDF ${formatMoneyDE(pdfTotal.value, invoice.currency)}, im XML ${formatMoneyDE(xmlTotal, invoice.currency)} (Differenz: ${diff > 0 ? '+' : ''}${formatMoneyDE(diff, invoice.currency)})!`,
         fixHint:
-          'Buchhaltungssoftware (DATEV/Lexware/SAP) bucht automatisch den XML-Betrag! Rechnung sofort sperren und vom Absender eine korrigierte E-Rechnung anfordern.',
+          'Prüfen Sie insbesondere Anzahlungen, Rundungen und den tatsächlich fälligen Betrag mit dem Absender.',
       });
     }
+  } else {
+    comparisons.push({
+      key: 'amount', label: 'Betrag nicht eindeutig', match: null, severity: 'info',
+      pdfValue: 'Kein eindeutiger Gesamtbetrag erkannt',
+      xmlValue: Number.isFinite(xmlTotal) ? formatMoneyDE(xmlTotal, invoice.currency) : 'Nicht im XML',
+    });
   }
 
   // 3. Compare Invoice Number
   if (invoice.id && vf.visibleText) {
     const idInPdf = vf.visibleText.toUpperCase().includes(invoice.id.toUpperCase());
-    const pdfInvId = vf.visibleInvoiceIds[0] || (idInPdf ? invoice.id : 'Nicht erkannt');
-    const idMatch = idInPdf || vf.visibleInvoiceIds.length === 0;
+    const pdfInvId = vf.visibleInvoiceIds?.[0] || (idInPdf ? invoice.id : 'Nicht erkannt');
+    const idMatch = idInPdf ? true : vf.visibleInvoiceIds?.length ? false : null;
     comparisons.push({
       key: 'invoiceId',
       label: 'Rechnungsnummer',
       pdfValue: idInPdf ? invoice.id : pdfInvId,
       xmlValue: invoice.id,
       match: idMatch,
-      severity: idMatch ? 'ok' : 'warning',
+      severity: idMatch === null ? 'info' : idMatch ? 'ok' : 'warning',
     });
-    if (!idMatch) {
+    if (idMatch === false) {
       alerts.push({
         code: 'TROJANER_INVOICE_ID_MISMATCH',
         severity: 'warning',
@@ -1778,13 +1838,13 @@ export function runTrojanerCheck(pdfInfo, invoice) {
   }
 
   // 4. Compare Seller VAT ID
-  if (invoice.seller.vatId && vf.visibleVatIds.length > 0) {
+  if (invoice.seller.vatId && vf.visibleVatIds?.length > 0) {
     const xmlVat = invoice.seller.vatId.replace(/\s+/g, '').toUpperCase();
     const vatMatch = vf.visibleVatIds.includes(xmlVat);
     comparisons.push({
       key: 'vatId',
       label: 'Verkäufer USt-IdNr.',
-      pdfValue: vf.visibleVatIds[0],
+      pdfValue: vatMatch ? xmlVat : vf.visibleVatIds[0],
       xmlValue: xmlVat,
       match: vatMatch,
       severity: vatMatch ? 'ok' : 'warning',
@@ -1802,19 +1862,28 @@ export function runTrojanerCheck(pdfInfo, invoice) {
     }
   }
 
+  // Missing text in a scan is an unknown result. It cannot prove a match.
+  const incomplete = comparisons.some(c => c.match === null && (c.key === 'amount' || c.key === 'iban'));
+  if (incomplete) alerts.push({
+    code: 'PDF_COMPARISON_INCOMPLETE', severity: 'warning',
+    title: 'Zahlungsdaten nur teilweise lesbar',
+    message: 'Betrag oder IBAN lassen sich auf den beiden Ebenen nicht eindeutig vergleichen.',
+    fixHint: 'Bitte vergleichen Sie die Angaben direkt im Original. Der automatische Export lässt diesen Beleg aus.',
+  });
   const hasCritical = alerts.some((a) => a.severity === 'critical');
   const hasWarn = alerts.some((a) => a.severity === 'warning');
   const status = hasCritical ? 'DANGER' : hasWarn ? 'WARN' : 'SAFE';
 
   return {
     status,
+    incomplete,
     alerts,
     comparisons,
     summary: hasCritical
-      ? `ALARM: ${alerts.filter((a) => a.severity === 'critical').length} kritische Abweichung(en) zwischen PDF-Sichtbild und verbindlichem XML erkannt!`
+      ? 'Bitte klären Sie die Zahlungsdaten vor der Buchung. Eine Abweichung allein belegt keine Manipulation.'
       : hasWarn
-        ? `Hinweis: ${alerts.length} Abweichung(en) zwischen PDF und XML gefunden.`
-        : 'Sichtbares PDF und eingebettetes ZUGFeRD-XML stimmen bei Betrag, IBAN, Rechnungsnummer & USt-IdNr. überein.',
+        ? 'Prüfen Sie die markierten Felder am Original.'
+        : 'Übereinstimmende Felder im ausgelesenen PDF-Text und im XML: ' + comparisons.filter(c => c.match === true).map(c => c.label).join(', ') + '.',
   };
 }
 
@@ -1847,7 +1916,7 @@ export async function auditInvoiceFile(fileName, inputBytesOrString) {
         documentGuid: generateUuidV4(),
         status: 'FAIL',
         fatalError:
-          'Diese PDF-Datei enthält kein eingebettetes ZUGFeRD- / Factur-X-XML (reines Bild-/Text-PDF ohne PDF/A-3 Strukturdaten).',
+          'Keine lesbare Rechnungs-XML gefunden. Die Datei enthält eventuell einen nicht unterstützten Anhang.',
         pdfInfo,
         invoice: null,
         validation: {
@@ -1863,7 +1932,7 @@ export async function auditInvoiceFile(fileName, inputBytesOrString) {
               title: 'Kein eingebettetes E-Rechnungs-XML gefunden',
               message: 'Im PDF wurden keine EmbeddedFile-Streams mit CII- oder UBL-Rechnungsdaten gefunden.',
               fixHint:
-                'Nach § 14 UStG (E-Rechnungspflicht ab 2025) ist ein reines PDF ohne strukturierte XML-Daten keine gültige E-Rechnung.',
+                'Prüfen Sie die Anhangliste im PDF-Programm oder fordern Sie die strukturierte Rechnung beim Absender an.',
             },
           ],
           warnings: [],
@@ -1885,6 +1954,16 @@ export async function auditInvoiceFile(fileName, inputBytesOrString) {
 
   const invoice = parseEInvoiceXml(xmlString);
   const validation = validateInvoiceRules(invoice);
+  if (pdfInfo?.embeddedXmls.length > 1) {
+    validation.errors.push({
+      code: 'PDF-MULTIPLE-XML', severity: 'error', field: 'PDF-Anhänge',
+      title: 'Mehrere mögliche Rechnungsdateien im PDF',
+      message: 'Die Vorschau zeigt nur einen der XML-Anhänge. Die Zuordnung ist unklar.',
+      fixHint: 'Klären Sie mit dem Absender, welcher Datensatz zur Rechnung gehört. Der Export bleibt gesperrt.',
+    });
+    validation.valid = false;
+    validation.errorCount = validation.errors.length;
+  }
   const trojanCheck = runTrojanerCheck(pdfInfo, invoice);
 
   let status = 'PASS';
@@ -1895,7 +1974,7 @@ export async function auditInvoiceFile(fileName, inputBytesOrString) {
   return {
     fileName,
     fileSize: bytes.length,
-    sourceType: isPdf ? 'PDF/A-3 ZUGFeRD' : `XML (${invoice.syntax})`,
+    sourceType: isPdf ? 'PDF mit Rechnungs-XML' : `XML (${invoice.syntax})`,
     embeddedFilename,
     documentGuid: generateUuidV4(),
     status,
@@ -1908,7 +1987,7 @@ export async function auditInvoiceFile(fileName, inputBytesOrString) {
 }
 
 // ============================================================================
-// 8. DATEV EXTF_Buchungsstapel.csv Generator (Format 700, v13, 116 Columns)
+// 8. DATEV EXTF_Buchungsstapel.csv Generator (Format 700, v13, 125 Columns)
 // ============================================================================
 
 function datevQuote(str, maxLen = null) {
@@ -1938,35 +2017,27 @@ function formatDatevDDMMYY(isoDate) {
   return '';
 }
 
-function formatDatevDDMMYYYY(isoDate) {
-  if (/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) {
-    return `${isoDate.slice(8, 10)}${isoDate.slice(5, 7)}${isoDate.slice(0, 4)}`;
-  }
-  return '';
+function requiresManualBooking(invoice) {
+  const groups = invoice.taxBreakdown;
+  return invoice.currency !== 'EUR' || !groups?.length ||
+    groups.some(g => g.categoryCode !== 'S' || ![7,19].includes(g.rate) ||
+      g.basisAmount <= 0 || !Number.isFinite(g.calculatedAmount) ||
+      !sameCents(round2(g.basisAmount * g.rate / 100), g.calculatedAmount)) ||
+    !sameCents(groups.reduce((sum,g) => sum + g.basisAmount + g.calculatedAmount, 0), invoice.monetary.grandTotal);
 }
 
 function selectAccountsAndBu(rate, skr = '03', direction = 'incoming', customAccount = null) {
   const r = round2(rate);
+  if (r !== 19 && r !== 7) throw new RangeError('Manuelle Kontierung erforderlich.');
   if (direction === 'outgoing') {
     // Ausgangsrechnung: Debitor 10000 an Erlöskonto
-    const revAccount =
-      skr === '04'
-        ? r === 19
-          ? '4400'
-          : r === 7
-            ? '4300'
-            : '4120'
-        : r === 19
-          ? '8400'
-          : r === 7
-            ? '8300'
-            : '8120';
-    const bu = r === 19 ? '3' : r === 7 ? '2' : '40';
+    const revAccount = skr === '04' ? (r === 19 ? '4400' : '4300') : (r === 19 ? '8400' : '8300');
+    const bu = r === 19 ? '3' : '2';
     return { konto: '10000', gegenkonto: customAccount || revAccount, bu };
   }
 
   // Eingangsrechnung: Aufwandskonto (kein Automatik-Konto) an Kreditor 70000
-  // BU-Schlüssel: 9 = 19% Vorsteuer, 8 = 7% Vorsteuer, 40 = steuerfrei / Aufhebung Automatik
+  // Vorschläge für Standardfälle. Kontierung vor Übernahme prüfen.
   let expAccount;
   if (customAccount) {
     expAccount = String(customAccount);
@@ -1976,8 +2047,21 @@ function selectAccountsAndBu(rate, skr = '03', direction = 'incoming', customAcc
     // SKR03
     expAccount = '4980';
   }
-  const bu = r >= 18.5 && r <= 19.5 ? '9' : r >= 6.5 && r <= 7.5 ? '8' : '40';
+  const bu = r === 19 ? '9' : '8';
   return { konto: expAccount, gegenkonto: '70000', bu };
+}
+
+// Apply exactly the same decision to the preview, CSV, attachments, and report.
+// The optional PDF/XML exception does not waive validation or parse errors.
+export function datevExclusionReason(result, options = {}) {
+  if (!result?.invoice || result.fatalError || result.validation?.valid !== true ||
+      result.validation.errorCount > 0) return 'invalid';
+  if (result.trojanCheck?.incomplete) return 'unverified';
+  if (requiresManualBooking(result.invoice)) return 'manual';
+  if (result.status === 'TROJANER' || result.trojanCheck?.status === 'DANGER') {
+    return options.includeUnsafe === true && result.status === 'TROJANER' ? null : 'mismatch';
+  }
+  return result.status === 'PASS' || result.status === 'WARN' ? null : 'invalid';
 }
 
 export function generateDatevExtf(auditResults, options = {}) {
@@ -1985,11 +2069,7 @@ export function generateDatevExtf(auditResults, options = {}) {
   const beraterNr = String(options.beraterNr || '1001').replace(/\D/g, '') || '1001';
   const mandantenNr = String(options.mandantenNr || '1').replace(/\D/g, '') || '1';
   const direction = options.direction === 'outgoing' ? 'outgoing' : 'incoming';
-  const includeUnsafe = Boolean(options.includeUnsafe);
-
-  const exportable = auditResults.filter(
-    (r) => r.invoice && (includeUnsafe || r.trojanCheck?.status !== 'DANGER')
-  );
+  const exportable = auditResults.filter((r) => !datevExclusionReason(r, options));
 
   const now = new Date();
   const pad = (n, w = 2) => String(n).padStart(w, '0');
@@ -2033,20 +2113,20 @@ export function generateDatevExtf(auditResults, options = {}) {
     '0',                        // 21 Festschreibung
     '"EUR"',                    // 22 WKZ
     '',                         // 23 reserviert
-    '',                         // 24 Derivatskennzeichen
+    '""',                       // 24 Derivatskennzeichen
     '',                         // 25 reserviert
     '',                         // 26 reserviert
     `"${skr}"`,                 // 27 SKR ("03" / "04")
     '',                         // 28 Branchenlösungs-Id
     '',                         // 29 reserviert
-    '',                         // 30 reserviert
-    `"BelegTresor ${ENGINE_VERSION}"`, // 31 Anwendungsinformation
+    '""',                       // 30 reserviert
+    datevQuote('BelegTresor ' + ENGINE_VERSION.split('.').slice(0, 2).join('.'), 16), // 31 Anwendungsinformation
   ];
 
-  // Line 2: EXACTLY 116 Column Names
+  // Line 2: EXACTLY 125 Column Names
   const colHeaderLine = DATEV_EXTF_COLUMNS.join(';');
 
-  // Data Rows (each EXACTLY 116 fields)
+  // Data Rows (each EXACTLY 125 fields)
   const dataLines = [];
   const entries = [];
 
@@ -2056,18 +2136,9 @@ export function generateDatevExtf(auditResults, options = {}) {
     const sh = isCredit ? 'H' : 'S';
 
     // Split booking by VAT rate if multiple tax rates exist
-    const buckets =
-      inv.taxBreakdown && inv.taxBreakdown.length > 0
-        ? inv.taxBreakdown.map((tb) => ({
-            rate: tb.rate,
-            gross: round2(tb.basisAmount + tb.calculatedAmount),
-          }))
-        : [
-            {
-              rate: 19,
-              gross: inv.monetary.grandTotal ?? inv.monetary.duePayable ?? 0,
-            },
-          ];
+    const buckets = inv.taxBreakdown.map(tb => ({
+      rate:tb.rate, gross:round2(tb.basisAmount+tb.calculatedAmount),
+    }));
 
     for (let bucketIdx = 0; bucketIdx < buckets.length; bucketIdx++) {
       const bucket = buckets[bucketIdx];
@@ -2097,26 +2168,24 @@ export function generateDatevExtf(auditResults, options = {}) {
           ? rowOverride.buchungstext.trim()
           : defaultBookingText;
 
-      const row = new Array(116).fill('');
+      const row = new Array(DATEV_EXTF_COLUMNS.length).fill('');
 
       row[0] = formatDatevAmount(bucket.gross);           // 1  Umsatz
       row[1] = `"${sh}"`;                                 // 2  Soll/Haben
       row[2] = `"${inv.currency || 'EUR'}"`;              // 3  WKZ Umsatz
       row[6] = konto;                                     // 7  Konto
       row[7] = gegenkonto;                                // 8  Gegenkonto
-      row[8] = bu;                                        // 9  BU-Schlüssel
+      row[8] = datevQuote(bu, 4);                                        // 9  BU-Schlüssel
       row[9] = formatDatevDDMM(inv.issueDate);            // 10 Belegdatum (DDMM)
       row[10] = datevQuote(inv.id || res.fileName, 36);   // 11 Belegfeld 1
       row[11] = inv.dueDate ? datevQuote(formatDatevDDMMYY(inv.dueDate), 12) : ''; // 12 Belegfeld 2
       row[13] = datevQuote(bookingText, 60);              // 14 Buchungstext
       row[19] = datevQuote(`BEDI "${res.documentGuid}"`); // 20 Beleglink (links to document.xml GUID!)
-      if (inv.seller.vatId) {
-        row[39] = datevQuote(inv.seller.vatId.replace(/\s+/g, ''), 15); // 40 EU-Land u. UStID
-      }
-      row[101] = '"BT"';                                  // 102 Herkunft-Kz
-      row[102] = datevQuote(res.documentGuid, 36);        // 103 Buchungs GUID
-      row[113] = '0';                                     // 114 Festschreibung
-      row[114] = formatDatevDDMMYYYY(inv.issueDate);      // 115 Leistungsdatum
+      // A seller's VAT ID is not a destination VAT ID. Never guess a service
+      // date or its tax period from the invoice date. Keep the 103 slot empty.
+      row[101] = '"BT"';
+      row[102] = '""';
+      row[113] = '0';
 
       dataLines.push(row.join(';'));
       entries.push({
@@ -2150,7 +2219,10 @@ export function generateDatevExtf(auditResults, options = {}) {
     headerFieldsCount: metaHeader.length,
     columnCount: DATEV_EXTF_COLUMNS.length,
     rowCount: dataLines.length,
-    skippedTrojanerCount: auditResults.filter((r) => r.trojanCheck?.status === 'DANGER').length,
+    skippedTrojanerCount: auditResults.filter((r) => datevExclusionReason(r, options) === 'mismatch').length,
+    skippedInvalidCount: auditResults.filter((r) => datevExclusionReason(r, options) === 'invalid').length,
+    skippedManualCount: auditResults.filter(r => datevExclusionReason(r, options) === 'manual').length,
+    skippedUnverifiedCount: auditResults.filter((r) => datevExclusionReason(r, options) === 'unverified').length,
     previewRows: entries.slice(0, 3),
     entries,
   };
@@ -2293,10 +2365,8 @@ function sanitizeZipFilename(name, idx) {
 }
 
 export function buildDatevBelegpaketZip(auditResults, rawFilesByName, options = {}) {
-  const includeUnsafe = Boolean(options.includeUnsafe);
-  const exportable = auditResults.filter(
-    (r) => r.invoice && (includeUnsafe || r.trojanCheck?.status !== 'DANGER')
-  );
+  const exportable = auditResults.filter((r) => !datevExclusionReason(r, options));
+  if (!exportable.length) throw new Error('Keine exportfähigen Belege für das Belegpaket.');
   const extf = generateDatevExtf(auditResults, options);
   const nowIso = new Date().toISOString().slice(0, 19);
 
@@ -2314,24 +2384,18 @@ export function buildDatevBelegpaketZip(auditResults, rawFilesByName, options = 
 
     const rawBytes =
       rawFilesByName instanceof Map ? rawFilesByName.get(res.fileName) : rawFilesByName?.[res.fileName];
-    if (rawBytes) {
-      zipEntries.push({
-        name: safeName,
-        data: rawBytes instanceof Uint8Array ? rawBytes : new Uint8Array(rawBytes),
-      });
-    }
+    if (!rawBytes?.byteLength) throw new Error('Originaldatei für das Belegpaket fehlt.');
+    zipEntries.push({
+      name: safeName,
+      data: rawBytes instanceof Uint8Array ? rawBytes : new Uint8Array(rawBytes),
+    });
 
-    const inv = res.invoice;
-    const gross = inv.monetary.grandTotal ?? inv.monetary.duePayable ?? 0;
+    // Document_v060.xsd defines File, not a generic Property extension.
+    const type = options.direction === 'outgoing' ? '2' : '1';
     docXmlBlocks.push(
-      `    <document guid="${escapeXmlAttr(res.documentGuid)}" type="1">\n` +
-        `      <extension xsi:type="File" name="${escapeXmlAttr(safeName)}"/>\n` +
-        `      <extension xsi:type="Property" key="invoiceId" value="${escapeXmlAttr(inv.id)}"/>\n` +
-        `      <extension xsi:type="Property" key="issueDate" value="${escapeXmlAttr(inv.issueDate)}"/>\n` +
-        `      <extension xsi:type="Property" key="vendor" value="${escapeXmlAttr(inv.seller.name)}"/>\n` +
-        `      <extension xsi:type="Property" key="grossAmount" value="${escapeXmlAttr(gross.toFixed(2))}"/>\n` +
-        `      <extension xsi:type="Property" key="currency" value="${escapeXmlAttr(inv.currency)}"/>\n` +
-        `    </document>`
+      `    <document guid="${escapeXmlAttr(res.documentGuid)}" type="${type}">\n` +
+      `      <extension xsi:type="File" name="${escapeXmlAttr(safeName)}"/>\n` +
+      '    </document>'
     );
   }
 

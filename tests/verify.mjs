@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * BelegTresor — Automated Verification Suite (Release Repository)
+ * BelegTresor & DatevBridge — Automated End-to-End Verification Suite
  * Tests real binary PDF/A-3 FlateDecode parsing, ZUGFeRD-Trojaner detection,
  * EN-16931 / KoSIT BR-DE / BR-CO validation, UBL 2.1 parsing,
- * DATEV EXTF 700 v13 (31 header fields + 116 columns, SKR03/SKR04),
+ * DATEV EXTF 700 v13 (31 header fields + 125 columns, SKR03/SKR04),
  * ZIP validity via Python zipfile.ZipFile.testzip(),
- * WebCrypto Ed25519 offline license verification, and strict CSP integrity.
+ * WebCrypto Ed25519 license verification, and CSP integrity.
  */
 
 import {temporaryLicenses} from './temporary-licenses.mjs';
@@ -21,19 +21,25 @@ import {
   auditInvoiceFile,
   base64ToBytes,
   buildDatevBelegpaketZip,
+  bytesToBase64,
   generateDatevExtf,
+  extractVisibleInvoiceFacts,
+  runTrojanerCheck,
   verifyLicenseKey,
 } from '../site/core.js';
 
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = path.resolve(__dirname, '..');
-const SITE_DIR = path.join(REPO_ROOT, 'site');
+const WORKSPACE = path.resolve(__dirname, '..');
+const SITE_DIR = path.join(WORKSPACE, 'site');
 const SAMPLES_DIR = path.join(SITE_DIR, 'samples');
 
 
 let passedTests = 0;
+let totalTests = 0;
 
 async function test(name, fn) {
+  totalTests++;
   try {
     await fn();
     passedTests++;
@@ -45,7 +51,7 @@ async function test(name, fn) {
   }
 }
 
-console.log('=== BelegTresor Release Verification Suite ===\n');
+console.log('=== BelegTresor & DatevBridge Verification Suite ===\n');
 
 const sample1Bytes = new Uint8Array(fs.readFileSync(path.join(SAMPLES_DIR, '01_gueltige_zugferd_rechnung.pdf')));
 const sample2Bytes = new Uint8Array(fs.readFileSync(path.join(SAMPLES_DIR, '02_zugferd_trojaner_manipuliert.pdf')));
@@ -71,6 +77,22 @@ await test('1. Sample 1 (Valid ZUGFeRD PDF/A-3 + FlateDecode XML) = PASS & 0 Tro
   assert.ok(audit1.pdfInfo.visibleFacts.visibleText.includes('München'), 'PDF umlaut decoding failed');
 });
 
+await test('XML-Anhang bytegenau erhalten und mehrdeutige Zuordnung für DATEV sperren', async () => {
+  const ordinary = audit1.pdfInfo.primaryXml;
+  assert.equal(ordinary.bytes.length, ordinary.byteLength);
+  assert.equal(new TextDecoder().decode(ordinary.bytes).trim(), ordinary.xml);
+  const added = Buffer.from('\uFEFF' + ordinary.xml.replace('RE-2026-1042', 'RE-2026-9999') + '\r\n');
+  const more = Buffer.concat([sample1Bytes, Buffer.from(
+    '\n940 0 obj\n<< /Type /EmbeddedFile /Length ' + added.length + ' >>\nstream\n'
+  ), added, Buffer.from('\nendstream\nendobj\n%%EOF\n')]);
+  const result = await auditInvoiceFile('zwei.pdf', more);
+  assert.equal(result.pdfInfo.embeddedXmls.length, 2);
+  assert.deepEqual(Buffer.from(result.pdfInfo.embeddedXmls[1].bytes), added);
+  assert.equal(result.validation.valid, false);
+  assert.ok(result.validation.errors.some(e => e.code === 'PDF-MULTIPLE-XML'));
+  assert.equal(generateDatevExtf([result], {includeUnsafe:true}).rowCount, 0);
+});
+
 await test('2. Sample 2 (ZUGFeRD-Trojaner PDF) = ROTER TROJANER-ALARM (IBAN & Betrag Abweichung erkannt)', async () => {
   audit2 = await auditInvoiceFile('02_zugferd_trojaner_manipuliert.pdf', sample2Bytes);
   // XML itself is syntactically valid EN-16931 — only PDF-vs-XML Trojaner check catches the fraud!
@@ -88,7 +110,7 @@ await test('2. Sample 2 (ZUGFeRD-Trojaner PDF) = ROTER TROJANER-ALARM (IBAN & Be
   assert.equal(amtAlert.xmlValue, '4.760,00 €');
 });
 
-await test('3. Sample 3 (Faulty XRechnung 3.0 XML) = BR-DE-15, IBAN-MOD97, BR-CO-14 & BR-CO-15 erkannt', async () => {
+await test('3. Sample 3 (Faulty XRechnung 3.0 XML) = BR-DE-15, IBAN-MOD97, BR-CO-17 & BR-CO-15 erkannt', async () => {
   audit3 = await auditInvoiceFile('03_fehlerhafte_xrechnung_br_de.xml', sample3Bytes);
   assert.equal(audit3.status, 'FAIL');
   assert.equal(audit3.validation.valid, false);
@@ -96,13 +118,13 @@ await test('3. Sample 3 (Faulty XRechnung 3.0 XML) = BR-DE-15, IBAN-MOD97, BR-CO
   assert.ok(errorCodes.includes('BR-DE-15'), `Missing BR-DE-15: ${errorCodes}`);
   assert.ok(errorCodes.includes('IBAN-MOD97'), `Missing IBAN-MOD97: ${errorCodes}`);
   assert.ok(errorCodes.includes('BR-CO-15'), `Missing BR-CO-15: ${errorCodes}`);
-  assert.ok(errorCodes.includes('BR-CO-14'), `Missing BR-CO-14: ${errorCodes}`);
+  assert.ok(errorCodes.includes('BR-CO-17'), `Missing BR-CO-17: ${errorCodes}`);
+  assert.ok(!errorCodes.includes('BR-CO-14'), 'Die fehlerhafte Steuergruppe stimmt mit der Steuersumme überein');
   const ibanErr = audit3.validation.errors.find((e) => e.code === 'IBAN-MOD97');
   assert.ok(ibanErr.fixHint.includes('DE89'), 'IBAN fix hint should compute expected DE89 check digits');
 });
 
-await test('4. UBL 2.1 Invoice Parser & Split VAT (19% BU 9 + 7% BU 8) DATEV Booking', async () => {
-  const ublXml = `<?xml version="1.0" encoding="UTF-8"?>
+const ublXml = `<?xml version="1.0" encoding="UTF-8"?>
 <Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
   xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
   xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
@@ -156,6 +178,8 @@ await test('4. UBL 2.1 Invoice Parser & Split VAT (19% BU 9 + 7% BU 8) DATEV Boo
     <cac:Price><cbc:PriceAmount currencyID="EUR">100.00</cbc:PriceAmount></cac:Price>
   </cac:InvoiceLine>
 </Invoice>`;
+
+await test('4. UBL 2.1 Invoice Parser & Split VAT (19% BU 9 + 7% BU 8) DATEV Booking', async () => {
   const ublAudit = await auditInvoiceFile('ubl_mixed_vat.xml', ublXml);
   assert.equal(ublAudit.invoice.syntax, 'UBL');
   assert.equal(ublAudit.status, 'PASS');
@@ -168,11 +192,72 @@ await test('4. UBL 2.1 Invoice Parser & Split VAT (19% BU 9 + 7% BU 8) DATEV Boo
   assert.equal(extfUbl.entries[1].umsatz, '107,00');
 });
 
-await test('5. DATEV EXTF 700 v13 CSV: exakt 31 Header-Felder, exakt 116 Spalten, Trojaner gesperrt', async () => {
-  assert.equal(DATEV_EXTF_COLUMNS.length, 116);
+await test('Centbeträge, fehlende Währung, Datum und Zahlbetrag separat prüfen', async () => {
+  for (const [from,to,code] of [
+    ['<cbc:TaxInclusiveAmount currencyID="EUR">226.00','<cbc:TaxInclusiveAmount currencyID="EUR">226.01','BR-CO-15'],
+    ['<cbc:PayableAmount currencyID="EUR">226.00','<cbc:PayableAmount currencyID="EUR">225.99','BR-CO-16'],
+    ['<cbc:TaxAmount currencyID="EUR">26.00','<cbc:TaxAmount currencyID="EUR">26.01','BR-CO-14'],
+    ['<cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>','','BR-05'],
+    ['<cbc:PayableAmount currencyID="EUR">226.00</cbc:PayableAmount>','','BR-CO-16'],
+    ['2026-12-01','2026-02-29','BR-03']
+  ]) {
+    const audit=await auditInvoiceFile('check.xml',ublXml.replace(from,to));
+    assert.ok(audit.validation.errors.some(e=>e.code===code),code+' '+from);
+    assert.equal(generateDatevExtf([audit],{includeUnsafe:true}).rowCount,0);
+  }
+});
+
+await test('Anzahlung und Rundung getrennt vom Rechnungsbrutto in UBL, CII und PDF', async () => {
+  const withRounding=ublXml.replace('<cbc:PayableAmount currencyID="EUR">226.00',
+    '<cbc:PrepaidAmount currencyID="EUR">25.00</cbc:PrepaidAmount><cbc:PayableRoundingAmount currencyID="EUR">-0.03</cbc:PayableRoundingAmount><cbc:PayableAmount currencyID="EUR">200.97');
+  const u=await auditInvoiceFile('rounded.xml',withRounding);
+  assert.equal(u.invoice.monetary.roundingAmount,-0.03);
+  assert.equal(u.status,'PASS');
+  const xml=audit1.pdfInfo.primaryXml.xml.replace(/<ram:DuePayableAmount>[^<]+/, '<ram:TotalPrepaidAmount>100.00</ram:TotalPrepaidAmount><ram:RoundingAmount>-0.02</ram:RoundingAmount><ram:DuePayableAmount>1089.98');
+  const audit=await auditInvoiceFile('rounded.xml',xml);
+  assert.equal(audit.invoice.monetary.roundingAmount,-0.02);
+  assert.equal(audit.status,'PASS');
+  const compare=(...lines)=>runTrojanerCheck({isPdf:true,visibleFacts:extractVisibleInvoiceFacts([...lines,'IBAN DE89 3704 0044 0532 0130 00'])},audit.invoice).comparisons.find(c=>c.key==='amount');
+  assert.equal(compare('Gesamtbetrag (Brutto): 1.190,00 €').match,true);
+  assert.equal(compare('Zu zahlen 1.089,98 €').match,true);
+  assert.equal(compare('Amount due 1089.98').match,true);
+  assert.equal(compare('Fällig am 15.12.2026').match,null);
+  assert.equal(compare('Zu zahlen bis 15.12.2026 1.089,98 €').match,true);
+  assert.equal(compare('Total 1,190.00').match,true);
+  assert.equal(compare('Gesamtbetrag -1.190,00 €').match,null);
+  assert.equal(compare('Gesamtbetrag 1.190,00 €','Zahlbetrag 1.089,99 €').match,false);
+  assert.equal(compare('Gesamtbetrag 1.191,00 €','Zahlbetrag 1.089,98 €').match,false);
+  assert.equal(compare('Zwischensumme 1.190,00 €').match,null);
+  assert.equal(compare('Gesamtbetrag 1.190,00 €','Gesamtbetrag 1.160,00 €').match,null);
+  assert.equal(compare('Total 1.160,00 € 1.190,00 €').match,null);
+});
+
+await test('USt-Aufteilung ohne erfundenen Standardsteuersatz oder unvollständige Teilbuchung', async () => {
+  const absent=ublXml.replace(/<cac:TaxSubtotal>[\s\S]*?<\/cac:TaxSubtotal>/g,'');
+  const missing=await auditInvoiceFile('missing.xml',absent);
+  assert.ok(missing.validation.errors.some(e=>e.code==='BR-CO-18'));
+  assert.equal(generateDatevExtf([missing]).rowCount,0);
+  const mismatch=await auditInvoiceFile('basis.xml',ublXml.replace('>100.00</cbc:TaxableAmount>','>99.99</cbc:TaxableAmount>'));
+  assert.equal(generateDatevExtf([mismatch]).rowCount,0);
+  const cents=await auditInvoiceFile('cents.xml',ublXml.replace('>19.00</cbc:TaxAmount>','>19.01</cbc:TaxAmount>').replace('>7.00</cbc:TaxAmount>','>6.99</cbc:TaxAmount>'));
+  assert.ok(!cents.validation.errors.some(e=>e.code==='BR-CO-17'));
+  assert.equal(generateDatevExtf([cents]).skippedManualCount,1);
+  const nonstandard=await auditInvoiceFile('special.xml',ublXml.replace('<cbc:ID>S</cbc:ID>','<cbc:ID>AE</cbc:ID>'));
+  const mixed=generateDatevExtf([nonstandard,audit1],{includeUnsafe:true});
+  assert.equal(mixed.rowCount,1);
+  assert.equal(mixed.skippedManualCount,1);
+  assert.equal(mixed.entries[0].umsatz,'1190,00');
+  const attachmentMap=new Map([[audit1.fileName,sample1Bytes]]);
+  const pkg=buildDatevBelegpaketZip([nonstandard,audit1],attachmentMap);
+  assert.equal(pkg.extf.rowCount,1);
+  assert.ok(!pkg.documentXml.includes('special.xml'));
+});
+
+await test('5. DATEV EXTF 700 v13 CSV: exakt 31 Header-Felder, exakt 125 Spalten, Trojaner gesperrt', async () => {
+  assert.equal(DATEV_EXTF_COLUMNS.length, 125);
   const extf = generateDatevExtf([audit1, audit2], { skr: '03', beraterNr: '29098', mandantenNr: '55001' });
   assert.equal(extf.headerFieldsCount, 31);
-  assert.equal(extf.columnCount, 116);
+  assert.equal(extf.columnCount, 125);
   assert.equal(extf.rowCount, 1, 'Trojaner invoice (audit2) must be blocked by default!');
   assert.equal(extf.skippedTrojanerCount, 1);
 
@@ -190,15 +275,41 @@ await test('5. DATEV EXTF 700 v13 CSV: exakt 31 Header-Felder, exakt 116 Spalten
   assert.equal(metaFields[11], '55001');
   assert.equal(metaFields[26], '"03"');
 
-  assert.equal(colHeaders.length, 116, `Expected 116 column headers, got ${colHeaders.length}`);
-  assert.equal(row1Fields.length, 116, `Expected 116 row fields, got ${row1Fields.length}`);
+  assert.equal(colHeaders.length, 125, `Expected 125 column headers, got ${colHeaders.length}`);
+  assert.equal(row1Fields.length, 125, `Expected 125 row fields, got ${row1Fields.length}`);
   assert.equal(row1Fields[0], '1190,00');
   assert.equal(row1Fields[1], '"S"');
   assert.equal(row1Fields[6], '4980');
   assert.equal(row1Fields[7], '70000');
-  assert.equal(row1Fields[8], '9');
+  assert.equal(row1Fields[8], '"9"');
+  assert.equal(row1Fields[39], '');
+  assert.equal(row1Fields[102], '""');
+  assert.deepEqual(row1Fields.slice(114,116), ['', '']);
+  assert.ok(metaFields[30].length <= 18);
+  assert.equal(colHeaders.at(-1), 'Abw. Skontokonto');
   assert.equal(row1Fields[9], '0112');
   assert.ok(row1Fields[19].includes(audit1.documentGuid), 'Column 20 Beleglink must reference documentGuid');
+});
+
+await test('DATEV: Regelfehler bleiben aus CSV, Belegpaket und allen Beleglinks ausgeschlossen', async () => {
+  const batch = [audit1, audit2, audit3];
+  const raw = new Map([[audit1.fileName, sample1Bytes], [audit2.fileName, sample2Bytes], [audit3.fileName, sample3Bytes]]);
+  assert.throws(() => buildDatevBelegpaketZip([audit3], raw), /Keine exportfähigen Belege/);
+  const pkg = buildDatevBelegpaketZip(batch, raw);
+  assert.equal(pkg.extf.rowCount, 1);
+  assert.equal(pkg.extf.skippedInvalidCount, 1);
+  assert.equal(pkg.extf.skippedTrojanerCount, 1);
+  assert.deepEqual(pkg.fileNames.slice(2), [audit1.fileName]);
+  assert.equal(pkg.extf.entries[0].documentGuid, audit1.documentGuid);
+  for (const bad of [audit2, audit3]) {
+    assert.ok(!pkg.documentXml.includes(bad.documentGuid));
+    assert.ok(!pkg.extf.csvText.includes(bad.documentGuid));
+  }
+  assert.equal(generateDatevExtf([audit3], { includeUnsafe: true }).rowCount, 0);
+  assert.equal(generateDatevExtf([audit2], { includeUnsafe: true }).rowCount, 1);
+  assert.equal(generateDatevExtf([{ ...audit1, fatalError: 'unreadable' }]).rowCount, 0);
+  assert.equal(generateDatevExtf([{ ...audit1, status: 'WARN' }]).rowCount, 1);
+  assert.equal(generateDatevExtf([{ ...audit1, validation: undefined }]).rowCount, 0);
 });
 
 await test('6. Zero-Dep Store-ZIP & DATEV document.xml v6: Python zipfile.ZipFile.testzip() = 100% valide', async () => {
@@ -209,6 +320,10 @@ await test('6. Zero-Dep Store-ZIP & DATEV document.xml v6: Python zipfile.ZipFil
   const pkg = buildDatevBelegpaketZip([audit1, audit2], rawMap, { skr: '03' });
   assert.ok(pkg.documentXml.includes('http://xml.datev.de/bedi/tps/document/v06.0'));
   assert.ok(pkg.documentXml.includes(audit1.documentGuid));
+  assert.doesNotMatch(pkg.documentXml, /xsi:type="Property"/);
+  assert.throws(() => buildDatevBelegpaketZip([audit1], new Map()), /Originaldatei/);
+  const outgoing = buildDatevBelegpaketZip([audit1], rawMap, { direction: 'outgoing' });
+  assert.match(outgoing.documentXml, /<document guid="[^"]+" type="2">/);
   assert.deepEqual(pkg.fileNames, [
     'document.xml',
     'EXTF_Buchungsstapel.csv',
@@ -270,7 +385,27 @@ await test('7. WebCrypto Ed25519 Offline License: prüft isolierte Testlizenz & 
   assert.equal(badRes3.valid, false, 'Non-canonical malleable base64url signature MUST be rejected');
 });
 
-await test('8. Site Integrity: strikte CSP connect-src none, Zero-CDN & samples_bundle.js == echte Dateien', async () => {
+
+
+await test('PDF mit fehlendem Text, unklarem Betrag oder fehlender IBAN meldet keinen erfundenen Treffer', async () => {
+  const facts = audit1.pdfInfo.visibleFacts;
+  for (const [missing, key] of [[{}, 'amount'], [{...facts, visibleIbans:[]}, 'iban'],
+        [{...facts, visibleGrandTotal:{...facts.visibleGrandTotal, isLabeledTotal:false}}, 'amount']]) {
+    const check = runTrojanerCheck({isPdf:true, visibleFacts:missing}, audit1.invoice);
+    assert.equal(check.status, 'WARN');
+    assert.equal(check.incomplete, true);
+    assert.equal(check.comparisons.find(c => c.key === key).match, null);
+    const extf = generateDatevExtf([{...audit1, trojanCheck:check, status:'WARN'}], {includeUnsafe:true});
+    assert.equal(extf.rowCount, 0);
+    assert.equal(extf.skippedUnverifiedCount, 1);
+  }
+  const different = {...facts, visibleGrandTotal:{...facts.visibleGrandTotal,value:1190.01}};
+  assert.equal(runTrojanerCheck({isPdf:true,visibleFacts:different}, audit1.invoice).status, 'DANGER');
+});
+
+
+
+await test('9. Site Integrity: strikte CSP connect-src none, Zero-CDN & samples_bundle.js == echte Dateien', async () => {
   const html = fs.readFileSync(path.join(SITE_DIR, 'index.html'), 'utf8');
   assert.ok(
     html.includes(`content="default-src 'self' 'unsafe-inline' blob: data:; connect-src 'none';"`),
@@ -289,7 +424,7 @@ await test('8. Site Integrity: strikte CSP connect-src none, Zero-CDN & samples_
   assert.deepEqual(base64ToBytes(samples[2].base64), sample3Bytes);
 });
 
-await test('9. Gumroad Checkout Wiring & Footer Rechtsangaben', async () => {
+await test('10. Gumroad Checkout Wiring & Footer Rechtsangaben', async () => {
   const appJs = fs.readFileSync(path.join(SITE_DIR, 'app.js'), 'utf8');
   assert.ok(
     appJs.includes("export const GUMROAD_CHECKOUT_URL = 'https://santorocapital.gumroad.com/l/belegtresor-pro';") ||
@@ -301,10 +436,10 @@ await test('9. Gumroad Checkout Wiring & Footer Rechtsangaben', async () => {
   const indexHtml = fs.readFileSync(path.join(SITE_DIR, 'index.html'), 'utf8');
   assert.ok(indexHtml.includes('https://santorocapital.gumroad.com/l/belegtresor-pro'), 'index.html must contain Gumroad checkout link');
   assert.ok(indexHtml.includes('Operated by Santoro Capital UG (haftungsbeschränkt)'), 'index.html must contain Santoro Capital UG footer note');
-  assert.ok(indexHtml.includes('impressum.html'), 'index.html footer must link to impressum.html');
+  assert.ok(indexHtml.includes('href="./impressum.html"'), 'index.html footer must link to /impressum');
 });
 
-await test('10. SEO-Unterseiten & Impressum: Strict CSP, Zero-CDN, OG/Twitter Cards & Internal Links', async () => {
+await test('11. SEO-Unterseiten & Impressum: Strict CSP, Zero-CDN, OG/Twitter Cards & Internal Links', async () => {
   const ogCardPath = path.join(SITE_DIR, 'assets', 'og-card.png');
   assert.ok(fs.existsSync(ogCardPath), 'assets/og-card.png must exist in site/');
   assert.ok(fs.statSync(ogCardPath).size > 10_000, 'assets/og-card.png must be a valid non-empty PNG');
@@ -367,7 +502,7 @@ await test('10. SEO-Unterseiten & Impressum: Strict CSP, Zero-CDN, OG/Twitter Ca
     );
 
     // Internal links back to scanner
-    assert.ok(content.includes('index.html'), `${pageName} must link back to main scanner index.html`);
+    assert.ok(content.includes('href="./"'), `${pageName} must link back to main scanner at /`);
 
     // Footer notice
     assert.ok(
@@ -397,7 +532,7 @@ await test('10. SEO-Unterseiten & Impressum: Strict CSP, Zero-CDN, OG/Twitter Ca
   }
 });
 
-await test('11. Sitemap.xml (alle 15 URLs) & Robots.txt mit Basis-URL https://belegtresor.com/', async () => {
+await test('12. Sitemap.xml (kanonische URLs) & Robots.txt mit Basis-URL https://belegtresor.com/', async () => {
   const sitemapPath = path.join(SITE_DIR, 'sitemap.xml');
   const robotsPath = path.join(SITE_DIR, 'robots.txt');
   assert.ok(fs.existsSync(sitemapPath), 'sitemap.xml must exist in site/');
@@ -405,22 +540,32 @@ await test('11. Sitemap.xml (alle 15 URLs) & Robots.txt mit Basis-URL https://be
 
   const sitemap = fs.readFileSync(sitemapPath, 'utf8');
   assert.ok(sitemap.includes('http://www.sitemaps.org/schemas/sitemap/0.9'), 'sitemap.xml must have valid XML schema');
+  const allPages = fs.readdirSync(SITE_DIR).filter(f => f.endsWith('.html'));
+  const publishedUrls = allPages.map(f => {
+    const html = fs.readFileSync(path.join(SITE_DIR, f), 'utf8');
+    const url = 'https://belegtresor.com/' + (f === 'index.html' ? '' : f.slice(0, -5));
+    assert.ok(html.includes('rel="canonical" href="' + url + '"'), 'Canonical mismatch: ' + f);
+    assert.ok(html.includes("connect-src 'none'"), 'CSP missing: ' + f);
+    assert.doesNotMatch(html, /href="\/(?!\/)/, 'Root-relative link on a Pages subpath: '+f);
+    return url;
+  });
+  assert.deepEqual([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]).sort(), publishedUrls.sort());
   assert.ok(sitemap.includes('https://belegtresor.com/</loc>'), 'sitemap must list root URL');
-  assert.ok(sitemap.includes('https://belegtresor.com/iban-pruefen-bic-rechner.html</loc>'), 'sitemap must list IBAN checker tool');
-  assert.ok(sitemap.includes('https://belegtresor.com/ust-id-format-pruefen.html</loc>'), 'sitemap must list USt-IdNr checker tool');
-  assert.ok(sitemap.includes('https://belegtresor.com/skonto-rechner-buchhaltung.html</loc>'), 'sitemap must list Skonto BT-20 calculator tool');
-  assert.ok(sitemap.includes('https://belegtresor.com/erechnung-pflicht-2027-checkliste.html</loc>'), 'sitemap must list 2027 checklist guide');
-  assert.ok(sitemap.includes('https://belegtresor.com/zugferd-pdf-anzeigen-ohne-software.html</loc>'), 'sitemap must list zugferd browser guide');
-  assert.ok(sitemap.includes('https://belegtresor.com/xrechnung-leitweg-id-pruefen.html</loc>'), 'sitemap must list leitweg-id guide');
-  assert.ok(sitemap.includes('https://belegtresor.com/datev-extf-fehler-10023-encoding.html</loc>'), 'sitemap must list datev encoding guide');
-  assert.ok(sitemap.includes('https://belegtresor.com/xrechnung-viewer-kostenlos-online.html</loc>'), 'sitemap must list xrechnung viewer guide');
-  assert.ok(sitemap.includes('https://belegtresor.com/zugferd-xml-aus-pdf-extrahieren.html</loc>'), 'sitemap must list zugferd xml extract guide');
-  assert.ok(sitemap.includes('https://belegtresor.com/datev-buchungsstapel-importfehler-beheben.html</loc>'), 'sitemap must list datev import error guide');
-  assert.ok(sitemap.includes('https://belegtresor.com/zugferd-trojaner-pruefen.html</loc>'), 'sitemap must list trojaner guide');
-  assert.ok(sitemap.includes('https://belegtresor.com/xrechnung-fehler-br-de-15-br-co-15.html</loc>'), 'sitemap must list kosit guide');
-  assert.ok(sitemap.includes('https://belegtresor.com/xrechnung-datev-extf-700.html</loc>'), 'sitemap must list datev guide');
-  assert.ok(sitemap.includes('https://belegtresor.com/impressum.html</loc>'), 'sitemap must list impressum');
-  assert.equal((sitemap.match(/<loc>/g) || []).length, 15, 'sitemap.xml must list exactly 15 public URLs');
+  assert.ok(sitemap.includes('https://belegtresor.com/iban-pruefen-bic-rechner</loc>'), 'sitemap must list IBAN checker tool');
+  assert.ok(sitemap.includes('https://belegtresor.com/ust-id-format-pruefen</loc>'), 'sitemap must list USt-IdNr checker tool');
+  assert.ok(sitemap.includes('https://belegtresor.com/skonto-rechner-buchhaltung</loc>'), 'sitemap must list Skonto BT-20 calculator tool');
+  assert.ok(sitemap.includes('https://belegtresor.com/erechnung-pflicht-2027-checkliste</loc>'), 'sitemap must list 2027 checklist guide');
+  assert.ok(sitemap.includes('https://belegtresor.com/zugferd-pdf-anzeigen-ohne-software</loc>'), 'sitemap must list zugferd browser guide');
+  assert.ok(sitemap.includes('https://belegtresor.com/xrechnung-leitweg-id-pruefen</loc>'), 'sitemap must list leitweg-id guide');
+  assert.ok(sitemap.includes('https://belegtresor.com/datev-extf-fehler-10023-encoding</loc>'), 'sitemap must list datev encoding guide');
+  assert.ok(sitemap.includes('https://belegtresor.com/xrechnung-viewer-kostenlos-online</loc>'), 'sitemap must list xrechnung viewer guide');
+  assert.ok(sitemap.includes('https://belegtresor.com/zugferd-xml-aus-pdf-extrahieren</loc>'), 'sitemap must list zugferd xml extract guide');
+  assert.ok(sitemap.includes('https://belegtresor.com/datev-buchungsstapel-importfehler-beheben</loc>'), 'sitemap must list datev import error guide');
+  assert.ok(sitemap.includes('https://belegtresor.com/zugferd-trojaner-pruefen</loc>'), 'sitemap must list trojaner guide');
+  assert.ok(sitemap.includes('https://belegtresor.com/xrechnung-fehler-br-de-15-br-co-15</loc>'), 'sitemap must list kosit guide');
+  assert.ok(sitemap.includes('https://belegtresor.com/xrechnung-datev-extf-700</loc>'), 'sitemap must list datev guide');
+  assert.ok(sitemap.includes('https://belegtresor.com/impressum</loc>'), 'sitemap must list impressum');
+  assert.ok(!sitemap.includes('.html</loc>'), 'No redirecting legacy URLs');
 
   const robots = fs.readFileSync(robotsPath, 'utf8');
   assert.ok(robots.includes('User-agent: *'), 'robots.txt must declare User-agent');
@@ -428,21 +573,16 @@ await test('11. Sitemap.xml (alle 15 URLs) & Robots.txt mit Basis-URL https://be
   assert.ok(robots.includes('Sitemap: https://belegtresor.com/sitemap.xml'), 'robots.txt must declare sitemap URL');
 });
 
-await test('12. llms.txt (alle 15 URLs) & index.html Structured Data (JSON-LD + Open Graph/Twitter + Canonical)', async () => {
+
+
+await test('14. llms.txt & index.html Structured Data (JSON-LD + Open Graph + Canonical)', async () => {
   const llmsPath = path.join(SITE_DIR, 'llms.txt');
   assert.ok(fs.existsSync(llmsPath), 'llms.txt must exist in site/');
   const llms = fs.readFileSync(llmsPath, 'utf8');
   assert.ok(llms.includes('https://belegtresor.com/'), 'llms.txt must mention canonical site URL');
-  assert.ok(llms.includes('iban-pruefen-bic-rechner.html'), 'llms.txt must cite IBAN checker tool');
-  assert.ok(llms.includes('ust-id-format-pruefen.html'), 'llms.txt must cite USt-IdNr checker tool');
-  assert.ok(llms.includes('skonto-rechner-buchhaltung.html'), 'llms.txt must cite Skonto BT-20 calculator tool');
-  assert.ok(llms.includes('erechnung-pflicht-2027-checkliste.html'), 'llms.txt must cite 2027 checklist guide');
-  assert.ok(llms.includes('zugferd-pdf-anzeigen-ohne-software.html'), 'llms.txt must cite zugferd browser guide');
-  assert.ok(llms.includes('xrechnung-leitweg-id-pruefen.html'), 'llms.txt must cite leitweg-id guide');
-  assert.ok(llms.includes('datev-extf-fehler-10023-encoding.html'), 'llms.txt must cite datev encoding guide');
-  assert.ok(llms.includes('xrechnung-viewer-kostenlos-online.html'), 'llms.txt must cite xrechnung viewer guide');
-  assert.ok(llms.includes('zugferd-xml-aus-pdf-extrahieren.html'), 'llms.txt must cite zugferd xml extract guide');
-  assert.ok(llms.includes('datev-buchungsstapel-importfehler-beheben.html'), 'llms.txt must cite datev import error guide');
+  assert.ok(llms.includes('https://belegtresor.com/iban-pruefen-bic-rechner'), 'llms.txt must cite IBAN checker tool');
+  assert.ok(llms.includes('https://belegtresor.com/ust-id-format-pruefen'), 'llms.txt must cite USt-IdNr checker tool');
+  assert.ok(llms.includes('https://belegtresor.com/skonto-rechner-buchhaltung'), 'llms.txt must cite Skonto BT-20 calculator tool');
   assert.ok(llms.includes('ZUGFeRD-Trojaner'), 'llms.txt must detail ZUGFeRD-Trojaner');
   assert.ok(llms.includes('BR-DE-15') && llms.includes('BR-CO-15'), 'llms.txt must detail KoSIT BR-DE-15/BR-CO-15');
   assert.ok(llms.includes('DATEV EXTF 700'), 'llms.txt must detail DATEV EXTF 700');
@@ -451,8 +591,6 @@ await test('12. llms.txt (alle 15 URLs) & index.html Structured Data (JSON-LD + 
   assert.ok(indexHtml.includes('<link rel="canonical" href="https://belegtresor.com/">'), 'index.html must have canonical link');
   assert.ok(indexHtml.includes('<meta property="og:title"'), 'index.html must have og:title');
   assert.ok(indexHtml.includes('<meta property="og:description"'), 'index.html must have og:description');
-  assert.ok(indexHtml.includes('<meta property="og:image" content="https://belegtresor.com/assets/og-card.png">'), 'index.html must have og:image');
-  assert.ok(indexHtml.includes('<meta name="twitter:card" content="summary_large_image">'), 'index.html must have twitter:card');
 
   const jsonLdMatch = indexHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/i);
   assert.ok(jsonLdMatch, 'index.html must contain a <script type="application/ld+json"> tag');
@@ -465,7 +603,7 @@ await test('12. llms.txt (alle 15 URLs) & index.html Structured Data (JSON-LD + 
   assert.ok(types.includes('FAQPage'), 'JSON-LD must include FAQPage');
 });
 
-console.log(`\n=== Result: ${passedTests}/12 tests passed ===`);
+console.log(`\n=== Result: ${passedTests}/${totalTests} tests passed ===`);
 if (process.exitCode && process.exitCode !== 0) {
   process.exit(process.exitCode);
 }

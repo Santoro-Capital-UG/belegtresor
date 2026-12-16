@@ -19,10 +19,10 @@
   </script>
   <title>Impressum &amp; Datenschutz-Architektur — BelegTresor</title>
   <meta name="description" content="Impressum, rechtliche Angaben gemäß § 5 DDG und technische Zero-Upload-Datenschutzerklärung für BelegTresor — betrieben durch die Santoro Capital UG (haftungsbeschränkt).">
-  <link rel="canonical" href="https://belegtresor.com/impressum.html">
+  <link rel="canonical" href="https://belegtresor.com/impressum">
   <meta property="og:title" content="Impressum &amp; Datenschutz-Architektur — BelegTresor">
   <meta property="og:description" content="Impressum, rechtliche Angaben gemäß § 5 DDG und technische Zero-Upload-Datenschutzerklärung für BelegTresor — betrieben durch die Santoro Capital UG (haftungsbeschränkt).">
-  <meta property="og:url" content="https://belegtresor.com/impressum.html">
+  <meta property="og:url" content="https://belegtresor.com/impressum">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="de_DE">
   <meta property="og:site_name" content="BelegTresor">
@@ -35,11 +35,12 @@
   <meta name="twitter:description" content="Rechtliche Angaben und technische Zero-Upload-Architektur (connect-src 'none') für BelegTresor.">
   <meta name="twitter:image" content="https://belegtresor.com/assets/og-card.png">
   <link rel="stylesheet" href="./styles.css">
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
 </head>
 <body>
   <header class="topbar topbar-minimal">
     <div class="topbar-inner">
-      <a href="index.html" class="brand" aria-label="BelegTresor Startseite">
+      <a href="./" class="brand" aria-label="BelegTresor Startseite">
         <span class="brand-icon" aria-hidden="true">
           <svg width="30" height="30" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
             <rect width="40" height="40" rx="8" fill="#FAF9F6"/>
@@ -56,13 +57,13 @@
       </a>
 
       <nav class="topbar-nav" aria-label="Hauptnavigation">
-        <a href="index.html#funktionsweise" class="nav-link">Funktionsweise</a>
-        <a href="index.html#preise" class="nav-link">Preise</a>
-        <a href="impressum.html" class="nav-link" aria-current="page">Impressum</a>
+        <a href="./#funktionsweise" class="nav-link">Funktionsweise</a>
+        <a href="./#preise" class="nav-link">Preise</a>
+        <a href="./impressum.html" class="nav-link" aria-current="page">Impressum</a>
       </nav>
 
       <div class="topbar-actions">
-        <a href="index.html" class="btn btn-sm btn-primary">Zum Prüfstand</a>
+        <a href="./" class="btn btn-sm btn-primary">Zum Prüfstand</a>
         <button type="button" id="themeToggleBtn" class="btn btn-ghost btn-icon-only" aria-label="Farbschema umschalten" title="Hell-/Dunkelmodus wechseln">
           <span class="theme-icon-dark" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></span>
           <span class="theme-icon-light" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
@@ -73,7 +74,7 @@
   </header>
 
   <main class="guide-page">
-    <a href="index.html" class="guide-breadcrumb">← Zurück zum BelegTresor E-Rechnungs-Prüfstand</a>
+    <a href="./" class="guide-breadcrumb">← Zurück zum BelegTresor E-Rechnungs-Prüfstand</a>
 
     <section class="guide-hero">
       <div class="guide-badge">Rechtliche Angaben &amp; Datenschutz</div>
@@ -124,17 +125,13 @@
     </article>
 
     <article class="guide-card">
-      <h2>Technischer Datenschutz-Hinweis (Direkt im Browser · Kein Server-Upload)</h2>
-      <p>
-        Die Web-Anwendung <strong>BelegTresor</strong> läuft direkt in Ihrem Webbrowser — ohne Installation und ohne Cloud-Upload.
-        Sämtliche Rechnungsdateien (ZUGFeRD-PDFs, Factur-X, XRechnung-XMLs) werden <strong>ausschließlich im flüchtigen Arbeitsspeicher Ihres Endgeräts</strong> geprüft und nach dem Schließen des Browser-Tabs restlos verworfen.
-      </p>
-      <div class="guide-callout ok">
-        <strong>Technisch erzwingbare Netzwerk-Isolation:</strong><br>
-        BelegTresor setzt per Content-Security-Policy eine strikte Ausgehende-Verbindungen-Sperre durch:
-        <pre class="guide-code" style="margin:10px 0;">Content-Security-Policy: default-src 'self' 'unsafe-inline' blob: data:; connect-src 'none';</pre>
-        Durch <code>connect-src 'none'</code> blockiert Ihr Browser technisch jede ausgehende Datenübertragung. Rechnungsbeträge, Mandantennamen oder IBANs können Ihren Rechner nicht verlassen — jederzeit eigenständig prüfbar im Netzwerk-Reiter der Browser-Entwicklerwerkzeuge.
-      </div>
+      <h2>Wie BelegTresor Daten verarbeitet</h2>
+      <p>Die App liest Ihre Rechnungen direkt im Browser. Sie lädt die Dateien weder zur Prüfung noch für den Export auf einen Server. Der Browser blockiert Netzwerkaufrufe der App per <code>connect-src 'none'</code>. Heruntergeladene Dokumente und Berichte bleiben auf Ihrem Gerät.</p>
+      <h3>Website und Reichweitenmessung</h3>
+      <p>Cloudflare liefert die Website aus. Um Seitenaufrufe zu zählen und automatisierte Anfragen zu erkennen, speichern wir in Cloudflare D1 Zeit, Seitenpfad, Demostatus, Land, verweisende Domain, gegebenenfalls Kampagnenquelle und eine Bot-Einstufung. Aus IP-Adresse und Browserkennung entsteht ein monatlich wechselnder, pseudonymer Hashwert. In dieser Statistik speichern wir die IP-Adresse und den Browsertext nicht im Klartext und setzen keine Analyse-Cookies.</p>
+      <p>Für Demoaufrufe, Musterabrufe und Weiterleitungen zu Gumroad führen wir zusätzlich Tageszähler je Aktion ohne einzelne Besucherkennung. Keiner dieser Zähler enthält Rechnungsdaten.</p>
+      <h3>Kauf und Aktivierung</h3>
+      <p>Der Kauf erfolgt bei <a href="https://gumroad.com/privacy" target="_blank" rel="noopener noreferrer">Gumroad</a>. Die Aktivierungsseite prüft Ihre Kaufdaten bei Gumroad und stellt einen Schlüssel aus. Diesen prüft die App anschließend auf Ihrem Gerät. Auch für die Aktivierung brauchen wir keine Rechnung aus Ihrer Buchhaltung.</p>
     </article>
 
     <article class="guide-card">
@@ -152,10 +149,10 @@
 
     <section class="cta-box">
       <h3>Zurück zum BelegTresor E-Rechnungs-Auditor</h3>
-      <p>Prüfen Sie ZUGFeRD- und XRechnungen lokal auf Trojaner &amp; KoSIT-Fehler und exportieren Sie DATEV EXTF 700 ohne Cloud-Upload.</p>
+      <p>Prüfen Sie ZUGFeRD- und XRechnungen lokal auf abweichende Beträge und ausgewählte Regelfehler und exportieren Sie DATEV EXTF 700 ohne Cloud-Upload.</p>
       <div class="cta-actions">
-        <a href="index.html" class="btn btn-primary">Zum BelegTresor Scanner</a>
-        <a href="index.html?demo=1" class="btn">Live-Demo öffnen</a>
+        <a href="./" class="btn btn-primary">Zum BelegTresor Scanner</a>
+        <a href="./?demo=1" class="btn">Live-Demo öffnen</a>
       </div>
     </section>
   </main>
@@ -172,16 +169,16 @@
       <nav class="footer-guides-dir" aria-label="Fachratgeber für Kanzleien und Buchhaltung">
         <div class="footer-dir-heading">Fachratgeber</div>
         <ul class="footer-guides-list">
-          <li><a href="erechnung-pflicht-2027-checkliste.html">E-Rechnungspflicht 2027 Checkliste</a></li>
-          <li><a href="zugferd-pdf-anzeigen-ohne-software.html">ZUGFeRD-PDF ohne Software anzeigen</a></li>
-          <li><a href="xrechnung-viewer-kostenlos-online.html">XRechnung XML kostenlos anzeigen</a></li>
-          <li><a href="zugferd-xml-aus-pdf-extrahieren.html">ZUGFeRD XML aus PDF auslesen</a></li>
-          <li><a href="zugferd-trojaner-pruefen.html">ZUGFeRD-Trojaner erkennen (PDF vs. XML)</a></li>
-          <li><a href="xrechnung-leitweg-id-pruefen.html">Leitweg-ID prüfen &amp; BR-DE-15 beheben</a></li>
-          <li><a href="xrechnung-fehler-br-de-15-br-co-15.html">KoSIT-Fehler BR-DE-15 &amp; BR-CO-15</a></li>
-          <li><a href="datev-extf-fehler-10023-encoding.html">DATEV EXTF-700 Encoding &amp; Header-Fehler</a></li>
-          <li><a href="datev-buchungsstapel-importfehler-beheben.html">DATEV Buchungsstapel Importfehler lösen</a></li>
-          <li><a href="xrechnung-datev-extf-700.html">XRechnung &amp; ZUGFeRD für DATEV EXTF&#8209;700</a></li>
+          <li><a href="./erechnung-pflicht-2027-checkliste.html">E-Rechnungspflicht 2027 Checkliste</a></li>
+          <li><a href="./zugferd-pdf-anzeigen-ohne-software.html">ZUGFeRD-PDF ohne Software anzeigen</a></li>
+          <li><a href="./xrechnung-viewer-kostenlos-online.html">XRechnung XML kostenlos anzeigen</a></li>
+          <li><a href="./zugferd-xml-aus-pdf-extrahieren.html">ZUGFeRD XML aus PDF auslesen</a></li>
+          <li><a href="./zugferd-trojaner-pruefen.html">ZUGFeRD-Trojaner erkennen (PDF vs. XML)</a></li>
+          <li><a href="./xrechnung-leitweg-id-pruefen.html">Leitweg-ID prüfen &amp; BR-DE-15 beheben</a></li>
+          <li><a href="./xrechnung-fehler-br-de-15-br-co-15.html">KoSIT-Fehler BR-DE-15 &amp; BR-CO-15</a></li>
+          <li><a href="./datev-extf-fehler-10023-encoding.html">DATEV EXTF-700 Encoding &amp; Header-Fehler</a></li>
+          <li><a href="./datev-buchungsstapel-importfehler-beheben.html">DATEV Buchungsstapel Importfehler lösen</a></li>
+          <li><a href="./xrechnung-datev-extf-700.html">XRechnung &amp; ZUGFeRD für DATEV EXTF&#8209;700</a></li>
         </ul>
       </nav>
     </div>
@@ -201,10 +198,10 @@
         © 2026 BelegTresor · Santoro Capital UG (haftungsbeschränkt), Halstenbek · HRB 14666 PI <span class="sr-only">Operated by Santoro Capital UG (haftungsbeschränkt)</span>
       </div>
       <nav class="footer-nav" aria-label="Rechtliches und Links">
-        <a href="index.html">Zum Prüfstand</a>
-        <a href="index.html?demo=1">Live-Demo</a>
+        <a href="./">Zum Prüfstand</a>
+        <a href="./?demo=1">Live-Demo</a>
         <a href="https://github.com/Santoro-Capital-UG/belegtresor" target="_blank" rel="noopener noreferrer">Quellcode (GitHub)</a>
-        <a href="impressum.html" aria-current="page">Impressum &amp; Datenschutz</a>
+        <a href="./impressum.html" aria-current="page">Impressum &amp; Datenschutz</a>
       </nav>
     </div>
   </footer>

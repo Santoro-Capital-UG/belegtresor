@@ -19,10 +19,10 @@
   </script>
   <title>XRechnung Fehler BR-DE-15 &amp; BR-CO-15 beheben — KoSIT Praxisleitfaden — BelegTresor</title>
   <meta name="description" content="Praxisanleitung zur Behebung der häufigsten KoSIT- und EN-16931-Prüffehler in XRechnung 3.0: BR-DE-15 (Leitweg-ID), BR-CO-14/15 (Summenprüfung) und IBAN-MOD97.">
-  <link rel="canonical" href="https://belegtresor.com/xrechnung-fehler-br-de-15-br-co-15.html">
+  <link rel="canonical" href="https://belegtresor.com/xrechnung-fehler-br-de-15-br-co-15">
   <meta property="og:title" content="XRechnung Fehler BR-DE-15 &amp; BR-CO-15 beheben — BelegTresor">
   <meta property="og:description" content="Ursachen und XML-Korrekturbeispiele für BR-DE-15, BR-CO-14, BR-CO-15 und IBAN-MOD97 in XRechnung 3.0.">
-  <meta property="og:url" content="https://belegtresor.com/xrechnung-fehler-br-de-15-br-co-15.html">
+  <meta property="og:url" content="https://belegtresor.com/xrechnung-fehler-br-de-15-br-co-15">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="de_DE">
   <meta property="og:site_name" content="BelegTresor">
@@ -35,11 +35,33 @@
   <meta name="twitter:description" content="Ursachen und XML-Korrekturbeispiele für BR-DE-15, BR-CO-14, BR-CO-15 und IBAN-MOD97 in XRechnung 3.0.">
   <meta name="twitter:image" content="https://belegtresor.com/assets/og-card.png">
   <link rel="stylesheet" href="./styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "XRechnung Fehler BR-DE-15 & BR-CO-15 beheben (KoSIT Praxisleitfaden)",
+    "description": "Praxisanleitung zur Behebung der häufigsten XRechnung-3.0-Validierungsfehler BR-DE-15 (Käuferreferenz/Leitweg-ID BT-10) und BR-CO-15 (Bruttosumme BT-112).",
+    "inLanguage": "de-DE",
+    "dateModified": "2026-12-11",
+    "mainEntityOfPage": "https://belegtresor.com/xrechnung-fehler-br-de-15-br-co-15",
+    "author": {
+      "@type": "Organization",
+      "name": "Santoro Capital UG (haftungsbeschränkt)",
+      "url": "https://belegtresor.com/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Santoro Capital UG (haftungsbeschränkt)",
+      "url": "https://belegtresor.com/"
+    }
+  }
+  </script>
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
 </head>
 <body>
   <header class="topbar topbar-minimal">
     <div class="topbar-inner">
-      <a href="index.html" class="brand" aria-label="BelegTresor Startseite">
+      <a href="./" class="brand" aria-label="BelegTresor Startseite">
         <span class="brand-icon" aria-hidden="true">
           <svg width="30" height="30" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
             <rect width="40" height="40" rx="8" fill="#FAF9F6"/>
@@ -56,13 +78,13 @@
       </a>
 
       <nav class="topbar-nav" aria-label="Hauptnavigation">
-        <a href="index.html#funktionsweise" class="nav-link">Funktionsweise</a>
-        <a href="index.html#preise" class="nav-link">Preise</a>
-        <a href="impressum.html" class="nav-link">Impressum</a>
+        <a href="./#funktionsweise" class="nav-link">Funktionsweise</a>
+        <a href="./#preise" class="nav-link">Preise</a>
+        <a href="./impressum.html" class="nav-link">Impressum</a>
       </nav>
 
       <div class="topbar-actions">
-        <a href="index.html" class="btn btn-sm btn-primary">Zum Prüfstand</a>
+        <a href="./" class="btn btn-sm btn-primary">Zum Prüfstand</a>
         <button type="button" id="themeToggleBtn" class="btn btn-ghost btn-icon-only" aria-label="Farbschema umschalten" title="Hell-/Dunkelmodus wechseln">
           <span class="theme-icon-dark" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></span>
           <span class="theme-icon-light" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
@@ -73,7 +95,7 @@
   </header>
 
   <main class="guide-page">
-    <a href="index.html" class="guide-breadcrumb">← Zurück zum BelegTresor E-Rechnungs-Prüfstand</a>
+    <a href="./" class="guide-breadcrumb">← Zurück zum BelegTresor E-Rechnungs-Prüfstand</a>
 
     <section class="guide-hero">
       <div class="guide-badge">KoSIT &amp; EN-16931 Praxisleitfaden</div>
@@ -82,13 +104,13 @@
         Wenn Rechnungseingangsportale wie OZG-RE, ZRE oder Kanzlei-Systeme eine XRechnung 3.0 ablehnen, liegt die Ursache fast immer in den nationalen Geschäftsregeln der KoSIT (Koordinierungsstelle für IT-Standards). Hier finden Sie Diagnose und exakte Korrektur.
       </p>
       <div class="guide-hero-actions">
-        <a href="index.html" class="btn btn-primary">XRechnung jetzt lokal prüfen</a>
-        <a href="index.html?demo=1" class="btn">Kanzlei-Beispielbelege laden</a>
+        <a href="./" class="btn btn-primary">XRechnung jetzt lokal prüfen</a>
+        <a href="./?demo=1" class="btn">Kanzlei-Beispielbelege laden</a>
       </div>
     </section>
 
     <article class="guide-card">
-      <h2>1. Fehler BR-DE-15: Fehlende oder ungültige Leitweg-ID (BuyerReference)</h2>
+      <h2>1. BR-DE-15 – Käuferreferenz fehlt (BT-10)</h2>
       <p>
         <strong>Typische Ablehnungsmeldung:</strong><br>
         <code>[BR-DE-15] Das Element „Buyer reference“ (BT-10) muss übermittelt werden. In einer XRechnung ist die Angabe der Leitweg-ID bzw. Käuferreferenz Pflicht.</code>
@@ -134,14 +156,15 @@
         Die europäische Norm EN 16931 erzwingt eine Cent-genaue rechnerische Konsistenz. In der Praxis entstehen Fehler meist durch <strong>Rundungsdifferenzen</strong> zwischen ERP-Einzelpositionen und der Kopfsumme:
       </p>
       <ul>
-        <li><strong>BR-CO-10:</strong> Der Netto-Positionsbetrag muss exakt <code>Menge × Einzelpreis</code> abzüglich Rabatten entsprechen.</li>
-        <li><strong>BR-CO-14:</strong> Der ausgewiesene Umsatzsteuerbetrag je Steuersatz (z. B. 19 % MwSt) muss exakt <code>Steuerbasis × Steuersatz</code> ergeben (kaufmännisch auf 2 Nachkommastellen gerundet).</li>
+        <li><strong>BR-CO-10:</strong> Die Summe der Nettobeträge aller Rechnungspositionen muss dem ausgewiesenen Positionsnetto entsprechen.</li>
+        <li><strong>BR-CO-14:</strong> Die Umsatzsteuerbeträge aller Steuergruppen ergeben zusammen die ausgewiesene Umsatzsteuer (<a href="https://docs.peppol.eu/poacc/billing/3.0/2025-Q2/rules/ubl-tc434/BR-CO-14/">Prüfregel</a>).</li>
+        <li><strong>BR-CO-17:</strong> Prüfen Sie die Umsatzsteuer innerhalb der jeweiligen Steuergruppe anhand von Bemessungsgrundlage und Steuersatz. Bei kleinen Rundungsdifferenzen kann die <a href="https://docs.peppol.eu/poacc/billing/3.0/2025-Q2/rules/ubl-tc434/BR-CO-17/">Prüfregel</a> noch erfüllt sein. BelegTresor lässt solche Fälle manuell kontieren.</li>
         <li><strong>BR-CO-15:</strong> Der Bruttobetrag (<code>GrandTotalAmount</code> / <code>TaxInclusiveAmount</code>) muss zwingend der Summe aus Nettobetrag und Gesamt-Umsatzsteuer entsprechen.</li>
       </ul>
 
       <div class="guide-callout alert">
         <strong>Typischer Praxisfehler:</strong><br>
-        Netto <span class="num">1.000,00 €</span> + MwSt <span class="num">150,00 €</span>, während im XML ein Bruttobetrag von <span class="num">1.250,00 €</span> deklariert wurde. Der KoSIT-Validator weist den Beleg sofort zurück.
+        Netto <span class="num">1.000,00 €</span> + MwSt <span class="num">150,00 €</span>, während im XML ein Bruttobetrag von <span class="num">1.250,00 €</span> deklariert wurde. Das ergibt rechnerisch 1.150,00 € und verletzt BR-CO-15. Bei 19 % auf 1.000,00 € wären außerdem 190,00 € Umsatzsteuer zu prüfen (BR-CO-17).
       </div>
 
       <h3>Korrekte CII-Summengruppe</h3>
@@ -169,28 +192,28 @@
     <section class="cta-box">
       <h3>XRechnung jetzt lokal im Browser prüfen &amp; Fehler beheben</h3>
       <p>
-        Laden Sie Ihre XRechnung-XML- oder ZUGFeRD-Datei in BelegTresor. Alle KoSIT- und EN-16931-Regeln (BR-DE-15, BR-CO-14, BR-CO-15, IBAN-MOD97) werden in Sekundenbruchteilen lokal geprüft — inklusive druckfähigem GoBD-Prüfbericht.
+        Laden Sie Ihre XRechnung-XML- oder ZUGFeRD-Datei in BelegTresor. BelegTresor prüft unter anderem die Käuferreferenz, Steuer- und Bruttosummen und die IBAN-Prüfziffer. Für eine vollständige Validierung verwenden Sie zusätzlich den <a href="https://github.com/itplr-kosit/validator-configuration-xrechnung" target="_blank" rel="noopener noreferrer">KoSIT-Validator</a>.
       </p>
       <div class="cta-actions">
-        <a href="index.html" class="btn btn-primary">XRechnung kostenlos prüfen (0 Uploads)</a>
-        <a href="index.html?demo=1" class="btn">Live-Demo mit Beispielbelegen öffnen</a>
+        <a href="./" class="btn btn-primary">XRechnung kostenlos prüfen (0 Uploads)</a>
+        <a href="./?demo=1" class="btn">Live-Demo mit Beispielbelegen öffnen</a>
       </div>
     </section>
 
     <section class="related-guides" aria-labelledby="relatedHeading">
       <h2 id="relatedHeading">Weitere Kanzlei-Ratgeber rund um E-Rechnungen</h2>
       <div class="related-guides-grid">
-        <a href="xrechnung-leitweg-id-pruefen.html" class="related-guide-link">
+        <a href="./xrechnung-leitweg-id-pruefen.html" class="related-guide-link">
           <span class="related-guide-kicker">Leitweg-ID Prüfer</span>
-          <span class="related-guide-title">Leitweg-ID prüfen &amp; BR-DE-15 beheben</span>
+          <span class="related-guide-title">Leitweg-ID und Käuferreferenz prüfen</span>
           <span class="related-guide-desc">Sofort-Prüfer nach ISO 7064 Mod 97-10 mit B2G- &amp; B2B-Beispielen.</span>
         </a>
-        <a href="xrechnung-viewer-kostenlos-online.html" class="related-guide-link">
+        <a href="./xrechnung-viewer-kostenlos-online.html" class="related-guide-link">
           <span class="related-guide-kicker">XRechnung Viewer</span>
           <span class="related-guide-title">XRechnung XML kostenlos anzeigen</span>
           <span class="related-guide-desc">Reine XML-Dateien (CII &amp; UBL) 100 % lokal lesbar machen und drucken.</span>
         </a>
-        <a href="datev-extf-fehler-10023-encoding.html" class="related-guide-link">
+        <a href="./datev-extf-fehler-10023-encoding.html" class="related-guide-link">
           <span class="related-guide-kicker">DATEV-Technikreferenz</span>
           <span class="related-guide-title">DATEV EXTF-700 Encoding &amp; Header-Fehler</span>
           <span class="related-guide-desc">CP1252-Umlaute, UTF-8 BOM und 31-Felder-Header Schritt für Schritt lösen.</span>
@@ -211,16 +234,16 @@
       <nav class="footer-guides-dir" aria-label="Fachratgeber für Kanzleien und Buchhaltung">
         <div class="footer-dir-heading">Fachratgeber</div>
         <ul class="footer-guides-list">
-          <li><a href="erechnung-pflicht-2027-checkliste.html">E-Rechnungspflicht 2027 Checkliste</a></li>
-          <li><a href="zugferd-pdf-anzeigen-ohne-software.html">ZUGFeRD-PDF ohne Software anzeigen</a></li>
-          <li><a href="xrechnung-viewer-kostenlos-online.html">XRechnung XML kostenlos anzeigen</a></li>
-          <li><a href="zugferd-xml-aus-pdf-extrahieren.html">ZUGFeRD XML aus PDF auslesen</a></li>
-          <li><a href="zugferd-trojaner-pruefen.html">ZUGFeRD-Trojaner erkennen (PDF vs. XML)</a></li>
-          <li><a href="xrechnung-leitweg-id-pruefen.html">Leitweg-ID prüfen &amp; BR-DE-15 beheben</a></li>
-          <li><a href="xrechnung-fehler-br-de-15-br-co-15.html" aria-current="page">KoSIT-Fehler BR-DE-15 &amp; BR-CO-15</a></li>
-          <li><a href="datev-extf-fehler-10023-encoding.html">DATEV EXTF-700 Encoding &amp; Header-Fehler</a></li>
-          <li><a href="datev-buchungsstapel-importfehler-beheben.html">DATEV Buchungsstapel Importfehler lösen</a></li>
-          <li><a href="xrechnung-datev-extf-700.html">XRechnung &amp; ZUGFeRD für DATEV EXTF&#8209;700</a></li>
+          <li><a href="./erechnung-pflicht-2027-checkliste.html">E-Rechnungspflicht 2027 Checkliste</a></li>
+          <li><a href="./zugferd-pdf-anzeigen-ohne-software.html">ZUGFeRD-PDF ohne Software anzeigen</a></li>
+          <li><a href="./xrechnung-viewer-kostenlos-online.html">XRechnung XML kostenlos anzeigen</a></li>
+          <li><a href="./zugferd-xml-aus-pdf-extrahieren.html">ZUGFeRD-XML aus PDF speichern</a></li>
+          <li><a href="./zugferd-trojaner-pruefen.html">Betrag und IBAN vergleichen</a></li>
+          <li><a href="./xrechnung-leitweg-id-pruefen.html">Leitweg-ID und Käuferreferenz prüfen</a></li>
+          <li><a href="./xrechnung-fehler-br-de-15-br-co-15.html" aria-current="page">KoSIT-Fehler BR-DE-15 &amp; BR-CO-15</a></li>
+          <li><a href="./datev-extf-fehler-10023-encoding.html">DATEV EXTF-700 Encoding &amp; Header-Fehler</a></li>
+          <li><a href="./datev-buchungsstapel-importfehler-beheben.html">DATEV Buchungsstapel Importfehler lösen</a></li>
+          <li><a href="./xrechnung-datev-extf-700.html">XRechnung &amp; ZUGFeRD für DATEV EXTF&#8209;700</a></li>
         </ul>
       </nav>
     </div>
@@ -240,10 +263,10 @@
         © 2026 BelegTresor · Santoro Capital UG (haftungsbeschränkt), Halstenbek · HRB 14666 PI <span class="sr-only">Operated by Santoro Capital UG (haftungsbeschränkt)</span>
       </div>
       <nav class="footer-nav" aria-label="Rechtliches und Links">
-        <a href="index.html">Zum Prüfstand</a>
-        <a href="index.html?demo=1">Live-Demo</a>
+        <a href="./">Zum Prüfstand</a>
+        <a href="./?demo=1">Live-Demo</a>
         <a href="https://github.com/Santoro-Capital-UG/belegtresor" target="_blank" rel="noopener noreferrer">Quellcode (GitHub)</a>
-        <a href="impressum.html">Impressum &amp; Datenschutz</a>
+        <a href="./impressum.html">Impressum &amp; Datenschutz</a>
       </nav>
     </div>
   </footer>

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' blob: data:; connect-src 'none';">
+  <meta name="color-scheme" content="light">
+  <script>
+    try {
+      const stored = localStorage.getItem('color-scheme');
+      if (stored === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = 'dark';
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else {
+        document.querySelector('meta[name="color-scheme"]').content = 'light';
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch {}
+  </script>
+  <title>Quba-Viewer oder E-Rechnung direkt im Browser öffnen? · BelegTresor</title>
+  <meta name="description" content="Quba als Desktop-Viewer oder eine Browserprüfung ohne Installation. Testen Sie den Unterschied an denselben Rechnungen, Beträgen und XML-Daten.">
+  <link rel="canonical" href="https://belegtresor.com/quba-viewer-alternative">
+  <meta property="og:title" content="Quba-Viewer oder E-Rechnung direkt im Browser öffnen? · BelegTresor">
+  <meta property="og:description" content="Quba als Desktop-Viewer oder eine Browserprüfung ohne Installation. Testen Sie den Unterschied an denselben Rechnungen, Beträgen und XML-Daten.">
+  <meta property="og:url" content="https://belegtresor.com/quba-viewer-alternative">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:site_name" content="BelegTresor">
+  <meta property="og:image" content="https://belegtresor.com/assets/og-card.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="720">
+  <meta property="og:image:alt" content="BelegTresor · Prüfung im Browser">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Quba-Viewer oder E-Rechnung direkt im Browser öffnen? · BelegTresor">
+  <meta name="twitter:description" content="Quba als Desktop-Viewer oder eine Browserprüfung ohne Installation. Testen Sie den Unterschied an denselben Rechnungen, Beträgen und XML-Daten.">
+  <meta name="twitter:image" content="https://belegtresor.com/assets/og-card.png">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "name": "Quba-Viewer oder E-Rechnung direkt im Browser öffnen?",
+      "headline": "Quba-Viewer oder E-Rechnung direkt im Browser öffnen?",
+      "inLanguage": "de",
+      "url": "https://belegtresor.com/quba-viewer-alternative",
+      "dateModified": "2026-12-16",
+      "description": "Quba als Desktop-Viewer oder eine Browserprüfung ohne Installation. Testen Sie den Unterschied an denselben Rechnungen, Beträgen und XML-Daten.",
+      "image": "https://belegtresor.com/assets/og-card.png",
+      "author": {
+        "@type": "Organization",
+        "name": "Santoro Capital UG (haftungsbeschränkt)",
+        "url": "https://belegtresor.com/"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "BelegTresor",
+          "item": "https://belegtresor.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Quba-Viewer oder E-Rechnung direkt im Browser öffnen?",
+          "item": "https://belegtresor.com/quba-viewer-alternative"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Muss ich meinen bisherigen Viewer ersetzen?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Nein. Sie können einen einzelnen Arbeitsgang mit Beispieldateien testen und Ihre bestehenden Abläufe beibehalten."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Was ist in BelegTresor kostenlos?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Einzelbelege lesen, ausgewählte Prüfungen, XML-Anhänge speichern und bis zu drei Buchungszeilen in der Vorschau ansehen. Für den CSV- und ZIP-Export eigener Belege gibt es eine Jahreslizenz."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+</head>
+<body>
+  <header class="topbar topbar-minimal">
+    <div class="topbar-inner">
+      <a href="./" class="brand" aria-label="BelegTresor Startseite">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="40" height="40" rx="8" fill="#FAF9F6"/>
+            <rect x="0.5" y="0.5" width="39" height="39" rx="7.5" stroke="#DCDFD9"/>
+            <path d="M20 5C11.7157 5 5 11.7157 5 20C5 28.2843 11.7157 35 20 35C28.2843 35 35 28.2843 35 20C35 11.7157 28.2843 5 20 5Z" fill="#0F5132" fill-opacity="0.07"/>
+            <path d="M13 11H23L28 16V29H13V11Z" fill="#FFFFFF" stroke="#0F5132" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M23 11V16H28" fill="#EAF4EE" stroke="#0F5132" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="20.5" cy="22.5" r="3" fill="#0F5132"/>
+            <path d="M20.5 24V26.5" stroke="#0F5132" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="20.5" cy="22.5" r="1.2" fill="#FFFFFF"/>
+          </svg>
+        </span>
+        <span class="brand-name">BelegTresor</span>
+      </a>
+
+      <nav class="topbar-nav" aria-label="Hauptnavigation">
+        <a href="./#funktionsweise" class="nav-link">Funktionsweise</a>
+        <a href="./#preise" class="nav-link">Preise</a>
+        <a href="./impressum.html" class="nav-link">Impressum</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <a href="./" class="btn btn-sm btn-primary">Zum Prüfstand</a>
+        <button type="button" id="themeToggleBtn" class="btn btn-ghost btn-icon-only" aria-label="Farbschema umschalten" title="Hell-/Dunkelmodus wechseln">
+          <span class="theme-icon-dark" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></span>
+          <span class="theme-icon-light" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
+          <span class="sr-only">Hell-/Dunkelmodus wechseln</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="guide-page">
+    <a href="./" class="guide-breadcrumb">← Zurück zum BelegTresor E-Rechnungs-Prüfstand</a>
+
+    <section class="guide-hero">
+      <div class="guide-badge">ZUGFeRD und XRechnung · Entscheidungshilfe</div>
+      <h1 class="guide-title">Quba-Viewer oder E-Rechnung direkt im Browser öffnen?</h1>
+      <p class="guide-lead">Wer eine XRechnung lesen möchte, kann sie mit einem installierten Programm wie <a href="https://quba-viewer.org/">Quba</a> öffnen. Wenn Sie am Arbeitsplatz keine Software installieren können, läuft BelegTresor direkt im Browser. Beide Wege lassen sich mit einem fiktiven Beleg vergleichen.</p>
+      <div class="guide-tldr"><strong>Vorschlag für den Vergleich</strong> · Kontrollieren Sie bei RE-2026-1042 die Nummer, 1.000,00 € netto, 190,00 € Steuer und 1.190,00 € brutto. Wechseln Sie danach zur Rechnung mit zwei verschiedenen Zahlbeträgen.</div>
+      <div class="guide-hero-actions">
+        <a href="./?demo=1" class="btn btn-primary">Drei Beispielbelege öffnen</a>
+        <a href="./" class="btn">Eigene Rechnung prüfen</a>
+      </div>
+    </section>
+
+    <article class="guide-card">
+      <h2>Denselben Testbeleg zweimal ansehen</h2>
+      <p>Öffnen Sie in der Demo die erste Rechnung. Speichern Sie über „XML speichern“ die eingebettete Datei. Öffnen Sie diese Arbeitskopie in Ihrem gewohnten Rechnungsviewer. Wenn Sie die Original-PDF herunterladen möchten, finden Sie diese auch im <a href="./xrechnung-datev-extf-700.html">Beispiel mit CSV, XML und Originalbeleg</a>.</p>
+      <p>Vergleichen Sie getrennt die strukturierte Rechnung, die gedruckte Ansicht und den tatsächlichen Zahlbetrag. Eine XML-Visualisierung zeigt die Daten aus dem Anhang, auch wenn sie von der sichtbaren PDF-Seite abweichen.</p>
+    </article>
+
+    <article class="guide-card">
+      <h2>Was passt zum Arbeitsplatz?</h2>
+      <div class="guide-table-wrap" tabindex="0" role="region" aria-label="Entscheidungshilfe zum Rechnungsviewer"><table class="guide-table"><thead><tr><th scope="col">Bedarf</th><th scope="col">Prüfpunkt</th></tr></thead><tbody><tr><td>Fest eingerichteter Arbeitsplatz</td><td>Wenn Quba bereits freigegeben ist, prüfen Sie zuerst, ob Sie alle benötigten Felder dort lesen können.</td></tr><tr><td>Keine lokale Installation</td><td>Starten Sie BelegTresor im Browser. Prüfen Sie in der Demo, ob Ihr Dateityp und die benötigten Felder abgedeckt sind.</td></tr><tr><td>Übergabe an die Buchhaltung</td><td>Vergleichen Sie die Beispiel-CSV, den Beleglink und die Kontierung mit den Anforderungen der Kanzlei.</td></tr><tr><td>Vollständige XRechnungsprüfung</td><td>Nutzen Sie einen Validator mit passender Regelversion, etwa die <a href="https://github.com/itplr-kosit/validator-configuration-xrechnung">Prüfkonfiguration der KoSIT für XRechnung</a>.</td></tr></tbody></table></div>
+      <p>Bei vertraulichen Daten entscheidet die Freigabe am jeweiligen Arbeitsplatz. Die <a href="./erechnung-viewer-ohne-upload.html">Anleitung zur lokalen Verarbeitung</a> zeigt, wie Sie den Ablauf vorab nachvollziehen.</p>
+    </article>
+    <section class="guide-faq" aria-labelledby="faqHeading">
+      <h2 id="faqHeading">Fragen aus der Praxis</h2>
+      <details><summary>Muss ich meinen bisherigen Viewer ersetzen?</summary><div class="faq-content"><p>Nein. Sie können einen einzelnen Arbeitsgang mit Beispieldateien testen und Ihre bestehenden Abläufe beibehalten.</p></div></details>
+      <details><summary>Was ist in BelegTresor kostenlos?</summary><div class="faq-content"><p>Einzelbelege lesen, ausgewählte Prüfungen, XML-Anhänge speichern und bis zu drei Buchungszeilen in der Vorschau ansehen. Für den CSV- und ZIP-Export eigener Belege gibt es eine Jahreslizenz.</p></div></details>
+    </section>
+    <section class="cta-box">
+      <h3>Welche Rechnung kommt in den Stapel?</h3>
+      <p>Von drei fiktiven Rechnungen bleibt in der Standardvorschau eine Buchung über 1.190,00 € übrig. Öffnen Sie die Prüfhinweise und vergleichen Sie das Ergebnis mit dem fertigen Muster.</p>
+      <div class="cta-actions">
+        <a href="./xrechnung-datev-extf-700.html" class="btn btn-primary">DATEV-Muster und Erklärung ansehen</a>
+        <a href="./?demo=1" class="btn">Beispiele im Browser prüfen</a>
+      </div>
+    </section>
+
+    <section class="related-guides" aria-labelledby="relatedHeading">
+      <h2 id="relatedHeading">Weiterführende Fachratgeber</h2>
+      <div class="related-guides-grid">
+        <a href="./erechnung-viewer-ohne-upload.html" class="related-guide-link">
+          <span class="related-guide-kicker">Lokale Verarbeitung</span>
+          <span class="related-guide-title">E-Rechnung Viewer ohne Upload im Vergleich</span>
+          <span class="related-guide-desc">So prüfen Sie die Netzwerkaktivität in Ihrem Browser.</span>
+        </a>
+        <a href="./zugferd-trojaner-pruefen.html" class="related-guide-link">
+          <span class="related-guide-kicker">Sicherheitsprüfung</span>
+          <span class="related-guide-title">Betrag und IBAN vergleichen</span>
+          <span class="related-guide-desc">Warum manipulierte IBANs im XML vom normalen PDF-Viewer unentdeckt bleiben.</span>
+        </a>
+        <a href="./xrechnung-datev-extf-700.html" class="related-guide-link">
+          <span class="related-guide-kicker">DATEV-Übergabe</span>
+          <span class="related-guide-title">XRechnung nach DATEV EXTF-700 konvertieren</span>
+          <span class="related-guide-desc">CP1252-Buchungsstapel (SKR03/SKR04) und Belegpaket-ZIP ohne Importfehler.</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer site-footer-minimal">
+    <div class="footer-directory">
+      <div class="footer-dir-meta">
+        <div class="footer-brand-line">BelegTresor</div>
+        <p class="footer-dir-note">
+          Clientseitiger E-Rechnungs-Prüfstand für EN 16931, ZUGFeRD 2.x / Factur-X, XRechnung 3.0 (CII &amp; UBL) und DATEV EXTF-700. Verarbeitet Belege ohne Datei-Upload (<span class="mono">connect-src 'none'</span>).
+        </p>
+      </div>
+
+      <nav class="footer-guides-dir" aria-label="Fachratgeber für Kanzleien und Buchhaltung">
+        <div class="footer-dir-heading">Fachratgeber &amp; Vergleiche</div>
+        <ul class="footer-guides-list">
+          <li><a href="./quba-viewer-alternative.html" aria-current="page">Quba-Viewer Alternative im Browser</a></li>
+          <li><a href="./erechnung-viewer-ohne-upload.html">E-Rechnung Viewer ohne Upload (DSGVO)</a></li>
+          <li><a href="./erechnung-pflicht-2027-checkliste.html">E-Rechnungspflicht 2027 Checkliste</a></li>
+          <li><a href="./zugferd-pdf-anzeigen-ohne-software.html">ZUGFeRD-PDF ohne Software anzeigen</a></li>
+          <li><a href="./xrechnung-viewer-kostenlos-online.html">XRechnung XML kostenlos anzeigen</a></li>
+          <li><a href="./zugferd-trojaner-pruefen.html">Betrag und IBAN vergleichen</a></li>
+          <li><a href="./xrechnung-leitweg-id-pruefen.html">Leitweg-ID und Käuferreferenz prüfen</a></li>
+          <li><a href="./xrechnung-datev-extf-700.html">XRechnung &amp; ZUGFeRD für DATEV EXTF&#8209;700</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <nav class="footer-tools-row" aria-label="Kostenlose Kanzlei-Prüfer">
+      <span class="footer-tools-label">Kostenlose Kanzlei-Prüfer:</span>
+      <ul class="footer-tools-list">
+        <li><a href="./xrechnung-leitweg-id-pruefen.html">Leitweg-ID-Prüfer</a></li>
+        <li><a href="./iban-pruefen-bic-rechner.html">IBAN-Prüfer</a></li>
+        <li><a href="./ust-id-format-pruefen.html">USt-IdNr.-Prüfer</a></li>
+        <li><a href="./skonto-rechner-buchhaltung.html">Skonto &amp; BT-20 Rechner</a></li>
+      </ul>
+    </nav>
+
+    <div class="footer-row footer-secondary">
+      <div>
+        © 2026 BelegTresor · Santoro Capital UG (haftungsbeschränkt), Halstenbek · HRB 14666 PI <span class="sr-only">Operated by Santoro Capital UG (haftungsbeschränkt)</span>
+      </div>
+      <nav class="footer-nav" aria-label="Rechtliches und Links">
+        <a href="./">Zum Prüfstand</a>
+        <a href="./?demo=1">Live-Demo</a>
+        <a href="https://github.com/Santoro-Capital-UG/belegtresor" target="_blank" rel="noopener noreferrer">Quellcode (GitHub)</a>
+        <a href="./impressum.html">Impressum &amp; Datenschutz</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    const themeBtn = document.getElementById('themeToggleBtn');
+    if (themeBtn) {
+      themeBtn.addEventListener('click', () => {
+        const meta = document.querySelector('meta[name="color-scheme"]');
+        const curr = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        const next = curr === 'dark' ? 'light' : 'dark';
+        if (meta) meta.content = next;
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('color-scheme', next); } catch {}
+      });
+    }
+  </script>
+</body>
+</html>

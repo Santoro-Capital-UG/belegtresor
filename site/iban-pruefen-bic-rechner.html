@@ -17,113 +17,97 @@
       }
     } catch {}
   </script>
-  <title>IBAN prüfen (ISO 7064 Mod 97-10), BLZ auslesen &amp; ZUGFeRD-IBAN-Schutz — BelegTresor</title>
-  <meta name="description" content="IBAN kostenlos direkt im Browser prüfen (ISO 7064 Modulo 97-10 für alle SEPA-Länder), BLZ &amp; Kontonummer deutscher IBANs auslesen und gefälschte ZUGFeRD-IBANs erkennen — 0 Bytes Upload.">
-  <link rel="canonical" href="https://belegtresor.com/iban-pruefen-bic-rechner.html">
-  <meta property="og:title" content="IBAN prüfen (ISO 7064 Mod 97-10) &amp; ZUGFeRD-IBAN-Schutz — BelegTresor">
-  <meta property="og:description" content="Lokaler SEPA-IBAN-Prüfer für Deutschland, Österreich, Schweiz und alle 36 SEPA-Länder: Prüfziffer (Mod 97-10), BLZ &amp; Kontonummer direkt im Browser ohne Server-Upload.">
-  <meta property="og:url" content="https://belegtresor.com/iban-pruefen-bic-rechner.html">
+  <title>IBAN prüfen und deutsche Bankleitzahl ablesen · BelegTresor</title>
+  <meta name="description" content="IBAN auf Aufbau, Länge und Prüfziffer kontrollieren. Für deutsche IBANs die Bankleitzahl ablesen und von der BIC unterscheiden. Ohne Abfrage bei einer Bank.">
+  <link rel="canonical" href="https://belegtresor.com/iban-pruefen-bic-rechner">
+  <meta property="og:title" content="IBAN prüfen und deutsche Bankleitzahl ablesen · BelegTresor">
+  <meta property="og:description" content="IBAN auf Aufbau, Länge und Prüfziffer kontrollieren. Für deutsche IBANs die Bankleitzahl ablesen und von der BIC unterscheiden. Ohne Abfrage bei einer Bank.">
+  <meta property="og:url" content="https://belegtresor.com/iban-pruefen-bic-rechner">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="de_DE">
   <meta property="og:site_name" content="BelegTresor">
   <meta property="og:image" content="https://belegtresor.com/assets/og-card.png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="720">
-  <meta property="og:image:alt" content="BelegTresor — Offline E-Rechnungs-Prüfstand für ZUGFeRD, XRechnung &amp; DATEV EXTF-700">
+  <meta property="og:image:alt" content="BelegTresor · Prüfung im Browser">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="IBAN prüfen (ISO 7064 Mod 97-10) &amp; ZUGFeRD-IBAN-Schutz">
-  <meta name="twitter:description" content="SEPA-IBAN-Prüfer mit ISO 7064 Mod 97-10, BLZ-/Kontonummer-Zerlegung und Schutz vor manipulierten ZUGFeRD-IBANs — direkt im Browser ohne Upload.">
+  <meta name="twitter:title" content="IBAN prüfen und deutsche Bankleitzahl ablesen · BelegTresor">
+  <meta name="twitter:description" content="IBAN auf Aufbau, Länge und Prüfziffer kontrollieren. Für deutsche IBANs die Bankleitzahl ablesen und von der BIC unterscheiden. Ohne Abfrage bei einer Bank.">
   <meta name="twitter:image" content="https://belegtresor.com/assets/og-card.png">
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "BreadcrumbList",
-        "itemListElement": [
-          {
-            "@type": "ListItem",
-            "position": 1,
-            "name": "BelegTresor Prüfstand",
-            "item": "https://belegtresor.com/"
-          },
-          {
-            "@type": "ListItem",
-            "position": 2,
-            "name": "IBAN prüfen & ZUGFeRD-IBAN-Schutz",
-            "item": "https://belegtresor.com/iban-pruefen-bic-rechner.html"
-          }
-        ]
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "IBAN prüfen und deutsche Bankleitzahl ablesen",
+      "headline": "IBAN prüfen und deutsche Bankleitzahl ablesen",
+      "inLanguage": "de",
+      "url": "https://belegtresor.com/iban-pruefen-bic-rechner",
+      "dateModified": "2026-12-16",
+      "description": "IBAN auf Aufbau, Länge und Prüfziffer kontrollieren. Für deutsche IBANs die Bankleitzahl ablesen und von der BIC unterscheiden. Ohne Abfrage bei einer Bank.",
+      "image": "https://belegtresor.com/assets/og-card.png",
+      "author": {
+        "@type": "Organization",
+        "name": "Santoro Capital UG (haftungsbeschränkt)",
+        "url": "https://belegtresor.com/"
       },
-      {
-        "@type": "WebApplication",
-        "name": "BelegTresor IBAN-Prüfer (ISO 7064 Mod 97-10)",
-        "url": "https://belegtresor.com/iban-pruefen-bic-rechner.html",
-        "applicationCategory": "FinanceApplication",
-        "operatingSystem": "All modern browsers (Chrome, Firefox, Safari, Edge)",
-        "inLanguage": "de",
-        "isAccessibleForFree": true,
-        "offers": {
-          "@type": "Offer",
-          "price": "0.00",
-          "priceCurrency": "EUR"
-        },
-        "description": "Clientseitiger SEPA-IBAN-Prüfer nach ISO 13616 und ISO/IEC 7064 Modulo 97-10 für alle 36 SEPA-Länder. Extrahiert Bankleitzahl (BLZ) und Kontonummer deutscher IBANs ohne Server-Upload (connect-src 'none')."
-      },
-      {
-        "@type": "FAQPage",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "Wie funktioniert die mathematische IBAN-Prüfung nach ISO 7064 Modulo 97-10?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Die ersten vier Zeichen (Ländercode und zweistellige Prüfziffer) werden an das Ende der IBAN verschoben. Danach werden alle Buchstaben A bis Z durch die Zahlen 10 bis 35 ersetzt (z. B. D = 13, E = 14). Die entstandene Ganzzahl wird durch 97 geteilt. Nur wenn exakt der Rest 1 herauskommt, ist die Prüfziffer mathematisch gültig."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Wie lese ich Bankleitzahl (BLZ) und Kontonummer aus einer deutschen IBAN aus?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Eine deutsche IBAN hat immer exakt 22 Zeichen: Stellen 1–2 sind das Länderkennzeichen DE, Stellen 3–4 die zweistellige Prüfziffer, Stellen 5–12 die 8-stellige Bankleitzahl (BLZ) und Stellen 13–22 die 10-stellige Kontonummer (bei kürzeren Kontonummern mit führenden Nullen aufgefüllt)."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Garantiert eine gültige IBAN-Prüfziffer, dass die Bankverbindung auf einer E-Rechnung echt ist?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Nein. Eine gültige Mod-97-Prüfziffer schließt lediglich Tippfehler und Zahlendreher aus. Bei einem sogenannten ZUGFeRD-Trojaner tragen Betrüger im eingebetteten XML (BT-84) eine formal gültige, aber fremde Empfänger-IBAN ein, während im sichtbaren PDF die vertraute Lieferanten-IBAN steht. Erst ein Abgleich von Druckbild und XML erkennt diese Manipulation."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "In welchem XML-Feld steht die Empfänger-IBAN bei XRechnung und ZUGFeRD?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "In der europäischen Norm EN 16931 entspricht die Empfänger-IBAN dem Business Term BT-84 (Payment account identifier). In UN/CEFACT CII steht sie in ram:PayeePartyCreditorFinancialAccount/ram:IBANID, in OASIS UBL 2.1 in cac:PayeeFinancialAccount/cbc:ID — jeweils ohne Leerzeichen in elektronischer Schreibweise."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Werden geprüfte IBANs an einen Server übertragen?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Nein. Die Prüfung rechnet vollständig lokal im Arbeitsspeicher Ihres Browsers. Die Seite setzt die Content-Security-Policy connect-src 'none' durch, sodass technisch null Bytes an externe Server gesendet werden."
-            }
-          }
-        ]
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web browser",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "EUR"
       }
-    ]
-  }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "BelegTresor",
+          "item": "https://belegtresor.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "IBAN prüfen und deutsche Bankleitzahl ablesen",
+          "item": "https://belegtresor.com/iban-pruefen-bic-rechner"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Warum wird mein Ländercode nicht erkannt?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Die lokale Tabelle deckt nur eine Auswahl von Ländern ab. Vergleichen Sie die IBAN bei Bedarf mit den Unterlagen der kontoführenden Bank."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Wird die IBAN an die Bank geschickt?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Nein. Die Berechnung läuft in Ihrem Browser. Die Anwendung führt keinen Abgleich mit einem Konto- oder Empfängerregister durch."
+          }
+        }
+      ]
+    }
+  ]
+}
   </script>
   <link rel="stylesheet" href="./styles.css">
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
 </head>
 <body>
   <header class="topbar topbar-minimal">
     <div class="topbar-inner">
-      <a href="./index.html" class="brand" aria-label="BelegTresor Startseite">
+      <a href="./" class="brand" aria-label="BelegTresor Startseite">
         <span class="brand-icon" aria-hidden="true">
           <svg width="30" height="30" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
             <rect width="40" height="40" rx="8" fill="#FAF9F6"/>
@@ -140,13 +124,13 @@
       </a>
 
       <nav class="topbar-nav" aria-label="Hauptnavigation">
-        <a href="./index.html#funktionsweise" class="nav-link">Funktionsweise</a>
-        <a href="./index.html#preise" class="nav-link">Preise</a>
+        <a href="./#funktionsweise" class="nav-link">Funktionsweise</a>
+        <a href="./#preise" class="nav-link">Preise</a>
         <a href="./impressum.html" class="nav-link">Impressum</a>
       </nav>
 
       <div class="topbar-actions">
-        <a href="./index.html" class="btn btn-sm btn-primary">Zum Prüfstand</a>
+        <a href="./" class="btn btn-sm btn-primary">Zum Prüfstand</a>
         <button type="button" id="themeToggleBtn" class="btn btn-ghost btn-icon-only" aria-label="Farbschema umschalten" title="Hell-/Dunkelmodus wechseln">
           <span class="theme-icon-dark" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></span>
           <span class="theme-icon-light" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
@@ -157,14 +141,12 @@
   </header>
 
   <main class="guide-page">
-    <a href="./index.html" class="guide-breadcrumb">← Zurück zum BelegTresor Prüfstand</a>
+    <a href="./" class="guide-breadcrumb">← Zurück zum BelegTresor Prüfstand</a>
 
     <section class="guide-hero tool-hero" aria-labelledby="ibanToolHeading">
-      <div class="guide-badge">ISO 7064 Mod 97-10 · SEPA &amp; ZUGFeRD BT-84</div>
-      <h1 id="ibanToolHeading" class="guide-title">IBAN prüfen (ISO&nbsp;7064 Mod&nbsp;97&#8209;10) &amp; ZUGFeRD&#8209;IBAN&#8209;Schutz</h1>
-      <p class="guide-lead">
-        Prüft Länderlänge (alle 36 SEPA-Staaten), Prüfziffer nach ISO/IEC&nbsp;7064 Modulo&nbsp;97-10 sowie Bankleitzahl und Kontonummer deutscher IBANs. Läuft direkt hier im Browser — ohne Installation, ohne Server-Upload.
-      </p>
+      <div class="guide-badge">Länderlänge · Prüfziffer · Modulo 97</div>
+      <h1 id="ibanToolHeading" class="guide-title">IBAN prüfen und deutsche Bankleitzahl ablesen</h1>
+      <p class="guide-lead">Geben Sie die IBAN mit oder ohne Leerzeichen ein. Die Prüfung umfasst Länderlänge und Prüfziffer. Bei einer deutschen IBAN sehen Sie zusätzlich die Bankleitzahl. Ob das Konto existiert oder wem es gehört, bleibt offen.</p>
 
       <div class="tool-workbench">
         <form id="ibanForm" aria-labelledby="ibanToolHeading" novalidate>
@@ -196,12 +178,12 @@
           <button type="button" class="sample-pill" data-iban-sample="DE88 3704 0044 0532 0130 00">Zahlendreher (Fehler)</button>
           <button type="button" class="sample-pill" data-iban-sample="AT61 1904 3002 3457 3201">Österreich (AT)</button>
           <button type="button" class="sample-pill" data-iban-sample="CH93 0076 2011 6238 5295 7">Schweiz (CH)</button>
-          <a href="./index.html?demo=1" class="tool-sample-link">ZUGFeRD-Trojaner Demo (PDF vs. XML)</a>
+          <a href="./?demo=1" class="tool-sample-link">ZUGFeRD-Trojaner Demo (PDF vs. XML)</a>
         </div>
 
         <div id="ibanResult" class="tool-result is-ok" role="status" aria-live="polite">
           <div class="tool-result-head">
-            <span class="tool-result-title">Gültige SEPA-IBAN (ISO 7064 Modulo 97-10 bestanden)</span>
+            <span class="tool-result-title">Format und Prüfziffer plausibel · Kontoinhaber ungeprüft</span>
           </div>
           <div class="tool-result-grid cols-4">
             <div class="tool-stat-cell">
@@ -247,8 +229,8 @@
         <div class="tool-inline-bridge">
           <span><strong>Hinweis für E-Rechnungen:</strong> Mod 97 erkennt Tippfehler, aber keine abweichende XML-IBAN in ZUGFeRD-PDFs.</span>
           <div class="tool-inline-bridge-actions">
-            <a href="./index.html" class="btn btn-sm btn-primary">ZUGFeRD/XRechnung PDF prüfen</a>
-            <a href="./index.html?demo=1" class="btn btn-sm">Demo öffnen</a>
+            <a href="./" class="btn btn-sm btn-primary">ZUGFeRD/XRechnung PDF prüfen</a>
+            <a href="./?demo=1" class="btn btn-sm">Demo öffnen</a>
           </div>
         </div>
       </div>
@@ -279,152 +261,32 @@
     </div>
 
     <article class="guide-card">
-      <h2>Warum die IBAN-Prüfziffer allein keinen ZUGFeRD-Trojaner stoppt</h2>
-      <p>
-        Die Prüfziffer nach <strong>ISO/IEC&nbsp;7064 Modulo&nbsp;97-10</strong> schützt Buchhaltungen zuverlässig vor Zahlendrehern beim Abtippen. Bei hybriden ZUGFeRD- und Factur-X-Rechnungen besteht jedoch ein zusätzliches Risiko: Im sichtbaren PDF druckt die Datei die echte Lieferanten-IBAN (z.&nbsp;B. <code>DE89 3704 0044 0532 0130 00</code>), während im eingebetteten XML-Feld <code>BT-84</code> eine ebenfalls formal gültige Fremd-IBAN steht (z.&nbsp;B. <code>DE02 1203 0000 0000 2020 51</code>).
-      </p>
-      <p>
-        Beide IBANs bestehen jeden reinen Mod-97-Check. Erst wenn ein Prüfwerkzeug das gedruckte PDF-Sichtbild automatisch mit der eingebetteten XML-Datei abgleicht, fällt die ausgetauschte Bankverbindung vor der Zahlungsfreigabe auf. BelegTresor übernimmt diesen PDF-vs.-XML-Abgleich lokal im Browser und sperrt manipulierte Belege für den DATEV-Export.
-      </p>
-
-      <h3>Wo steht die IBAN im XRechnung- und ZUGFeRD-XML (BT-84)?</h3>
-      <pre class="guide-code">&lt;!-- UN/CEFACT CII (ZUGFeRD 2.x / XRechnung 3.0) --&gt;
-&lt;ram:SpecifiedTradeSettlementPaymentMeans&gt;
-  &lt;ram:TypeCode&gt;58&lt;/ram:TypeCode&gt; &lt;!-- SEPA-Überweisung --&gt;
-  &lt;ram:PayeePartyCreditorFinancialAccount&gt;
-    &lt;ram:IBANID&gt;DE89370400440532013000&lt;/ram:IBANID&gt;
-  &lt;/ram:PayeePartyCreditorFinancialAccount&gt;
-&lt;/ram:SpecifiedTradeSettlementPaymentMeans&gt;
-
-&lt;!-- OASIS UBL 2.1 (XRechnung 3.0) --&gt;
-&lt;cac:PaymentMeans&gt;
-  &lt;cbc:PaymentMeansCode&gt;58&lt;/cbc:PaymentMeansCode&gt;
-  &lt;cac:PayeeFinancialAccount&gt;
-    &lt;cbc:ID&gt;DE89370400440532013000&lt;/cbc:ID&gt;
-  &lt;/cac:PayeeFinancialAccount&gt;
-&lt;/cac:PaymentMeans&gt;</pre>
+      <h2>Das Ergebnis lesen</h2>
+      <p>Bei einer deutschen IBAN folgen auf DE und zwei Prüfziffern die achtstellige Bankleitzahl und die zehnstellige Kontonummer. Der Rechner trennt diese Bestandteile und kontrolliert die Prüfziffer. Dabei setzt er die ersten vier Zeichen ans Ende und ersetzt Buchstaben durch Zahlen. Der Rest bei Division durch 97 muss eins sein.</p>
+      <p>Ein passender Rest erkennt viele Eingabefehler. Er bestätigt weder eine Bankverbindung noch die Berechtigung zu einer Zahlung. Der Rechner prüft keine institutseigenen Kontonummernregeln.</p>
     </article>
 
     <article class="guide-card">
-      <h2>IBAN-Längen &amp; Aufbau der wichtigsten SEPA-Länder im Überblick</h2>
-      <p>
-        Der Prüfer validiert alle <strong>36 SEPA-Länder</strong> (27 EU-Staaten, EWR sowie Schweiz, Vereinigtes Königreich, Monaco, San Marino, Andorra und Vatikanstadt) gegen die jeweilige ISO-13616-Länge:
-      </p>
-      <div class="guide-table-wrap" tabindex="0" role="region" aria-label="SEPA IBAN-Längen der wichtigsten Handelspartner">
-        <table class="guide-table">
-          <thead>
-            <tr>
-              <th scope="col">Land</th>
-              <th scope="col">Code</th>
-              <th scope="col">Länge</th>
-              <th scope="col">BBAN-Struktur</th>
-              <th scope="col">Format-Beispiel</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row">Deutschland</th>
-              <td class="mono">DE</td>
-              <td class="mono">22</td>
-              <td>8 Ziffern BLZ + 10 Ziffern Konto</td>
-              <td class="mono">DE89 3704 0044 0532 0130 00</td>
-            </tr>
-            <tr>
-              <th scope="row">Österreich</th>
-              <td class="mono">AT</td>
-              <td class="mono">20</td>
-              <td>5 Ziffern BLZ + 11 Ziffern Konto</td>
-              <td class="mono">AT61 1904 3002 3457 3201</td>
-            </tr>
-            <tr>
-              <th scope="row">Schweiz / Liechtenstein</th>
-              <td class="mono">CH / LI</td>
-              <td class="mono">21</td>
-              <td>5 Ziffern BC-Nr. + 12 Zeichen Konto</td>
-              <td class="mono">CH93 0076 2011 6238 5295 7</td>
-            </tr>
-            <tr>
-              <th scope="row">Niederlande</th>
-              <td class="mono">NL</td>
-              <td class="mono">18</td>
-              <td>4 Buchstaben Bank + 10 Ziffern Konto</td>
-              <td class="mono">NL91 ABNA 0417 1643 00</td>
-            </tr>
-            <tr>
-              <th scope="row">Frankreich</th>
-              <td class="mono">FR</td>
-              <td class="mono">27</td>
-              <td>10 Ziffern Bank/Filiale + 11 Zeichen Konto + 2 RIB</td>
-              <td class="mono">FR76 3000 6000 0112 3456 7890 189</td>
-            </tr>
-            <tr>
-              <th scope="row">Italien</th>
-              <td class="mono">IT</td>
-              <td class="mono">27</td>
-              <td>1 CIN + 10 Ziffern ABI/CAB + 12 Zeichen Konto</td>
-              <td class="mono">IT60 X054 2811 1010 0000 0123 456</td>
-            </tr>
-            <tr>
-              <th scope="row">Polen</th>
-              <td class="mono">PL</td>
-              <td class="mono">28</td>
-              <td>8 Ziffern Bank + 16 Ziffern Konto</td>
-              <td class="mono">PL61 1090 1014 0000 0712 1981 2874</td>
-            </tr>
-            <tr>
-              <th scope="row">Belgien / Luxemburg</th>
-              <td class="mono">BE / LU</td>
-              <td class="mono">16 / 20</td>
-              <td>BE: 12 Ziffern · LU: 3 Ziffern Bank + 13 Zeichen</td>
-              <td class="mono">BE68 5390 0754 7034</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <h2>Woher kommt die BIC?</h2>
+      <p>Für ausgewählte Bankleitzahlen zeigt das Werkzeug einen lokal hinterlegten Hinweis an. Diese Zuordnung kann veralten. Prüfen Sie die BIC bei Bedarf über Ihre Bank oder in den aktuellen Bankunterlagen. Verwenden Sie für Überweisungen ausschließlich unabhängig bestätigte Angaben.</p>
     </article>
 
+    <article class="guide-card">
+      <h2>Zwei plausible IBANs auf einer Rechnung</h2>
+      <p>Im zweiten Beleg der Demo weicht die Kontoverbindung im PDF von der XML-Datei ab. Ein Prüfzifferntest allein löst diesen Widerspruch nicht. Klären Sie neue Kontodaten vor einer Freigabe über einen bekannten Kontaktweg.</p>
+      <p><a href="./zugferd-trojaner-pruefen.html">So prüfen Sie ein Beispiel mit zwei verschiedenen IBANs</a>.</p>
+    </article>
     <section class="guide-faq" aria-labelledby="faqHeading">
-      <h2 id="faqHeading">Häufige Fragen zur IBAN-Prüfung &amp; ZUGFeRD-Sicherheit</h2>
-      <details open>
-        <summary>Wie funktioniert die mathematische IBAN-Prüfung nach ISO 7064 Modulo 97-10?</summary>
-        <div class="guide-faq-answer">
-          <p>Die ersten vier Zeichen (Ländercode und zweistellige Prüfziffer) werden an das Ende der IBAN verschoben. Danach werden alle Buchstaben <code>A</code> bis <code>Z</code> durch die Zahlen <code>10</code> bis <code>35</code> ersetzt (z.&nbsp;B. <code>D</code> = 13, <code>E</code> = 14). Die entstandene Ganzzahl wird durch 97 geteilt. Nur bei exakt dem Rest <code>1</code> stimmt die Prüfziffer.</p>
-        </div>
-      </details>
-      <details>
-        <summary>Wie lese ich Bankleitzahl (BLZ) und Kontonummer aus einer deutschen IBAN aus?</summary>
-        <div class="guide-faq-answer">
-          <p>Eine deutsche IBAN besitzt immer exakt 22 Zeichen: Stellen 1–2 sind <code>DE</code>, Stellen 3–4 die Prüfziffer, Stellen 5–12 die 8-stellige Bankleitzahl (BLZ) und Stellen 13–22 die 10-stellige Kontonummer (gegebenenfalls mit führenden Nullen).</p>
-        </div>
-      </details>
-      <details>
-        <summary>Garantiert eine gültige IBAN-Prüfziffer, dass die Bankverbindung auf einer E-Rechnung echt ist?</summary>
-        <div class="guide-faq-answer">
-          <p>Nein. Mod&nbsp;97 schließt Tippfehler aus, schützt aber nicht vor ausgetauschten Konten. Bei einem ZUGFeRD-Trojaner enthält das eingebettete XML (<code>BT-84</code>) eine formal gültige, jedoch andere IBAN als das gedruckte PDF. Erst der PDF-vs.-XML-Abgleich im BelegTresor-Prüfstand deckt solche Abweichungen auf.</p>
-        </div>
-      </details>
-      <details>
-        <summary>In welchem XML-Feld steht die Empfänger-IBAN bei XRechnung und ZUGFeRD?</summary>
-        <div class="guide-faq-answer">
-          <p>In EN&nbsp;16931 entspricht die Empfänger-IBAN dem Feld <code>BT-84</code> (Payment account identifier): in CII unter <code>ram:PayeePartyCreditorFinancialAccount/ram:IBANID</code> und in UBL&nbsp;2.1 unter <code>cac:PayeeFinancialAccount/cbc:ID</code> — stets ohne Leerzeichen.</p>
-        </div>
-      </details>
-      <details>
-        <summary>Werden geprüfte IBANs an einen Server übertragen?</summary>
-        <div class="guide-faq-answer">
-          <p>Nein. Alle Berechnungen laufen rein lokal in Ihrem Browser. Durch <code>Content-Security-Policy: connect-src 'none'</code> blockiert der Browser technisch jede ausgehende Datenverbindung.</p>
-        </div>
-      </details>
+      <h2 id="faqHeading">Fragen aus der Praxis</h2>
+      <details><summary>Warum wird mein Ländercode nicht erkannt?</summary><div class="faq-content"><p>Die lokale Tabelle deckt nur eine Auswahl von Ländern ab. Vergleichen Sie die IBAN bei Bedarf mit den Unterlagen der kontoführenden Bank.</p></div></details>
+      <details><summary>Wird die IBAN an die Bank geschickt?</summary><div class="faq-content"><p>Nein. Die Berechnung läuft in Ihrem Browser. Die Anwendung führt keinen Abgleich mit einem Konto- oder Empfängerregister durch.</p></div></details>
     </section>
-
     <section class="cta-box">
-      <h3>IBANs in ZUGFeRD-PDFs und XRechnungen automatisch gegeneinander prüfen</h3>
-      <p>
-        Legen Sie Ihre Eingangsrechnungen direkt im BelegTresor-Prüfstand ab. Der Prüfstand validiert <code>IBAN-MOD97</code>, vergleicht PDF-Druckbild gegen XML-Datensatz und erstellt fertige DATEV EXTF-700 Buchungsstapel ohne Upload.
-      </p>
+      <h3>Welche Rechnung kommt in den Stapel?</h3>
+      <p>Von drei fiktiven Rechnungen bleibt in der Standardvorschau eine Buchung über 1.190,00 € übrig. Öffnen Sie die Prüfhinweise und vergleichen Sie das Ergebnis mit dem fertigen Muster.</p>
       <div class="cta-actions">
-        <a href="./index.html" class="btn btn-primary">E-Rechnung kostenlos prüfen</a>
-        <a href="./index.html?demo=1" class="btn">Live-Demo mit ZUGFeRD-IBAN-Manipulation öffnen</a>
+        <a href="./xrechnung-datev-extf-700.html" class="btn btn-primary">DATEV-Muster und Erklärung ansehen</a>
+        <a href="./?demo=1" class="btn">Beispiele im Browser prüfen</a>
       </div>
     </section>
 
@@ -439,12 +301,12 @@
         <a href="./skonto-rechner-buchhaltung.html" class="related-guide-link">
           <span class="related-guide-kicker">Kanzlei-Rechner</span>
           <span class="related-guide-title">Skonto-Rechner &amp; BT-20 Generator</span>
-          <span class="related-guide-desc">Berechnet Zahlbetrag, § 17 UStG Korrektur und KoSIT-konformen #SKONTO#-String.</span>
+          <span class="related-guide-desc">Zahlbetrag und Steueranteil berechnen und Zahlungsbedingungen vorbereiten.</span>
         </a>
         <a href="./zugferd-trojaner-pruefen.html" class="related-guide-link">
-          <span class="related-guide-kicker">Sicherheit · § 14 UStG</span>
-          <span class="related-guide-title">ZUGFeRD-Trojaner erkennen</span>
-          <span class="related-guide-desc">Wie manipulierte XML-IBANs trotz gültiger PDF-Ansicht in die Buchhaltung gelangen.</span>
+          <span class="related-guide-kicker">Zahlungsangaben</span>
+          <span class="related-guide-title">PDF und XML vergleichen</span>
+          <span class="related-guide-desc">Zwei unterschiedliche Zahlbeträge in einer Beispielrechnung prüfen.</span>
         </a>
       </div>
     </section>
@@ -465,9 +327,9 @@
           <li><a href="./erechnung-pflicht-2027-checkliste.html">E-Rechnungspflicht 2027 Checkliste</a></li>
           <li><a href="./zugferd-pdf-anzeigen-ohne-software.html">ZUGFeRD-PDF ohne Software anzeigen</a></li>
           <li><a href="./xrechnung-viewer-kostenlos-online.html">XRechnung XML kostenlos anzeigen</a></li>
-          <li><a href="./zugferd-xml-aus-pdf-extrahieren.html">ZUGFeRD XML aus PDF auslesen</a></li>
-          <li><a href="./zugferd-trojaner-pruefen.html">ZUGFeRD-Trojaner erkennen (PDF vs. XML)</a></li>
-          <li><a href="./xrechnung-leitweg-id-pruefen.html">Leitweg-ID prüfen &amp; BR-DE-15 beheben</a></li>
+          <li><a href="./zugferd-xml-aus-pdf-extrahieren.html">ZUGFeRD-XML aus PDF speichern</a></li>
+          <li><a href="./zugferd-trojaner-pruefen.html">Betrag und IBAN vergleichen</a></li>
+          <li><a href="./xrechnung-leitweg-id-pruefen.html">Leitweg-ID und Käuferreferenz prüfen</a></li>
           <li><a href="./xrechnung-fehler-br-de-15-br-co-15.html">KoSIT-Fehler BR-DE-15 &amp; BR-CO-15</a></li>
           <li><a href="./datev-extf-fehler-10023-encoding.html">DATEV EXTF-700 Encoding &amp; Header-Fehler</a></li>
           <li><a href="./datev-buchungsstapel-importfehler-beheben.html">DATEV Buchungsstapel Importfehler lösen</a></li>
@@ -491,8 +353,8 @@
         © 2026 BelegTresor · Santoro Capital UG (haftungsbeschränkt), Halstenbek · HRB 14666 PI <span class="sr-only">Operated by Santoro Capital UG (haftungsbeschränkt)</span>
       </div>
       <nav class="footer-nav" aria-label="Rechtliches und Links">
-        <a href="./index.html">Zum Prüfstand</a>
-        <a href="./index.html?demo=1">Live-Demo</a>
+        <a href="./">Zum Prüfstand</a>
+        <a href="./?demo=1">Live-Demo</a>
         <a href="https://github.com/Santoro-Capital-UG/belegtresor" target="_blank" rel="noopener noreferrer">Quellcode (GitHub)</a>
         <a href="./impressum.html">Impressum &amp; Datenschutz</a>
       </nav>
@@ -598,7 +460,7 @@
       const electronicEl = document.getElementById('ibanElectronic');
       if (!form || !input || !resultEl) return;
 
-      // Official ISO 13616 lengths for all 36 SEPA countries
+      // Local table of supported IBAN lengths
       const SEPA_COUNTRIES = {
         AD: { name: 'Andorra', len: 24 },
         AT: { name: 'Österreich', len: 20 },
@@ -639,7 +501,7 @@
         VA: { name: 'Vatikanstadt', len: 22 }
       };
 
-      // Curated verified Bundesbank BLZ -> Institute & BIC reference (zero external network lookup)
+      // Selected BLZ hints (zero external network lookup)
       const DE_BANKS = {
         '37040044': { bank: 'Commerzbank Köln', bic: 'COBADEFFXXX' },
         '10040000': { bank: 'Commerzbank Berlin', bic: 'COBADEFFXXX' },
@@ -744,8 +606,8 @@
 
         if (!country) {
           setError(
-            'Unbekannter oder Nicht-SEPA-Ländercode (' + esc(cc) + ')',
-            'Der Ländercode <code>' + esc(cc) + '</code> gehört nicht zu den 36 SEPA-Staaten. Prüfen Sie die ersten beiden Buchstaben (z.&nbsp;B. <code>DE</code>, <code>AT</code>, <code>CH</code>, <code>NL</code>, <code>FR</code>).'
+            'Ländercode nicht hinterlegt (' + esc(cc) + ')',
+            'Der Ländercode <code>' + esc(cc) + '</code> ist im Rechner nicht hinterlegt. Prüfen Sie die ersten beiden Buchstaben (z.&nbsp;B. <code>DE</code>, <code>AT</code>, <code>CH</code>, <code>NL</code>, <code>FR</code>).'
           );
           return;
         }
@@ -845,7 +707,7 @@
 
         resultEl.innerHTML =
           '<div class="tool-result-head">' +
-            '<span class="tool-result-title">Gültige SEPA-IBAN (ISO 7064 Modulo 97-10 bestanden)</span>' +
+            '<span class="tool-result-title">Format und Prüfziffer plausibel · Kontoinhaber ungeprüft</span>' +
           '</div>' +
           '<div class="tool-result-grid cols-4">' +
             '<div class="tool-stat-cell">' +

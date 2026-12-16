@@ -17,11 +17,11 @@
       }
     } catch {}
   </script>
-  <title>BelegTresor — ZUGFeRD &amp; XRechnung sicher im Browser prüfen · DATEV EXTF-700</title>
-  <meta name="description" content="100 % lokale Browser-Prüfung für ZUGFeRD, Factur-X und XRechnung. Erkennt Abweichungen zwischen sichtbarem PDF und eingebettetem XML, prüft EN 16931 / KoSIT und erstellt DATEV EXTF-700 Buchungsstapel ohne Datei-Upload.">
+  <title>ZUGFeRD und XRechnung prüfen | BelegTresor · DATEV-Export</title>
+  <meta name="description" content="ZUGFeRD und XRechnung kostenlos im Browser prüfen. PDF und XML vergleichen, Fehler finden und den DATEV-Export am Muster ansehen. Ohne Upload oder Installation.">
   <link rel="canonical" href="https://belegtresor.com/">
-  <meta property="og:title" content="BelegTresor — ZUGFeRD &amp; XRechnung sicher im Browser prüfen · DATEV EXTF-700">
-  <meta property="og:description" content="100 % lokale Browser-Prüfung für ZUGFeRD, Factur-X und XRechnung. Erkennt Abweichungen zwischen sichtbarem PDF und eingebettetem XML, prüft EN 16931 / KoSIT und erstellt DATEV EXTF-700 Buchungsstapel ohne Datei-Upload.">
+  <meta property="og:title" content="ZUGFeRD und XRechnung prüfen | BelegTresor · DATEV-Export">
+  <meta property="og:description" content="ZUGFeRD und XRechnung kostenlos im Browser prüfen. PDF und XML vergleichen, Fehler finden und den DATEV-Export am Muster ansehen. Ohne Upload oder Installation.">
   <meta property="og:url" content="https://belegtresor.com/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="de_DE">
@@ -29,66 +29,86 @@
   <meta property="og:image" content="https://belegtresor.com/assets/og-card.png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="720">
-  <meta property="og:image:alt" content="BelegTresor — Offline E-Rechnungs-Prüfstand für ZUGFeRD, XRechnung &amp; DATEV EXTF 700">
+  <meta property="og:image:alt" content="BelegTresor zeigt einen Musterbeleg mit abweichenden Beträgen in PDF und XML">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="BelegTresor — ZUGFeRD &amp; XRechnung sicher im Browser prüfen · DATEV EXTF-700">
-  <meta name="twitter:description" content="100 % lokale Browser-Prüfung für ZUGFeRD, Factur-X und XRechnung. Erkennt Abweichungen zwischen sichtbarem PDF und eingebettetem XML, prüft EN 16931 / KoSIT und erstellt DATEV EXTF-700 Buchungsstapel ohne Datei-Upload.">
+  <meta name="twitter:title" content="ZUGFeRD und XRechnung prüfen | BelegTresor · DATEV-Export">
+  <meta name="twitter:description" content="ZUGFeRD und XRechnung kostenlos im Browser prüfen. PDF und XML vergleichen, Fehler finden und den DATEV-Export am Muster ansehen. Ohne Upload oder Installation.">
   <meta name="twitter:image" content="https://belegtresor.com/assets/og-card.png">
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "SoftwareApplication",
-        "name": "BelegTresor",
-        "operatingSystem": "All modern browsers (Chrome, Firefox, Safari, Edge)",
-        "applicationCategory": "BusinessApplication",
-        "offers": {
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "BelegTresor",
+      "operatingSystem": "Webbrowser",
+      "applicationCategory": "BusinessApplication",
+      "offers": [
+        {
           "@type": "Offer",
+          "name": "Prüfung und Vorschau",
           "price": "0.00",
           "priceCurrency": "EUR"
         },
-        "description": "Clientseitiger E-Rechnungs-Prüfstand für ZUGFeRD 2.x und XRechnung 3.0 mit PDF-vs.-XML-Abgleich, EN-16931-/KoSIT-Validierung und DATEV EXTF 700 Export.",
-        "url": "https://belegtresor.com/"
-      },
-      {
-        "@type": "FAQPage",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "Was ist der ZUGFeRD-Trojaner und warum ist er gefährlich?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Bei einer ZUGFeRD-Hybridrechnung enthält das PDF sowohl eine sichtbare Bildebene als auch eine eingebettete XML-Datei. Bei Abweichungen zwischen PDF und XML (z. B. andere IBAN oder Beträge) gilt steuerlich gemäß BMF der XML-Datensatz. Betrüger oder fehlerhafte Systeme erzeugen so Rechnungen, bei denen das Geld auf ein betrügerisches Konto überwiesen wird oder der Vorsteuerabzug gefährdet ist. BelegTresor vergleicht beide Ebenen automatisch offline im Browser."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Wie behebt man KoSIT XRechnung-Fehler BR-DE-15 und BR-CO-15?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "BR-DE-15 erfordert bei Skontovereinbarungen oder Zahlungsbedingungen präzise Angaben im Element Payment terms (BT-20) bzw. die Käuferreferenz (BT-10). BR-CO-15 verlangt, dass die Summe der Umsatzsteuerbeträge je Steuersatz (BT-117) exakt dem Gesamt-Steuerbetrag (BT-110) entspricht. BelegTresor lokalisiert Rundungsfehler und fehlende Pflichtangaben sofort offline."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Werden bei der Prüfung Rechnungsdaten an Server übertragen?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Nein. BelegTresor arbeitet vollständig clientseitig im Webbrowser mit Content Security Policy (connect-src 'none'). Es werden garantiert null Bytes an Server übermittelt, womit Mandantendaten und DSGVO-Vorgaben strikt gewahrt bleiben."
-            }
+        {
+          "@type": "Offer",
+          "name": "BelegTresor Pro für 12 Monate",
+          "price": "24.00",
+          "priceCurrency": "EUR",
+          "url": "https://belegtresor.com/#preise"
+        }
+      ],
+      "description": "ZUGFeRD und XRechnung kostenlos im Browser prüfen. PDF und XML vergleichen, Fehler finden und den DATEV-Export am Muster ansehen. Ohne Upload oder Installation.",
+      "url": "https://belegtresor.com/",
+      "image": "https://belegtresor.com/assets/og-card.png"
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Was bedeutet eine Abweichung zwischen PDF und XML?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Eine ZUGFeRD-Rechnung kann im sichtbaren Text andere Werte zeigen als im eingebetteten XML. Vergleichen Sie Betrag und IBAN und klären Sie die Abweichung mit dem Absender. Auch Anzahlungen oder schwer lesbarer PDF-Text können einen Hinweis auslösen."
           }
-        ]
-      }
-    ]
-  }
+        },
+        {
+          "@type": "Question",
+          "name": "Was bedeuten BR-DE-15 und BR-CO-15?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "BR-DE-15 verlangt in einer XRechnung die Käuferreferenz (BT-10). BR-CO-15 prüft, ob der Bruttobetrag (BT-112) dem Nettobetrag (BT-109) plus Umsatzsteuer (BT-110) entspricht. Für die vollständige Prüfung benötigen Sie einen XRechnungsvalidator."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Kann ich den Export vor dem Kauf sehen?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ja. Das kostenlose Muster enthält eine synthetische Rechnung, eine CSV-Datei mit einer Buchung und die Zuordnung in document.xml. Prüfen Sie die Kontierung jedes Stapels vor dem Import."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Wo bleiben meine Rechnungen?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Beim Prüfen und Exportieren verarbeitet BelegTresor die Dateien im Browser. Die Website erhält dabei keine Rechnungsinhalte. Der Abruf der Website sowie Kauf und Aktivierung benötigen eine Internetverbindung."
+          }
+        }
+      ]
+    }
+  ]
+}
   </script>
   <link rel="stylesheet" href="./styles.css">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+PHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iOSIgZmlsbD0iIzEwNGU0MCIvPjxwYXRoIGQ9Ik0xMSA3aDEybDYgNnYyMEgxMXoiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNMjIgN3Y3aDciIGZpbGw9IiNhZmQyYmYiLz48cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiMxMDRlNDAiIHN0cm9rZS13aWR0aD0iMi43IiBkPSJtMTQgMjIgNCA0IDgtOSIvPjwvc3ZnPgo=">
 </head>
 <body>
   <header class="topbar topbar-minimal">
     <div class="topbar-inner">
-      <a href="index.html" class="brand" aria-label="BelegTresor Startseite">
+      <a href="./" class="brand" aria-label="BelegTresor Startseite">
         <span class="brand-icon" aria-hidden="true">
           <svg width="30" height="30" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
             <rect width="40" height="40" rx="8" fill="#FAF9F6"/>
@@ -107,7 +127,7 @@
       <nav class="topbar-nav" aria-label="Hauptnavigation">
         <a href="#funktionsweise" class="nav-link">Funktionsweise</a>
         <a href="#preise" class="nav-link">Preise</a>
-        <a href="impressum.html" class="nav-link">Impressum</a>
+        <a href="./impressum.html" class="nav-link">Impressum</a>
       </nav>
 
       <div class="topbar-actions">
@@ -128,13 +148,13 @@
     <!-- Centered Single-Column Kanzlei Prüf-Fokus -->
     <section class="hero hero-focus" aria-labelledby="heroTitle">
       <p class="hero-eyebrow">E-Rechnungs-Prüfstand für Kanzleien &amp; Unternehmen</p>
-      <h1 id="heroTitle">ZUGFeRD &amp; XRechnung sicher prüfen.<br class="hero-br"> Direkt im Browser.</h1>
+      <h1 id="heroTitle">ZUGFeRD &amp; XRechnung prüfen.<br class="hero-br"> Direkt im Browser.</h1>
       <p class="hero-lead">
-        Erkennt Abweichungen zwischen sichtbarem PDF und eingebettetem XML, prüft EN 16931 / KoSIT und erstellt fertige DATEV-Buchungsstapel — ohne Installation und ohne Datei-Upload.
+        Stimmen Betrag und IBAN im PDF mit den XML-Daten überein? Prüfen Sie Ihre E-Rechnungen kostenlos und bereiten Sie den DATEV-Export vor. Ohne Installation oder Upload.
       </p>
 
       <!-- Single Generous Dropzone -->
-      <div id="dropzone" class="dropzone dropzone-focus" role="button" tabindex="0" aria-label="PDF/A-3 (ZUGFeRD / Factur-X) oder XRechnung (.xml) hier ablegen oder Dateien auswählen">
+      <div id="dropzone" class="dropzone dropzone-focus" role="button" tabindex="0" aria-label="ZUGFeRD-PDF oder XRechnung hier ablegen oder Dateien auswählen">
         <div class="dropzone-inner">
           <div class="dropzone-icon-wrap" aria-hidden="true">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -144,18 +164,19 @@
               <path d="m9.5 14.5 2.5-2.5 2.5 2.5"/>
             </svg>
           </div>
-          <div class="dropzone-title">PDF/A-3 (ZUGFeRD / Factur-X) oder XRechnung (.xml) hier ablegen</div>
-          <p class="dropzone-sub">Einzelbelege oder komplette Monatsstapel · 100 % lokale Verarbeitung im Browser</p>
+          <div class="dropzone-title">ZUGFeRD-PDF oder XRechnung hier ablegen</div>
+          <p class="dropzone-sub">PDF mit Rechnungsdaten (auch Factur-X) oder XML · Einzelbelege und Stapel</p>
           <span class="btn btn-sm dropzone-select-btn" aria-hidden="true">Dateien auswählen</span>
         </div>
-        <input type="file" id="fileInput" class="sr-only" multiple accept=".pdf,.xml,application/pdf,application/xml,text/xml">
+        <input type="file" id="fileInput" aria-label="Belege auswählen" class="sr-only" multiple accept=".pdf,.xml,application/pdf,application/xml,text/xml">
       </div>
 
       <!-- Calm Inline Sample Row -->
       <div class="sample-inline-row" aria-label="Beispielbelege ohne eigene Datei testen">
-        <span class="sample-inline-label">Ohne eigene Datei testen:</span>
-        <button type="button" id="loadAllSamplesBtn" class="sample-pill sample-pill-primary">Alle 3 Beispielbelege laden</button>
-        <span id="samplesGrid" class="sample-inline-links"></span>
+        <span class="sample-inline-label">Ohne eigene Datei</span>
+        <a href="./?demo=1" id="loadAllSamplesBtn" class="sample-pill sample-pill-primary">3 Beispielbelege prüfen</a>
+        <a class="example-link" href="./samples/belegtresor-muster.zip" download>DATEV-Muster laden (ZIP, 8 KB)</a>
+        <details class="sample-selection"><summary>Einzelne Beispiele</summary><span id="samplesGrid" class="sample-inline-links"></span></details>
       </div>
 
       <!-- Serene 3-Column German B2B Trust Strip -->
@@ -165,14 +186,14 @@
             <span class="trust-strip-dot" aria-hidden="true"></span>
             <strong>0 Bytes Datei-Upload</strong>
           </div>
-          <p>Läuft im Browser (<span class="mono">connect-src 'none'</span>), im Netzwerk-Tab prüfbar.</p>
+          <p>Belege bleiben auf Ihrem Gerät. Auch der Export läuft lokal.</p>
         </div>
         <div class="trust-strip-item">
           <div class="trust-strip-head">
             <span class="trust-strip-dot" aria-hidden="true"></span>
             <strong>Offener Prüfcode</strong>
           </div>
-          <p>Clientseitige Prüfung transparent auf <a href="https://github.com/Santoro-Capital-UG/belegtresor" target="_blank" rel="noopener noreferrer">GitHub</a> einsehbar.</p>
+          <p>Quellcode auf <a href="https://github.com/Santoro-Capital-UG/belegtresor" target="_blank" rel="noopener noreferrer">GitHub</a> einsehbar.</p>
         </div>
         <div class="trust-strip-item">
           <div class="trust-strip-head">
@@ -185,10 +206,11 @@
     </section>
 
     <!-- Results Workspace (shown once >= 1 file is loaded) -->
+    <p id="batchNote" role="status" aria-live="polite" hidden></p>
     <div id="resultsAnchor"></div>
     <div id="demoModeBar" class="demo-mode-bar hidden" role="region" aria-label="Aktiver Prüfstand">
       <div class="demo-mode-left">
-        <span class="badge badge-ok">Prüfstand aktiv</span>
+        <span class="badge badge-ok" id="batchKind">Eigene Belege</span>
         <span id="demoModeText" class="demo-mode-text">3 Beispielbelege geladen — Druck-PDF vs. XML-Abgleich aktiv</span>
       </div>
       <div class="demo-mode-actions">
@@ -228,7 +250,8 @@
         <div class="panel-header datev-panel-header">
           <div>
             <h2 id="datevTitle">DATEV Buchungsstapel &amp; Belegpaket-Export</h2>
-            <div id="datevStats" class="panel-sub-meta"></div>
+            <div id="datevStats" class="panel-sub-meta" role="status"></div>
+            <a class="example-link" href="./samples/belegtresor-muster.zip" download>ZIP mit einem Musterbeleg ansehen (8 KB)</a>
           </div>
           <div class="datev-header-right">
             <div class="skr-segmented" role="group" aria-label="Kontenrahmen Schnellwahl">
@@ -297,7 +320,7 @@
           <div class="datev-toolbar-row">
             <label class="checkbox-inline">
               <input type="checkbox" id="optIncludeUnsafe">
-              Auch Belege mit Trojaner-Alarm in den DATEV-Export aufnehmen (nicht empfohlen)
+              Nach manueller Prüfung auch abweichende PDF/XML-Werte übernehmen
             </label>
             <span class="datev-edit-hint">
               Konto, Gegenkonto &amp; Buchungstext direkt in der Tabelle editierbar
@@ -324,7 +347,7 @@
           </div>
 
           <details class="raw-csv-details">
-            <summary>Rohe DATEV EXTF-700-CSV-Vorschau anzeigen (31 Header-Felder + 116 Spalten)</summary>
+            <summary>Rohe DATEV EXTF-700-CSV-Vorschau anzeigen (31 Header-Felder + 125 Spalten)</summary>
             <pre id="datevRawPreview" class="code-box"></pre>
           </details>
 
@@ -351,24 +374,24 @@
       <section id="funktionsweise" class="facts-section" aria-labelledby="factsTitle">
         <div class="section-intro">
           <span class="section-kicker">Funktionsweise</span>
-          <h2 id="factsTitle">Drei Prüfungen in einem Arbeitsgang</h2>
+          <h2 id="factsTitle">Vom Beleg zum Buchungsstapel</h2>
         </div>
 
         <div class="facts-grid">
           <div class="fact-col">
             <span class="fact-index mono" aria-hidden="true">01</span>
-            <h3>Sichtbild vs. XML-Abgleich (§ 14 UStG)</h3>
-            <p>Vergleicht Betrag, IBAN, Belegnummer und USt-IdNr. des gedruckten PDF mit dem steuerlich maßgeblichen XML-Datensatz. Abweichungen sperren den Export sofort.</p>
+            <h3>PDF-Text und XML vergleichen</h3>
+            <p>Zeigt erkannte Beträge und Bankdaten nebeneinander. Abweichungen bei Betrag oder IBAN halten den Beleg zunächst vom Export zurück.</p>
           </div>
           <div class="fact-col">
             <span class="fact-index mono" aria-hidden="true">02</span>
-            <h3>EN-16931 &amp; KoSIT-Regeln (BR-DE / BR-CO)</h3>
-            <p>Prüft Pflichtangaben, Leitweg-ID (BR-DE-15), Umsatzsteuersummen (BR-CO-14/15) sowie IBAN-Prüfziffern nach ISO 7064 (MOD-97) deterministisch im Browser.</p>
+            <h3>Ausgewählte XRechnungsregeln</h3>
+            <p>Prüft unter anderem Pflichtfelder, Summen und IBAN-Prüfziffern. Für eine vollständige XRechnungsvalidierung nutzen Sie zusätzlich den <a href="https://github.com/itplr-kosit/validator-configuration-xrechnung" target="_blank" rel="noopener noreferrer">KoSIT-Validator</a>.</p>
           </div>
           <div class="fact-col">
             <span class="fact-index mono" aria-hidden="true">03</span>
             <h3>DATEV EXTF-700 &amp; Belegpaket-ZIP</h3>
-            <p>Erzeugt importfertige Buchungsstapel (116 Spalten, CP1252, SKR03/SKR04) samt Belegpaket-ZIP (<span class="mono">document.xml</span> v6) und GoBD-Prüfbericht mit SHA-256.</p>
+            <p>Prüfen Sie die Vorschläge für Konto und Gegenkonto. Pro erstellt CSV-Dateien mit 125 Spalten und ein ZIP mit Beleg und <span class="mono">document.xml</span>.</p>
           </div>
         </div>
       </section>
@@ -377,7 +400,7 @@
       <section id="preise" class="pricing-clean" aria-labelledby="pricingTitle">
         <div class="section-intro">
           <span class="section-kicker">Preise</span>
-          <h2 id="pricingTitle">Kostenlos für Einzelbelege. Fair kalkuliert für Kanzleien.</h2>
+          <h2 id="pricingTitle">Kostenlos prüfen. Mit Pro den Stapel exportieren.</h2>
         </div>
 
         <div class="pricing-clean-grid">
@@ -390,8 +413,8 @@
               </div>
               <ul class="plan-list">
                 <li>Unbegrenzte Einzelbelege prüfen</li>
-                <li>PDF-vs.-XML-Abgleich (ZUGFeRD / Factur-X)</li>
-                <li>EN-16931-, KoSIT- &amp; IBAN-Prüfung</li>
+                <li>PDF und XML vergleichen, XML-Anhang speichern</li>
+                <li>Ausgewählte Rechnungsregeln und IBAN-Prüfung</li>
                 <li>3-Zeilen DATEV-Kontierungsvorschau</li>
               </ul>
             </div>
@@ -410,22 +433,31 @@
                 <span class="plan-term">/ Jahr (zzgl. MwSt.)</span>
               </div>
               <ul class="plan-list">
-                <li>Unbegrenzte Monatsstapel im Stapel prüfen</li>
-                <li>Voller DATEV EXTF-700 CSV-Export (SKR03 / SKR04)</li>
+                <li>Mehrere Belege für den Export zusammenstellen</li>
+                <li>EXTF-700-Export für EUR-Standardfälle mit 7 oder 19 %</li>
                 <li>Komplettes Belegpaket-ZIP (<span class="mono">document.xml</span> v6)</li>
-                <li>Druckfähiger GoBD-Prüfbericht (SHA-256)</li>
+                <li>Druckbarer Prüfbericht mit SHA-256-Prüfsumme</li>
               </ul>
             </div>
             <div class="plan-foot">
               <button type="button" id="openPricingProBtn" class="btn btn-primary w-100">
-                Jahreslizenz erwerben (24&nbsp;€)
+                Pro ansehen · 24&nbsp;€ für 12 Monate
               </button>
               <p class="plan-caption">
-                Einmalzahlung für 12 Monate · Kein automatisches Abo · Ordentliche Rechnung mit ausgewiesener MwSt.
+                Einmalzahlung für 12 Monate · Keine automatische Verlängerung
               </p>
             </div>
           </div>
         </div>
+      </section>
+
+      <section class="guide-faq" aria-labelledby="questionsTitle" style="margin-block:2rem">
+        <h2 id="questionsTitle">Fragen zu Prüfung und Export</h2>
+        <details><summary>Was bedeutet eine Abweichung zwischen PDF und XML?</summary><div class="guide-faq-answer"><p>Eine ZUGFeRD-Rechnung kann im sichtbaren Text andere Werte zeigen als im eingebetteten XML. Vergleichen Sie Betrag und IBAN und klären Sie die Abweichung mit dem Absender. Auch Anzahlungen oder schwer lesbarer PDF-Text können einen Hinweis auslösen.</p></div></details>
+        <details><summary>Was bedeuten BR-DE-15 und BR-CO-15?</summary><div class="guide-faq-answer"><p>BR-DE-15 verlangt in einer XRechnung die Käuferreferenz (BT-10). BR-CO-15 prüft, ob der Bruttobetrag (BT-112) dem Nettobetrag (BT-109) plus Umsatzsteuer (BT-110) entspricht. Für die vollständige Prüfung benötigen Sie einen XRechnungsvalidator.</p></div></details>
+        <details><summary>Kann ich den Export vor dem Kauf sehen?</summary><div class="guide-faq-answer"><p>Ja. Das kostenlose Muster enthält eine synthetische Rechnung, eine CSV-Datei mit einer Buchung und die Zuordnung in document.xml. Prüfen Sie die Kontierung jedes Stapels vor dem Import.</p></div></details>
+        <details><summary>Wo bleiben meine Rechnungen?</summary><div class="guide-faq-answer"><p>Beim Prüfen und Exportieren verarbeitet BelegTresor die Dateien im Browser. Die Website erhält dabei keine Rechnungsinhalte. Der Abruf der Website sowie Kauf und Aktivierung benötigen eine Internetverbindung.</p></div></details>
+        <p><a href="./xrechnung-datev-extf-700.html">Das DATEV-Muster und seine drei Dateien ansehen</a></p>
       </section>
     </div>
   </main>
@@ -436,7 +468,7 @@
   <!-- Native Modal Dialog for Offline Ed25519 Pro License -->
   <dialog id="proDialog" closedby="any" aria-labelledby="proDialogTitle">
     <div class="dialog-head">
-      <h2 id="proDialogTitle">BelegTresor Pro — Jahreslizenz &amp; Offline-Schlüssel</h2>
+      <h2 id="proDialogTitle">BelegTresor Pro</h2>
       <form method="dialog">
         <button type="submit" class="btn btn-ghost btn-sm" aria-label="Dialog schließen">✕</button>
       </form>
@@ -447,42 +479,36 @@
 
       <div>
         <p style="margin:0 0 8px; font-size:0.9rem;">
-          <strong>24&nbsp;€ / Jahr (zzgl. MwSt.)</strong> — Einmalzahlung für 12 Monate, kein automatisches Abo, ordentliche Rechnung mit ausgewiesener MwSt. und kryptografisch signierte Offline-Lizenz ohne Server-Abfrage:
+          <strong>24&nbsp;€ zzgl. MwSt. für 12 Monate</strong> · Einmalzahlung ohne automatische Verlängerung
         </p>
         <ul class="pro-list">
-          <li>Unbegrenzte Monatsstapel (ZUGFeRD-PDFs &amp; XRechnungen gleichzeitig prüfen)</li>
-          <li>Voller 116-Spalten <strong>DATEV EXTF_Buchungsstapel.csv</strong> Export (SKR03 &amp; SKR04, CP1252)</li>
-          <li>Komplettes <strong>DATEV_Belegpaket.zip</strong> inkl. <span class="mono">document.xml</span> v6 &amp; Beleglinks</li>
-          <li>Druckfähiger GoBD-Prüfbericht (SHA-256) &amp; dauerhaft freie Einzelprüfung</li>
+          <li>DATEV-CSV mit 125 Spalten für EUR-Standardfälle mit 7 oder 19 %</li>
+          <li>Belegpaket mit Originalen und Beleglinks</li>
+          <li>Druckbarer Prüfbericht für Ihre Unterlagen</li>
         </ul>
+        <a class="example-link" href="./samples/belegtresor-muster.zip" download>Musterpaket vor dem Kauf ansehen (ZIP, 8 KB)</a>
       </div>
 
       <div style="margin: 14px 0; text-align: center;">
         <a id="buyLicenseLink" href="https://santorocapital.gumroad.com/l/belegtresor-pro" target="_blank" rel="noopener noreferrer" class="btn btn-primary w-100" style="padding:10px 16px;">
-          Jahreslizenz erwerben (24&nbsp;€ / Jahr)
+          Für 24&nbsp;€ bei Gumroad kaufen
         </a>
         <div style="font-size:0.76rem; color:var(--text-faint); margin-top:6px;">
-          Kaufabwicklung &amp; Rechnungsversand mit MwSt. über Gumroad (Merchant of Record für Santoro Capital UG).
+          Den Endpreis einschließlich Steuern sehen Sie bei Gumroad.
         </div>
       </div>
 
       <div class="activation-box">
-        <div class="activation-title">Offline-Aktivierung in 2 Schritten</div>
+        <div class="activation-title">Schon gekauft?</div>
         <ol class="activation-steps">
-          <li>
-            Lizenzcode (<span class="mono">XXXX-XXXX-XXXX-XXXX</span>) aus der Kauf-E-Mail einmalig auf
-            <a href="https://activate.belegtresor.com/activate?product=belegtresor-pro" target="_blank" rel="noopener">https://activate.belegtresor.com/activate?product=belegtresor-pro</a>
-            in Ihren Offline-<span class="mono">BTPRO-...</span>-Schlüssel umwandeln (hält BelegTresor 100&nbsp;% netzwerkfrei <span class="mono">connect-src 'none'</span>).
-          </li>
-          <li>
-            Erzeugten <span class="mono">BTPRO-...</span>-Schlüssel unten einfügen und dauerhaft offline freischalten.
-          </li>
+          <li><a href="https://activate.belegtresor.com/activate?product=belegtresor-pro" target="_blank" rel="noopener noreferrer">Aktivierung öffnen</a> und Bestellnummer und E-Mail-Adresse aus dem Gumroad-Beleg eingeben.</li>
+          <li>Den erzeugten Offline-Schlüssel kopieren und hier einfügen. Ihre Rechnungen bleiben lokal.</li>
         </ol>
       </div>
 
       <div class="field">
         <label for="licenseKeyInput">Offline-Lizenzschlüssel einfügen (<span class="mono">BTPRO-...</span>)</label>
-        <textarea id="licenseKeyInput" rows="3" class="mono" placeholder="BTPRO-eyJwbGFuIjoicHJvIi..."></textarea>
+        <textarea id="licenseKeyInput" rows="3" class="mono" autocomplete="off" spellcheck="false" placeholder="BTPRO-…"></textarea>
       </div>
 
       <div id="licenseFeedback" class="status-msg hidden" role="status" aria-live="polite"></div>
@@ -509,16 +535,18 @@
       <nav class="footer-guides-dir" aria-label="Fachratgeber für Kanzleien und Buchhaltung">
         <div class="footer-dir-heading">Fachratgeber</div>
         <ul class="footer-guides-list">
-          <li><a href="erechnung-pflicht-2027-checkliste.html">E-Rechnungspflicht 2027 Checkliste</a></li>
-          <li><a href="zugferd-pdf-anzeigen-ohne-software.html">ZUGFeRD-PDF ohne Software anzeigen</a></li>
-          <li><a href="xrechnung-viewer-kostenlos-online.html">XRechnung XML kostenlos anzeigen</a></li>
-          <li><a href="zugferd-xml-aus-pdf-extrahieren.html">ZUGFeRD XML aus PDF auslesen</a></li>
-          <li><a href="zugferd-trojaner-pruefen.html">ZUGFeRD-Trojaner erkennen (PDF vs. XML)</a></li>
-          <li><a href="xrechnung-leitweg-id-pruefen.html">Leitweg-ID prüfen &amp; BR-DE-15 beheben</a></li>
-          <li><a href="xrechnung-fehler-br-de-15-br-co-15.html">KoSIT-Fehler BR-DE-15 &amp; BR-CO-15</a></li>
-          <li><a href="datev-extf-fehler-10023-encoding.html">DATEV EXTF-700 Encoding &amp; Header-Fehler</a></li>
-          <li><a href="datev-buchungsstapel-importfehler-beheben.html">DATEV Buchungsstapel Importfehler lösen</a></li>
-          <li><a href="xrechnung-datev-extf-700.html">XRechnung &amp; ZUGFeRD für DATEV EXTF&#8209;700</a></li>
+          <li><a href="./quba-viewer-alternative.html">Quba-Viewer Alternative im Browser</a></li>
+          <li><a href="./erechnung-viewer-ohne-upload.html">E-Rechnung Viewer ohne Upload (DSGVO)</a></li>
+          <li><a href="./erechnung-pflicht-2027-checkliste.html">E-Rechnungspflicht 2027 Checkliste</a></li>
+          <li><a href="./zugferd-pdf-anzeigen-ohne-software.html">ZUGFeRD-PDF ohne Software anzeigen</a></li>
+          <li><a href="./xrechnung-viewer-kostenlos-online.html">XRechnung XML kostenlos anzeigen</a></li>
+          <li><a href="./zugferd-xml-aus-pdf-extrahieren.html">ZUGFeRD-XML aus PDF speichern</a></li>
+          <li><a href="./zugferd-trojaner-pruefen.html">Betrag und IBAN im PDF mit XML vergleichen</a></li>
+          <li><a href="./xrechnung-leitweg-id-pruefen.html">Leitweg-ID und Käuferreferenz prüfen</a></li>
+          <li><a href="./xrechnung-fehler-br-de-15-br-co-15.html">KoSIT-Fehler BR-DE-15 &amp; BR-CO-15</a></li>
+          <li><a href="./datev-extf-fehler-10023-encoding.html">DATEV EXTF-700 Encoding &amp; Header-Fehler</a></li>
+          <li><a href="./datev-buchungsstapel-importfehler-beheben.html">DATEV Buchungsstapel Importfehler lösen</a></li>
+          <li><a href="./xrechnung-datev-extf-700.html">XRechnung &amp; ZUGFeRD für DATEV EXTF&#8209;700</a></li>
         </ul>
       </nav>
     </div>
@@ -526,10 +554,10 @@
     <nav class="footer-tools-row" aria-label="Kostenlose Kanzlei-Prüfer">
       <span class="footer-tools-label">Kostenlose Kanzlei-Prüfer:</span>
       <ul class="footer-tools-list">
-        <li><a href="xrechnung-leitweg-id-pruefen.html">Leitweg-ID-Prüfer</a></li>
-        <li><a href="iban-pruefen-bic-rechner.html">IBAN-Prüfer</a></li>
-        <li><a href="ust-id-format-pruefen.html">USt-IdNr.-Prüfer</a></li>
-        <li><a href="skonto-rechner-buchhaltung.html">Skonto &amp; BT-20 Rechner</a></li>
+        <li><a href="./xrechnung-leitweg-id-pruefen.html">Leitweg-ID-Prüfer</a></li>
+        <li><a href="./iban-pruefen-bic-rechner.html">IBAN-Prüfer</a></li>
+        <li><a href="./ust-id-format-pruefen.html">USt-IdNr.-Prüfer</a></li>
+        <li><a href="./skonto-rechner-buchhaltung.html">Skonto &amp; BT-20 Rechner</a></li>
       </ul>
     </nav>
 
@@ -538,9 +566,9 @@
         © 2026 BelegTresor · Santoro Capital UG (haftungsbeschränkt), Halstenbek · HRB 14666 PI <span class="sr-only">Operated by Santoro Capital UG (haftungsbeschränkt)</span>
       </div>
       <nav class="footer-nav" aria-label="Rechtliches und Links">
-        <a href="index.html?demo=1">Live-Demo</a>
+        <a href="./?demo=1">Live-Demo</a>
         <a href="https://github.com/Santoro-Capital-UG/belegtresor" target="_blank" rel="noopener noreferrer">Quellcode (GitHub)</a>
-        <a href="impressum.html">Impressum &amp; Datenschutz</a>
+        <a href="./impressum.html">Impressum &amp; Datenschutz</a>
       </nav>
     </div>
   </footer>

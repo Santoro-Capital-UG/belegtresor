@@ -1,0 +1,21 @@
+# BelegTresor – Preise und Umfang
+
+[BelegTresor](https://belegtresor.com/) von Santoro Capital UG (haftungsbeschränkt) läuft ohne Installation im Browser. Die Rechnungsdateien bleiben auf dem Gerät.
+
+## Kostenlos und ohne Anmeldung
+
+- [Drei synthetische Beispiele öffnen](https://belegtresor.com/?demo=1) oder einen eigenen Beleg prüfen.
+- ZUGFeRD oder Factur-X mit auslesbarem Text und eingebetteter XML-Datei vergleichen. XRechnung im Format UBL oder CII auf ausgewählte Pflichtfelder und Rechenregeln prüfen.
+- Bis zu drei Buchungszeilen in der Kontierungsvorschau ansehen.
+- [Ein fertiges Musterpaket](https://belegtresor.com/xrechnung-datev-extf-700) mit EXTF-700-CSV, document.xml und einem Beispielbeleg herunterladen. Die Musterdaten sind nur zum Testen bestimmt.
+
+## BelegTresor Pro für 24 € zuzüglich gegebenenfalls anfallender Steuern
+
+- Einmalzahlung für zwölf Monate ohne automatische Verlängerung. Der Endpreis steht im [Gumroad-Checkout](https://santorocapital.gumroad.com/l/belegtresor-pro).
+- CSV-Export des eigenen Stapels mit 125 Spalten, Windows-1252 und Kontierungsvorschlägen für SKR03 oder SKR04. Automatische Kontierung für positive EUR-Beträge der Steuerkategorie S mit 7 oder 19 Prozent. Andere Fälle erfordern eine gesonderte manuelle Buchung.
+- ZIP mit Belegzuordnung und Originaldateien der enthaltenen Buchungen. Prüfbericht mit SHA-256-Prüfsumme.
+- [Kauf bestätigen und Schlüssel abholen](https://activate.belegtresor.com/activate?product=belegtresor-pro). Den Schlüssel in BelegTresor einfügen. Die App prüft ihn lokal.
+
+Die Prüfung deckt einen Teil der Rechnungsregeln ab. Für eine vollständige XRechnungsvalidierung nutzen Sie zusätzlich den [KoSIT-Validator](https://github.com/itplr-kosit/validator-configuration-xrechnung). Prüfen Sie Konten, Steuerzuordnung und Ihre Importkonfiguration vor jeder Übernahme.
+
+[Impressum und technische Hinweise](https://belegtresor.com/impressum)

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' blob: data:; connect-src 'none';">
+  <meta name="color-scheme" content="light">
+  <script>
+    try {
+      const stored = localStorage.getItem('color-scheme');
+      if (stored === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = 'dark';
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else {
+        document.querySelector('meta[name="color-scheme"]').content = 'light';
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch {}
+  </script>
+  <title>E-Rechnung im Browser ansehen, ohne die Datei hochzuladen · BelegTresor</title>
+  <meta name="description" content="Wie Sie eine E-Rechnung ohne Upload im Browser lesen und den Datenfluss mit einer fiktiven Rechnung selbst überprüfen. Grenzen der lokalen Verarbeitung.">
+  <link rel="canonical" href="https://belegtresor.com/erechnung-viewer-ohne-upload">
+  <meta property="og:title" content="E-Rechnung im Browser ansehen, ohne die Datei hochzuladen · BelegTresor">
+  <meta property="og:description" content="Wie Sie eine E-Rechnung ohne Upload im Browser lesen und den Datenfluss mit einer fiktiven Rechnung selbst überprüfen. Grenzen der lokalen Verarbeitung.">
+  <meta property="og:url" content="https://belegtresor.com/erechnung-viewer-ohne-upload">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:site_name" content="BelegTresor">
+  <meta property="og:image" content="https://belegtresor.com/assets/og-card.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="720">
+  <meta property="og:image:alt" content="BelegTresor · Prüfung im Browser">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="E-Rechnung im Browser ansehen, ohne die Datei hochzuladen · BelegTresor">
+  <meta name="twitter:description" content="Wie Sie eine E-Rechnung ohne Upload im Browser lesen und den Datenfluss mit einer fiktiven Rechnung selbst überprüfen. Grenzen der lokalen Verarbeitung.">
+  <meta name="twitter:image" content="https://belegtresor.com/assets/og-card.png">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "name": "E-Rechnung im Browser ansehen, ohne die Datei hochzuladen",
+      "headline": "E-Rechnung im Browser ansehen, ohne die Datei hochzuladen",
+      "inLanguage": "de",
+      "url": "https://belegtresor.com/erechnung-viewer-ohne-upload",
+      "dateModified": "2026-12-16",
+      "description": "Wie Sie eine E-Rechnung ohne Upload im Browser lesen und den Datenfluss mit einer fiktiven Rechnung selbst überprüfen. Grenzen der lokalen Verarbeitung.",
+      "image": "https://belegtresor.com/assets/og-card.png",
+      "author": {
+        "@type": "Organization",
+        "name": "Santoro Capital UG (haftungsbeschränkt)",
+        "url": "https://belegtresor.com/"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "BelegTresor",
+          "item": "https://belegtresor.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "E-Rechnung im Browser ansehen, ohne die Datei hochzuladen",
+          "item": "https://belegtresor.com/erechnung-viewer-ohne-upload"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Muss ich meine Datei per E-Mail einsenden?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Nein. Sie wählen den Beleg im Browser aus. Für eine erste Prüfung ist keine Registrierung erforderlich."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Ist die Prüfung eine vollständige Validierung?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Nein. Sie umfasst ausgewählte Angaben und Rechenregeln. Für die formale Prüfung einer XRechnung verwenden Sie zusätzlich eine passende Prüfkonfiguration der KoSIT für XRechnung ."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+</head>
+<body>
+  <header class="topbar topbar-minimal">
+    <div class="topbar-inner">
+      <a href="./" class="brand" aria-label="BelegTresor Startseite">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="40" height="40" rx="8" fill="#FAF9F6"/>
+            <rect x="0.5" y="0.5" width="39" height="39" rx="7.5" stroke="#DCDFD9"/>
+            <path d="M20 5C11.7157 5 5 11.7157 5 20C5 28.2843 11.7157 35 20 35C28.2843 35 35 28.2843 35 20C35 11.7157 28.2843 5 20 5Z" fill="#0F5132" fill-opacity="0.07"/>
+            <path d="M13 11H23L28 16V29H13V11Z" fill="#FFFFFF" stroke="#0F5132" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M23 11V16H28" fill="#EAF4EE" stroke="#0F5132" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="20.5" cy="22.5" r="3" fill="#0F5132"/>
+            <path d="M20.5 24V26.5" stroke="#0F5132" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="20.5" cy="22.5" r="1.2" fill="#FFFFFF"/>
+          </svg>
+        </span>
+        <span class="brand-name">BelegTresor</span>
+      </a>
+
+      <nav class="topbar-nav" aria-label="Hauptnavigation">
+        <a href="./#funktionsweise" class="nav-link">Funktionsweise</a>
+        <a href="./#preise" class="nav-link">Preise</a>
+        <a href="./impressum.html" class="nav-link">Impressum</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <a href="./" class="btn btn-sm btn-primary">Zum Prüfstand</a>
+        <button type="button" id="themeToggleBtn" class="btn btn-ghost btn-icon-only" aria-label="Farbschema umschalten" title="Hell-/Dunkelmodus wechseln">
+          <span class="theme-icon-dark" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></span>
+          <span class="theme-icon-light" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
+          <span class="sr-only">Hell-/Dunkelmodus wechseln</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="guide-page">
+    <a href="./" class="guide-breadcrumb">← Zurück zum BelegTresor E-Rechnungs-Prüfstand</a>
+
+    <section class="guide-hero">
+      <div class="guide-badge">Datenschutz · Prüfablauf für Kanzleien</div>
+      <h1 class="guide-title">E-Rechnung im Browser ansehen, ohne die Datei hochzuladen</h1>
+      <p class="guide-lead">BelegTresor verarbeitet XRechnung und unterstützte ZUGFeRD-Rechnungen im geöffneten Browser. Die Rechnungsdateien und ihre Feldinhalte bleiben dabei auf Ihrem Gerät. Sie müssen keine zusätzliche Software installieren.</p>
+      <div class="guide-tldr"><strong>Selbst prüfen</strong> · Laden Sie zuerst die Beispielseite. Beobachten Sie dann den Netzwerkverkehr während Sie eine lokale Musterdatei öffnen, Belege wechseln und das XML speichern.</div>
+      <div class="guide-hero-actions">
+        <a href="./?demo=1" class="btn btn-primary">Drei Beispielbelege öffnen</a>
+        <a href="./" class="btn">Eigene Rechnung prüfen</a>
+      </div>
+    </section>
+
+    <article class="guide-card">
+      <h2>Welche Daten verlassen das Gerät?</h2>
+      <div class="guide-table-wrap" tabindex="0" role="region" aria-label="Datenfluss beim Aufruf und bei der Prüfung"><table class="guide-table"><thead><tr><th scope="col">Schritt</th><th scope="col">Was geschieht?</th></tr></thead><tbody><tr><td>Seite aufrufen</td><td>Der Webserver liefert HTML, Skripte und Grafiken aus. Dabei fallen technische Zugriffsdaten an.</td></tr><tr><td>Rechnung auswählen</td><td>Die App liest die Datei und berechnet die Prüfergebnisse im Browser. Es gibt keinen Upload der Rechnung.</td></tr><tr><td>Anhang speichern</td><td>Der Browser erstellt eine lokale Kopie. Prüfen Sie, ob Ihr Downloadordner durch eine andere Anwendung synchronisiert wird.</td></tr><tr><td>Pro kaufen oder aktivieren</td><td>Der Kauf und die Freischaltung benötigen eine Verbindung zum Shop bzw. Aktivierungsdienst. Geben Sie dort keine Rechnungsinhalte ein.</td></tr></tbody></table></div>
+      <p>Die <a href="./impressum.html">Hinweise zum Datenschutz</a> erläutern Besuchsmessung und lokale Einstellungen.</p>
+    </article>
+
+    <article class="guide-card">
+      <h2>Die Dateiverarbeitung selbst beobachten</h2>
+      <ol><li>Verwenden Sie eine fiktive Rechnung. Schließen Sie andere Tabs mit sensiblen Inhalten.</li><li>Öffnen Sie in den Entwicklerwerkzeugen den Bereich „Netzwerk“. Warten Sie, bis die App geladen ist, und leeren Sie die Aufzeichnung.</li><li>Wählen Sie die lokale PDF- oder XML-Datei aus. Wechseln Sie zwischen den Prüfergebnissen. Kontrollieren Sie die neuen Anfragen und deren Zieladressen.</li><li>Wiederholen Sie den Vorgang bei Bedarf nach dem Laden im Offline-Modus. Stellen Sie danach den normalen Netzwerkbetrieb wieder her.</li></ol>
+      <p>BelegTresor beschränkt Datenverbindungen der App über die Seitenrichtlinie <code>connect-src 'none'</code>. Der <a href="https://github.com/Santoro-Capital-UG/belegtresor">Quellcode der Browser-App</a> ist einsehbar.</p>
+    </article>
+
+    <article class="guide-card">
+      <h2>Was Sie in einer Kanzlei zusätzlich prüfen sollten</h2>
+      <p>Eine lokale Dateiablage allein beantwortet keine Fragen zu Berufsrecht oder Datenschutz. Prüfen Sie Arbeitsplatz, Browser-Erweiterungen, Zugriffsrechte, Drucker, Downloads, Löschregeln und die Freigabe durch die verantwortliche Stelle. Nutzen Sie für einen ersten Test ausschließlich fiktive Belege.</p>
+    </article>
+    <section class="guide-faq" aria-labelledby="faqHeading">
+      <h2 id="faqHeading">Fragen aus der Praxis</h2>
+      <details><summary>Muss ich meine Datei per E-Mail einsenden?</summary><div class="faq-content"><p>Nein. Sie wählen den Beleg im Browser aus. Für eine erste Prüfung ist keine Registrierung erforderlich.</p></div></details>
+      <details><summary>Ist die Prüfung eine vollständige Validierung?</summary><div class="faq-content"><p>Nein. Sie umfasst ausgewählte Angaben und Rechenregeln. Für die formale Prüfung einer XRechnung verwenden Sie zusätzlich eine passende <a href="https://github.com/itplr-kosit/validator-configuration-xrechnung">Prüfkonfiguration der KoSIT für XRechnung</a>.</p></div></details>
+    </section>
+    <section class="cta-box">
+      <h3>Welche Rechnung kommt in den Stapel?</h3>
+      <p>Von drei fiktiven Rechnungen bleibt in der Standardvorschau eine Buchung über 1.190,00 € übrig. Öffnen Sie die Prüfhinweise und vergleichen Sie das Ergebnis mit dem fertigen Muster.</p>
+      <div class="cta-actions">
+        <a href="./xrechnung-datev-extf-700.html" class="btn btn-primary">DATEV-Muster und Erklärung ansehen</a>
+        <a href="./?demo=1" class="btn">Beispiele im Browser prüfen</a>
+      </div>
+    </section>
+
+    <section class="related-guides" aria-labelledby="relatedHeading">
+      <h2 id="relatedHeading">Weitere Fachratgeber für Kanzleien</h2>
+      <div class="related-guides-grid">
+        <a href="./quba-viewer-alternative.html" class="related-guide-link">
+          <span class="related-guide-kicker">Werkzeugvergleich</span>
+          <span class="related-guide-title">Quba-Viewer Alternative im Browser</span>
+          <span class="related-guide-desc">Desktop-Installation vs. sofortiger Browser-Prüfstand im sachlichen Vergleich.</span>
+        </a>
+        <a href="./erechnung-pflicht-2027-checkliste.html" class="related-guide-link">
+          <span class="related-guide-kicker">Stichtag 01.01.2027</span>
+          <span class="related-guide-title">E-Rechnungspflicht 2027 Checkliste</span>
+          <span class="related-guide-desc">Welche Unternehmen ab 2027 ausstellen müssen und was KMU jetzt vorbereiten.</span>
+        </a>
+        <a href="./zugferd-trojaner-pruefen.html" class="related-guide-link">
+          <span class="related-guide-kicker">PDF vs. XML</span>
+          <span class="related-guide-title">Abweichungen erkennen</span>
+          <span class="related-guide-desc">Abweichende IBANs und Beträge zwischen PDF-Druckbild und XML abfangen.</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer site-footer-minimal">
+    <div class="footer-directory">
+      <div class="footer-dir-meta">
+        <div class="footer-brand-line">BelegTresor</div>
+        <p class="footer-dir-note">
+          Clientseitiger E-Rechnungs-Prüfstand für EN 16931, ZUGFeRD 2.x / Factur-X, XRechnung 3.0 (CII &amp; UBL) und DATEV EXTF-700. Verarbeitet Belege ohne Datei-Upload (<span class="mono">connect-src 'none'</span>).
+        </p>
+      </div>
+
+      <nav class="footer-guides-dir" aria-label="Fachratgeber für Kanzleien und Buchhaltung">
+        <div class="footer-dir-heading">Fachratgeber &amp; Vergleiche</div>
+        <ul class="footer-guides-list">
+          <li><a href="./quba-viewer-alternative.html">Quba-Viewer Alternative im Browser</a></li>
+          <li><a href="./erechnung-viewer-ohne-upload.html" aria-current="page">E-Rechnung Viewer ohne Upload (DSGVO)</a></li>
+          <li><a href="./erechnung-pflicht-2027-checkliste.html">E-Rechnungspflicht 2027 Checkliste</a></li>
+          <li><a href="./zugferd-pdf-anzeigen-ohne-software.html">ZUGFeRD-PDF ohne Software anzeigen</a></li>
+          <li><a href="./xrechnung-viewer-kostenlos-online.html">XRechnung XML kostenlos anzeigen</a></li>
+          <li><a href="./zugferd-trojaner-pruefen.html">Betrag und IBAN vergleichen</a></li>
+          <li><a href="./xrechnung-leitweg-id-pruefen.html">Leitweg-ID und Käuferreferenz prüfen</a></li>
+          <li><a href="./xrechnung-datev-extf-700.html">XRechnung &amp; ZUGFeRD für DATEV EXTF&#8209;700</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <nav class="footer-tools-row" aria-label="Kostenlose Kanzlei-Prüfer">
+      <span class="footer-tools-label">Kostenlose Kanzlei-Prüfer:</span>
+      <ul class="footer-tools-list">
+        <li><a href="./xrechnung-leitweg-id-pruefen.html">Leitweg-ID-Prüfer</a></li>
+        <li><a href="./iban-pruefen-bic-rechner.html">IBAN-Prüfer</a></li>
+        <li><a href="./ust-id-format-pruefen.html">USt-IdNr.-Prüfer</a></li>
+        <li><a href="./skonto-rechner-buchhaltung.html">Skonto &amp; BT-20 Rechner</a></li>
+      </ul>
+    </nav>
+
+    <div class="footer-row footer-secondary">
+      <div>
+        © 2026 BelegTresor · Santoro Capital UG (haftungsbeschränkt), Halstenbek · HRB 14666 PI <span class="sr-only">Operated by Santoro Capital UG (haftungsbeschränkt)</span>
+      </div>
+      <nav class="footer-nav" aria-label="Rechtliches und Links">
+        <a href="./">Zum Prüfstand</a>
+        <a href="./?demo=1">Live-Demo</a>
+        <a href="https://github.com/Santoro-Capital-UG/belegtresor" target="_blank" rel="noopener noreferrer">Quellcode (GitHub)</a>
+        <a href="./impressum.html">Impressum &amp; Datenschutz</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    const themeBtn = document.getElementById('themeToggleBtn');
+    if (themeBtn) {
+      themeBtn.addEventListener('click', () => {
+        const meta = document.querySelector('meta[name="color-scheme"]');
+        const curr = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        const next = curr === 'dark' ? 'light' : 'dark';
+        if (meta) meta.content = next;
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('color-scheme', next); } catch {}
+      });
+    }
+  </script>
+</body>
+</html>

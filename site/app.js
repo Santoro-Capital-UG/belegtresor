@@ -7,6 +7,7 @@ import {
   formatIbanSpaced,
   formatMoneyDE,
   generateDatevExtf,
+  datevExclusionReason,
   verifyLicenseKey,
 } from './core.js';
 
@@ -28,6 +29,8 @@ const state = {
   rawFiles: new Map(), // fileName -> Uint8Array
   selectedIndex: 0,
   demoCompact: false,
+  hasSamples: false,
+  busy: false,
   license: {
     pro: false,
     key: '',
@@ -178,7 +181,7 @@ function updateLicenseUI() {
     proBanner.classList.add('hidden');
     removeBtn.classList.add('hidden');
     exportHint.textContent =
-      'Kostenlos: Einzelprüfung, Sichtbild-vs.-XML-Abgleich, GoBD-Bericht & 3-Zeilen DATEV-Kontierung. Voller CSV- & ZIP-Export mit Pro (24 € / Jahr).';
+      'Kostenlos: Einzelprüfung, Sichtbild-vs.-XML-Abgleich, Prüfbericht & 3-Zeilen DATEV-Kontierung. Voller CSV- & ZIP-Export mit Pro (24 € / Jahr).';
   }
 }
 
@@ -186,79 +189,126 @@ function updateLicenseUI() {
 // File Ingestion & Samples
 // ============================================================================
 
-async function ingestNamedBytes(fileName, bytes, selectNew = true, skipRender = false) {
-  const auditedAt = new Date().toISOString();
-  try {
-    const [result, sha256] = await Promise.all([
-      auditInvoiceFile(fileName, bytes),
-      computeSha256Hex(bytes),
-    ]);
-    result.sha256 = sha256;
-    result.auditedAt = auditedAt;
+// Keep example invoices in an isolated batch. Do not lose a real invoice just
+// because another file in the user's selection happens to share its name.
+function resetExportOverride() {
+  state.datevOptions.includeUnsafe = false;
+  document.getElementById('optIncludeUnsafe').checked = false;
+}
 
-    const existingIdx = state.items.findIndex((x) => x.fileName === fileName);
-    state.rawFiles.set(fileName, bytes);
-    if (existingIdx >= 0) {
-      state.items[existingIdx] = result;
-      if (selectNew) state.selectedIndex = existingIdx;
-    } else {
-      state.items.push(result);
-      if (selectNew) state.selectedIndex = state.items.length - 1;
-    }
-  } catch (err) {
-    const sha256 = await computeSha256Hex(bytes);
-    state.items.push({
-      fileName,
-      fileSize: bytes.length,
-      sourceType: 'Unbekannt',
-      documentGuid: '',
-      sha256,
-      auditedAt,
-      status: 'FAIL',
-      fatalError: err?.message || String(err),
-      invoice: null,
-      validation: {
-        valid: false,
-        errorCount: 1,
-        warningCount: 0,
-        passedCount: 0,
-        errors: [],
-        warnings: [],
-        passed: [],
-      },
-      trojanCheck: { status: 'N/A', alerts: [], comparisons: [], summary: '' },
-    });
-    if (selectNew) state.selectedIndex = state.items.length - 1;
+function clearBatch() {
+  state.items = [];
+  state.rawFiles.clear();
+  state.selectedIndex = 0;
+  state.hasSamples = false;
+  delete state.datevOptions.batchName;
+  state.datevOptions.rowOverrides = {};
+  resetExportOverride();
+  setDemoCompactMode(false);
+}
+
+function distinctName(name) {
+  if (!state.rawFiles.has(name)) return name;
+  const dot = name.lastIndexOf('.');
+  const stem = dot > 0 ? name.slice(0, dot) : name;
+  const ext = dot > 0 ? name.slice(dot) : '';
+  let i = 2;
+  while (state.rawFiles.has(stem + ' (' + i + ')' + ext)) i++;
+  return stem + ' (' + i + ')' + ext;
+}
+
+async function ingestNamedBytes(fileName, bytes) {
+  const auditedAt = new Date().toISOString();
+  const sha256 = await computeSha256Hex(bytes);
+  const existing = state.items.findIndex((item) => item.sha256 === sha256);
+  if (existing >= 0) {
+    state.selectedIndex = existing;
+    return;
   }
-  if (!skipRender) renderAll();
+  fileName = distinctName(fileName);
+  let result;
+  try {
+    result = await auditInvoiceFile(fileName, bytes);
+  } catch (err) {
+    result = {
+      fileName, fileSize: bytes.length, sourceType: 'Unbekannt', documentGuid: '',
+      status: 'FAIL', fatalError: err?.message || String(err), invoice: null,
+      validation: { valid: false, errorCount: 1, warningCount: 0, passedCount: 0,
+        errors: [], warnings: [], passed: [] },
+      trojanCheck: { status: 'N/A', alerts: [], comparisons: [], summary: '' },
+    };
+  }
+  state.rawFiles.set(fileName, bytes);
+  state.items.push({ ...result, sha256, auditedAt });
+  state.selectedIndex = state.items.length - 1;
+}
+
+function showBatchNote(message) {
+  const note = document.getElementById('batchNote');
+  note.textContent = message;
+  note.hidden = !message;
 }
 
 async function handleFileList(fileList) {
-  const files = [...fileList];
-  if (files.length === 0) return;
-  for (let i = 0; i < files.length; i++) {
-    const f = files[i];
-    const buf = await f.arrayBuffer();
-    await ingestNamedBytes(f.name, new Uint8Array(buf), i === files.length - 1, i < files.length - 1);
+  const files = Array.from(fileList || []);
+  if (!files.length || state.busy) return;
+  state.busy = true;
+  const replaced = state.hasSamples;
+  const before = replaced ? 0 : state.items.length;
+  let unreadable = 0;
+  let loaded = 0;
+  showBatchNote('Belege werden lokal geprüft …');
+  try {
+    resetExportOverride();
+    for (const file of files) {
+      try {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        if (state.hasSamples) clearBatch();
+        await ingestNamedBytes(file.name, bytes);
+        loaded++;
+      } catch {
+        unreadable++;
+      }
+    }
+    const notes = [];
+    if (loaded && replaced) {
+      notes.push('Die Beispielbelege wurden entfernt.');
+      if (location.protocol.startsWith('http')) history.replaceState(null, '', location.pathname);
+    }
+    const duplicates = loaded - (state.items.length - before);
+    if (loaded && duplicates > 0) notes.push('Identische Dateien übersprungen: ' + duplicates + '.');
+    if (unreadable) notes.push('Nicht lesbare Dateien: ' + unreadable + '. Bitte erneut auswählen.');
+    showBatchNote(notes.join(' '));
+    if (loaded) setDemoCompactMode(true);
+    renderAll();
+  } finally {
+    state.busy = false;
   }
-  setDemoCompactMode(true);
 }
 
-async function loadAllSamples({ compactDemo = false, scroll = true } = {}) {
-  const samples = globalThis.BELEGTRESOR_SAMPLES || [];
-  if (samples.length === 0) return;
-  for (let i = 0; i < samples.length; i++) {
-    await ingestNamedBytes(samples[i].filename, base64ToBytes(samples[i].base64), false, true);
+async function loadAllSamples({ compactDemo = false, scroll = true, exampleId = null } = {}) {
+  const samples = (globalThis.BELEGTRESOR_SAMPLES || []).filter(s => !exampleId || s.id === exampleId);
+  if (!samples.length || state.busy) return;
+  if (state.items.length && !state.hasSamples) {
+    showBatchNote('Ihre Belege bleiben geöffnet. Für Beispiele bitte zuerst den Stapel leeren.');
+    return;
   }
-  const trojanIdx = state.items.findIndex((x) => x.status === 'TROJANER');
-  state.selectedIndex = trojanIdx >= 0 ? trojanIdx : 0;
-
-  if (compactDemo) {
-    setDemoCompactMode(true);
-  }
-  renderAll();
-  if (scroll && !compactDemo) {
-    document.getElementById('resultsAnchor')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  state.busy = true;
+  try {
+    clearBatch();
+    showBatchNote('');
+    state.hasSamples = true;
+    state.datevOptions.batchName = 'MUSTER - nicht buchen';
+    for (const sample of samples) {
+      await ingestNamedBytes(sample.filename, base64ToBytes(sample.base64));
+      state.datevOptions.rowOverrides[sample.filename] = {buchungstext:'MUSTER - nur zur Ansicht - nicht buchen'};
+    }
+    state.selectedIndex = Math.max(0, state.items.findIndex(x => x.status === 'TROJANER'));
+    if (compactDemo) setDemoCompactMode(true);
+    renderAll();
+    if (scroll && !compactDemo) document.getElementById('resultsAnchor')?.scrollIntoView({ block: 'start' });
+  } finally {
+    state.busy = false;
   }
 }
 
@@ -282,7 +332,7 @@ function renderSampleButtons() {
 
   const shortLabels = {
     'valid-zugferd': 'Gültige ZUGFeRD',
-    'trojaner-zugferd': 'Abweichende IBAN (Trojaner)',
+    'trojaner-zugferd': 'Abweichende IBAN',
     'faulty-xrechnung': 'Fehlerhafte XRechnung',
   };
 
@@ -301,8 +351,7 @@ function renderSampleButtons() {
     btn.addEventListener('click', async () => {
       const sample = samples.find((x) => x.id === btn.dataset.loadSample);
       if (!sample) return;
-      await ingestNamedBytes(sample.filename, base64ToBytes(sample.base64), true);
-      setDemoCompactMode(true);
+      await loadAllSamples({ compactDemo: true, scroll: false, exampleId: sample.id });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   });
@@ -317,9 +366,12 @@ function renderSampleButtons() {
 
   const loadAllBtn = document.getElementById('loadAllSamplesBtn');
   if (loadAllBtn) {
-    loadAllBtn.addEventListener('click', async () => {
+    loadAllBtn.addEventListener('click', async (event) => {
+      if (!state.busy && !state.items.length && navigator.onLine && location.protocol.startsWith('http')) return;
+      event.preventDefault();
+      if (state.busy) return;
       await loadAllSamples({ compactDemo: true, scroll: false });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (state.hasSamples) window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   }
 }
@@ -331,7 +383,6 @@ function renderSampleButtons() {
 function extractPdfDisplayMeta(item) {
   const vf = item.pdfInfo?.visibleFacts;
   const lines = vf?.visibleLines || [];
-  const inv = item.invoice;
 
   const findLineValue = (regex) => {
     const line = lines.find((l) => regex.test(l));
@@ -350,7 +401,7 @@ function extractPdfDisplayMeta(item) {
   const idComp = byKey('invoiceId');
   const vatComp = byKey('vatId');
 
-  const pdfSellerLine = lines[0] || inv?.seller?.name || 'Rechnungssteller';
+  const pdfSellerLine = lines[0] || 'Kein lesbarer PDF-Text';
   const rawAddrLine = lines.find((l) => /\b\d{5}\s+[A-ZÄÖÜ]/.test(l)) || '';
   const pdfAddressLine = rawAddrLine.replace(/\s*\|\s*USt-?IdNr\..*$/i, '').replace(/\s*\|\s*/g, ' · ').trim();
   const pdfDateLine = findLineValue(/Datum|Rechnungsdatum/i);
@@ -383,21 +434,25 @@ function renderSplitScreenInspector(item) {
     const toneClass = isDanger ? 'tone-danger' : isWarn ? 'tone-warn' : 'tone-ok';
 
     const verdictTitle = isDanger
-      ? 'ZUGFeRD-Trojaner erkannt: Druck-PDF weicht vom verbindlichen XML ab'
+      ? 'Zahlungsdaten in PDF und XML weichen ab'
+      : tc.incomplete
+        ? 'Abgleich der Zahlungsdaten unvollständig'
       : isWarn
         ? 'Abweichung zwischen Druck-PDF und XML festgestellt'
-        : 'Druck-PDF und steuerliches XML stimmen exakt überein';
+        : 'Die verglichenen Felder stimmen überein';
 
-    const amountMismatch = amountComp && !amountComp.match;
-    const ibanMismatch = ibanComp && !ibanComp.match;
-    const idMismatch = idComp && !idComp.match;
-    const vatMismatch = vatComp && !vatComp.match;
+    const amountMismatch = amountComp?.match === false;
+    const ibanMismatch = ibanComp?.match === false;
+    const idMismatch = idComp?.match === false;
+    const vatMismatch = vatComp?.match === false;
+    const tag = c => c?.match === true ? '✓ Identisch' : c?.match === false ? 'Abweichung' : 'Offen';
+    const excluded = datevExclusionReason(item, state.datevOptions);
 
-    const pdfAmountDisplay = amountComp?.pdfValue || formatMoneyDE(inv.monetary.grandTotal, inv.currency);
+    const pdfAmountDisplay = amountComp?.pdfValue || 'Nicht erkannt';
     const xmlAmountDisplay = amountComp?.xmlValue || formatMoneyDE(inv.monetary.duePayable ?? inv.monetary.grandTotal, inv.currency);
-    const pdfIbanDisplay = ibanComp?.pdfValue || formatIbanSpaced(inv.payment.iban);
+    const pdfIbanDisplay = ibanComp?.pdfValue || 'Nicht erkannt';
     const xmlIbanDisplay = ibanComp?.xmlValue || formatIbanSpaced(inv.payment.iban);
-    const pdfIdDisplay = idComp?.pdfValue || inv.id || '—';
+    const pdfIdDisplay = idComp?.pdfValue || 'Nicht erkannt';
     const xmlIdDisplay = idComp?.xmlValue || inv.id || '—';
 
     return `
@@ -423,9 +478,10 @@ function renderSplitScreenInspector(item) {
                 : ''
             }
             ${
-              isDanger
-                ? '<span class="verdict-stamp stamp-danger">DATEV-EXPORT GESPERRT</span>'
-                : '<span class="verdict-stamp stamp-ok">FREIGABE ERTEILT</span>'
+              excluded
+                ? '<span class="verdict-stamp stamp-danger">VOM EXPORT AUSGESCHLOSSEN</span>'
+                : isDanger ? '<span class="verdict-stamp stamp-danger">AUSNAHME AKTIV</span>'
+                : '<span class="verdict-stamp stamp-ok">IM STAPEL</span>'
             }
           </div>
         </div>
@@ -435,10 +491,10 @@ function renderSplitScreenInspector(item) {
           <div class="split-pane pane-pdf">
             <div class="split-pane-head">
               <div class="split-pane-title-group">
-                <span class="pane-eyebrow">Sichtebene · Was der Sachbearbeiter liest</span>
-                <strong class="pane-heading">Druck-PDF (Rechnungsbild)</strong>
+                <span class="pane-eyebrow">Ausgelesener Text</span>
+                <strong class="pane-heading">Angaben aus dem PDF</strong>
               </div>
-              <span class="pane-tag">PDF/A-3</span>
+              <span class="pane-tag">PDF</span>
             </div>
 
             <div class="invoice-paper">
@@ -449,7 +505,7 @@ function renderSplitScreenInspector(item) {
                 </div>
                 <div class="paper-doc-meta">
                   <div><span>Beleg-Nr.:</span> <strong class="mono">${esc(pdfIdDisplay)}</strong></div>
-                  <div><span>Datum:</span> <strong class="mono">${esc(formatDateDE(inv.issueDate))}</strong></div>
+                  ${meta.pdfDateLine ? '<div class="mono">' + esc(meta.pdfDateLine) + '</div>' : ''}
                 </div>
               </div>
 
@@ -467,7 +523,7 @@ function renderSplitScreenInspector(item) {
               <div class="compare-field ${amountMismatch ? 'field-pdf-ref' : 'field-ok'}">
                 <div class="compare-field-top">
                   <span class="compare-field-label">Ausgewiesener Gesamtbetrag (Druck)</span>
-                  <span class="compare-field-tag">${amountMismatch ? 'Sichtbild' : '✓ Identisch'}</span>
+                  <span class="compare-field-tag">${tag(amountComp)}</span>
                 </div>
                 <div class="compare-field-val num">${esc(pdfAmountDisplay)}</div>
               </div>
@@ -475,7 +531,7 @@ function renderSplitScreenInspector(item) {
               <div class="compare-field ${ibanMismatch ? 'field-pdf-ref' : 'field-ok'}">
                 <div class="compare-field-top">
                   <span class="compare-field-label">Aufgedruckte Zahlungs-IBAN</span>
-                  <span class="compare-field-tag">${ibanMismatch ? 'Sichtbild' : '✓ Identisch'}</span>
+                  <span class="compare-field-tag">${tag(ibanComp)}</span>
                 </div>
                 <div class="compare-field-val mono iban-val">${esc(pdfIbanDisplay)}</div>
               </div>
@@ -503,8 +559,8 @@ function renderSplitScreenInspector(item) {
           <div class="split-pane pane-xml ${isDanger ? 'pane-xml-danger' : 'pane-xml-ok'}">
             <div class="split-pane-head">
               <div class="split-pane-title-group">
-                <span class="pane-eyebrow">Steuerlich verbindlich (§ 14 UStG)</span>
-                <strong class="pane-heading">XML-Wahrheit (DATEV-Basis)</strong>
+                <span class="pane-eyebrow">Eingebettete Rechnungsdaten</span>
+                <strong class="pane-heading">Angaben aus dem XML</strong>
               </div>
               <span class="pane-tag mono">${esc(item.embeddedFilename || 'factur-x.xml')}</span>
             </div>
@@ -529,11 +585,11 @@ function renderSplitScreenInspector(item) {
 
               <div class="compare-field ${amountMismatch ? 'field-mismatch' : 'field-ok'}">
                 <div class="compare-field-top">
-                  <span class="compare-field-label">Verbindlicher Zahlbetrag (<span class="mono">BT-112/115</span>)</span>
+                  <span class="compare-field-label">${esc(amountComp?.label || 'Betrag im XML')}</span>
                   ${
                     amountMismatch
                       ? `<span class="mismatch-pill">${esc(amountComp.diffValue || 'ABWEICHUNG')}</span>`
-                      : '<span class="ok-pill">✓ Identisch</span>'
+                      : amountComp?.match ? '<span class="ok-pill">✓ Identisch</span>' : '<span>Offen</span>'
                   }
                 </div>
                 <div class="compare-field-val num">${esc(xmlAmountDisplay)}</div>
@@ -546,11 +602,11 @@ function renderSplitScreenInspector(item) {
 
               <div class="compare-field ${ibanMismatch ? 'field-mismatch' : 'field-ok'}">
                 <div class="compare-field-top">
-                  <span class="compare-field-label">Verbindliche Zahlungs-IBAN (<span class="mono">BT-84</span>)</span>
+                  <span class="compare-field-label">Zahlungs-IBAN (<span class="mono">BT-84</span>)</span>
                   ${
                     ibanMismatch
-                      ? '<span class="mismatch-pill">MANIPULIERTE IBAN</span>'
-                      : '<span class="ok-pill">✓ Identisch</span>'
+                      ? '<span class="mismatch-pill">ABWEICHENDE IBAN</span>'
+                      : ibanComp?.match ? '<span class="ok-pill">✓ Identisch</span>' : '<span>Offen</span>'
                   }
                 </div>
                 <div class="compare-field-val mono iban-val">${esc(xmlIbanDisplay)}</div>
@@ -619,11 +675,11 @@ function renderSplitScreenInspector(item) {
                           <tr>
                             <td><strong>${esc(c.label)}</strong></td>
                             <td class="mono">${esc(c.pdfValue)}</td>
-                            <td class="mono ${c.match ? '' : 'mismatch-cell'}">${esc(c.xmlValue)}</td>
+                            <td class="mono ${c.match === false ? 'mismatch-cell' : ''}">${esc(c.xmlValue)}</td>
                             <td>${
-                              c.match
+                              c.match === null ? '<span class="badge badge-warn">Offen</span>' : c.match
                                 ? '<span class="badge badge-ok">Identisch</span>'
-                                : `<span class="badge badge-danger">${esc(c.diffValue ? `MANIPULIERT (${c.diffValue})` : 'MANIPULIERT')}</span>`
+                                : `<span class="badge badge-danger">${esc(c.diffValue ? `Abweichung (${c.diffValue})` : 'Abweichung')}</span>`
                             }</td>
                           </tr>
                         `
@@ -648,7 +704,7 @@ function renderSplitScreenInspector(item) {
   // Pure XML XRechnung Split-Screen View (Commercial Preview vs. EN-16931 / KoSIT Compliance)
   const v = item.validation;
   const hasIbanErr = v.errors.some((e) => e.code === 'IBAN-MOD97');
-  const hasSumErr = v.errors.some((e) => e.code === 'BR-CO-15' || e.code === 'BR-CO-14');
+  const hasSumErr = v.errors.some((e) => /^BR-CO-1[0345678]$/.test(e.code) || e.code === 'BT-BASIS');
   const hasLeitwegErr = v.errors.some((e) => e.code === 'BR-DE-15');
 
   return `
@@ -660,14 +716,14 @@ function renderSplitScreenInspector(item) {
           </span>
           <div>
             <h3 class="split-verdict-title">
-              ${v.valid ? 'XRechnung XML vollständig konform (EN 16931 & KoSIT)' : `XRechnung XML weist ${v.errorCount} KoSIT / EN-16931 Regelfehler auf`}
+              ${v.valid ? 'Keine Fehler in den geprüften Regeln' : `Im XML wurden ${v.errorCount} Regelfehler gefunden`}
             </h3>
             <p class="split-verdict-sub">Reine XML-E-Rechnung (${esc(inv.syntax)}) ohne PDF-Sichtebene — visuelle Rechnungsaufbereitung links, Struktur- &amp; Rechenprüfung rechts.</p>
           </div>
         </div>
         <div class="split-verdict-pills">
           <span class="verdict-stamp ${v.valid ? 'stamp-ok' : 'stamp-danger'}">
-            ${v.valid ? 'KONFORM' : `${v.errorCount} REGELFEHLER`}
+            ${v.valid ? 'PLAUSIBEL' : `${v.errorCount} REGELFEHLER`}
           </span>
         </div>
       </div>
@@ -763,7 +819,7 @@ function renderSplitScreenInspector(item) {
 }
 
 // ============================================================================
-// Archival Print Sheet: 1-Click Druckfähiger GoBD-Prüfbericht
+// Archival Print Sheet: 1-Click Druckfähiger Prüfbericht
 // ============================================================================
 
 function renderGobdPrintSheet(item) {
@@ -781,12 +837,12 @@ function renderGobdPrintSheet(item) {
 
   const verdictLabel =
     item.status === 'TROJANER'
-      ? 'SPERRVERMERK: ZUGFeRD-TROJANER ERKANNT'
+      ? 'PDF UND XML WEICHEN AB'
       : item.status === 'FAIL'
-        ? 'ABGELEHNT: EN-16931 / KoSIT REGELFEHLER'
+        ? 'REGELFEHLER'
         : item.status === 'WARN'
           ? 'PRÜFHINWEIS: MANUELLE NACHPRÜFUNG EMPFOHLEN'
-          : 'FREIGABE ERTEILT: GEPRÜFT & PLAUSIBEL';
+          : 'IN DEN GEPRÜFTEN FELDERN PLAUSIBEL';
 
   const verdictTone =
     item.status === 'TROJANER' || item.status === 'FAIL'
@@ -810,7 +866,7 @@ function renderGobdPrintSheet(item) {
           </svg>
           <div>
             <div class="print-brand-name">BelegTresor</div>
-            <div class="print-brand-sub">GoBD-Prüfbericht &amp; E-Rechnungs-Verfahrensnachweis</div>
+            <div class="print-brand-sub">Prüfbericht für E-Rechnungen</div>
           </div>
         </div>
         <div class="print-meta-right">
@@ -826,7 +882,7 @@ function renderGobdPrintSheet(item) {
       </div>
 
       <section class="print-section">
-        <h2>1. Kryptografischer Archiv-Nachweis (GoBD-Integrität)</h2>
+        <h2>1. Dateidaten und SHA-256-Prüfsumme</h2>
         <table class="print-kv-table">
           <tbody>
             <tr>
@@ -882,13 +938,13 @@ function renderGobdPrintSheet(item) {
       ${
         tc.comparisons.length > 0
           ? `<section class="print-section">
-              <h2>3. ZUGFeRD-Trojaner-Abgleich (Sichtbares Druck-PDF vs. Steuerliches XML)</h2>
+              <h2>3. Vergleich von PDF-Text und XML</h2>
               <table class="print-table">
                 <thead>
                   <tr>
                     <th>Prüffeld</th>
                     <th>Sichtbares Druck-PDF</th>
-                    <th>Steuerlich verbindliches XML</th>
+                    <th>XML-Daten</th>
                     <th>Befund</th>
                   </tr>
                 </thead>
@@ -900,7 +956,7 @@ function renderGobdPrintSheet(item) {
                       <td><strong>${esc(c.label)}</strong></td>
                       <td class="mono">${esc(c.pdfValue)}</td>
                       <td class="mono"><strong>${esc(c.xmlValue)}</strong></td>
-                      <td>${c.match ? 'Identisch (OK)' : `ABWEICHUNG${c.diffValue ? ` (${esc(c.diffValue)})` : ''}`}</td>
+                      <td>${c.match === null ? 'Offen' : c.match ? 'Identisch' : `ABWEICHUNG${c.diffValue ? ` (${esc(c.diffValue)})` : ''}`}</td>
                     </tr>
                   `
                     )
@@ -912,7 +968,7 @@ function renderGobdPrintSheet(item) {
       }
 
       <section class="print-section">
-        <h2>${tc.comparisons.length > 0 ? '4' : '3'}. EN-16931 &amp; KoSIT BR-DE / BR-CO Regelprüfung</h2>
+        <h2>${tc.comparisons.length > 0 ? '4' : '3'}. Ausgewählte BR-DE- und BR-CO-Regeln</h2>
         <p class="print-summary-line">
           Ergebnis: <strong>${v.passedCount} Regeln bestanden</strong> ·
           <strong>${v.errorCount} Fehler</strong> ·
@@ -982,7 +1038,7 @@ function renderGobdPrintSheet(item) {
                     .join('')}
                 </tbody>
               </table>`
-            : `<p class="print-blocked-note">DATEV-Export für diesen Beleg automatisch gesperrt (Trojaner-Sperrvermerk oder fehlendes XML).</p>`
+            : `<p class="print-blocked-note">Beleg vom DATEV-Export ausgeschlossen. Bitte prüfen Sie die Hinweise.</p>`
         }
       </section>
 
@@ -992,7 +1048,7 @@ function renderGobdPrintSheet(item) {
           <div class="print-sign-box"><span>Datum &amp; Freigabe-Handzeichen</span></div>
         </div>
         <div class="print-legal">
-          Erstellt offline mit BelegTresor (Santoro Capital UG) · Keine Datenübertragung an externe Server · Gemäß BMF-Schreiben zur E-Rechnung (§ 14 UStG) &amp; GoBD.
+          Erstellt im Browser mit BelegTresor (Santoro Capital UG). Der Bericht dokumentiert die geprüften Merkmale. Bewahren Sie den Originalbeleg separat auf.
         </div>
       </footer>
     </div>
@@ -1006,9 +1062,9 @@ function renderGobdPrintSheet(item) {
 function statusBadgeHtml(status) {
   switch (status) {
     case 'PASS':
-      return '<span class="badge badge-ok">✓ Gültig</span>';
+      return '<span class="badge badge-ok">✓ Plausibel</span>';
     case 'TROJANER':
-      return '<span class="badge badge-danger">Trojaner-Alarm</span>';
+      return '<span class="badge badge-danger">Abweichung</span>';
     case 'FAIL':
       return '<span class="badge badge-danger">Regelfehler</span>';
     case 'WARN':
@@ -1039,10 +1095,10 @@ function renderAll() {
   }
   if (demoText) {
     const count = state.items.length;
-    demoText.textContent =
-      count === 1
-        ? '1 Beleg lokal geprüft — Druck-PDF vs. XML & EN 16931 aktiv'
-        : `${count} Belege lokal geprüft — Druck-PDF vs. XML & DATEV-Stapel aktiv`;
+    document.getElementById('batchKind').textContent = state.hasSamples ? 'Beispiel' : 'Eigene Belege';
+    demoText.textContent = state.hasSamples
+      ? 'Beim Öffnen eigener Dateien verschwinden die Beispiele.'
+      : (count === 1 ? '1 Beleg lokal geprüft' : count + ' Belege lokal geprüft');
   }
 
   if (state.selectedIndex >= state.items.length) state.selectedIndex = state.items.length - 1;
@@ -1056,12 +1112,17 @@ function renderAll() {
 
 function renderKpis() {
   const total = state.items.length;
-  const okCount = state.items.filter((i) => i.status === 'PASS' || i.status === 'WARN').length;
+  const okCount = state.items.filter((i) => !datevExclusionReason(i)).length;
   const trojanCount = state.items.filter((i) => i.trojanCheck?.status === 'DANGER').length;
   const errCount = state.items.reduce((sum, i) => sum + (i.validation?.errorCount || 0), 0);
-  const safeVolume = state.items
-    .filter((i) => i.invoice && i.trojanCheck?.status !== 'DANGER')
-    .reduce((sum, i) => sum + (i.invoice.monetary.grandTotal ?? i.invoice.monetary.duePayable ?? 0), 0);
+  const totals = new Map();
+  for (const item of state.items) {
+    if (datevExclusionReason(item)) continue;
+    const { monetary, currency } = item.invoice;
+    const code = currency || 'EUR';
+    totals.set(code, (totals.get(code) || 0) + (monetary.grandTotal ?? monetary.duePayable ?? 0));
+  }
+  const safeVolume = Array.from(totals, ([code, total]) => formatMoneyDE(total, code)).join(' · ') || '–';
 
   document.getElementById('kpiGrid').innerHTML = `
     <div class="kpi-card">
@@ -1073,7 +1134,7 @@ function renderKpis() {
       <div class="kpi-value" style="color: var(--ok)">${okCount}</div>
     </div>
     <div class="kpi-card ${trojanCount > 0 ? 'kpi-danger' : ''}">
-      <div class="kpi-label">ZUGFeRD-Trojaner-Alarme</div>
+      <div class="kpi-label">PDF/XML-Abweichungen</div>
       <div class="kpi-value" style="color: ${trojanCount > 0 ? 'var(--danger)' : 'var(--ok)'}">${trojanCount}</div>
     </div>
     <div class="kpi-card">
@@ -1081,8 +1142,8 @@ function renderKpis() {
       <div class="kpi-value" style="color: ${errCount > 0 ? 'var(--warn)' : 'var(--ok)'}">${errCount}</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">Sicheres DATEV-Volumen</div>
-      <div class="kpi-value">${esc(formatMoneyDE(safeVolume, 'EUR'))}</div>
+      <div class="kpi-label">Summe ohne Fehler und Abweichungen</div>
+      <div class="kpi-value">${esc(safeVolume)}</div>
     </div>
   `;
 }
@@ -1129,31 +1190,45 @@ function renderSelectedAudit() {
 
   const shortHash = item.sha256 ? `${item.sha256.slice(0, 8)}…` : '';
 
+  // Keep the original decompressed attachment, including BOM and final newline.
+  // Never reuse an attachment-supplied filename for a browser download.
+  const xmlAttachment = item.invoice && item.pdfInfo?.embeddedXmls.length === 1
+    ? item.pdfInfo.primaryXml : null;
+  const canExtractXml = xmlAttachment?.bytes?.byteLength &&
+    !/<(?:!DOCTYPE|!ENTITY|[?]xml-stylesheet)\b/i.test(xmlAttachment.xml);
   headerEl.innerHTML = `
     <div class="detail-head-meta">
       <h2>${esc(item.fileName)}</h2>
       <div class="panel-sub-meta">
-        ${esc(item.sourceType)} · ${esc(item.invoice?.profileLabel || 'Kein XML')} · ${(item.fileSize / 1024).toFixed(1)} KB${shortHash ? ` · <span class="mono no-break" title="GoBD SHA-256: ${esc(item.sha256)}">SHA-256: ${esc(shortHash)}</span>` : ''}
+        ${esc(item.sourceType)} · ${esc(item.invoice?.profileLabel || 'Kein XML')} · ${(item.fileSize / 1024).toFixed(1)} KB${shortHash ? ` · <span class="mono no-break" title="SHA-256: ${esc(item.sha256)}">SHA-256: ${esc(shortHash)}</span>` : ''}
       </div>
     </div>
     <div class="detail-head-actions">
       ${statusBadgeHtml(item.status)}
-      <button type="button" class="btn btn-sm btn-print" id="printAuditBtn" title="Druckfähigen GoBD-Prüfbericht als Druck oder PDF speichern">
+      ${canExtractXml ? '<button type="button" class="btn btn-sm" id="extractXmlBtn" title="Eingebetteten XML-Anhang unverändert speichern">XML speichern</button>' : ''}
+      <button type="button" class="btn btn-sm btn-print" id="printAuditBtn" title="Druckfähigen Prüfbericht als Druck oder PDF speichern">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-        GoBD-Prüfbericht drucken
+        Prüfbericht drucken
       </button>
       <button type="button" class="btn btn-ghost btn-sm" id="removeCurrentBtn" title="Beleg entfernen">Entfernen</button>
     </div>
   `;
 
+  document.getElementById('extractXmlBtn')?.addEventListener('click', () => {
+    const file = item.fileName.replace(/\.pdf$/i, '').replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 72);
+    triggerBlobDownload(xmlAttachment.bytes, 'Beleg-' + (file || 'Rechnung') + '.xml', 'application/octet-stream');
+  });
   document.getElementById('printAuditBtn')?.addEventListener('click', () => {
     renderGobdPrintSheet(item);
     window.print();
   });
 
   document.getElementById('removeCurrentBtn')?.addEventListener('click', () => {
+    if (state.busy) return;
+    resetExportOverride();
     state.rawFiles.delete(item.fileName);
     state.items.splice(state.selectedIndex, 1);
+    if (!state.items.length) clearBatch();
     renderAll();
   });
 
@@ -1193,7 +1268,7 @@ function renderSelectedAudit() {
           <dd class="meta-sub">Datum: ${esc(formatDateDE(inv.issueDate))} · Fällig: ${esc(formatDateDE(inv.dueDate))}</dd>
         </div>
         <div class="meta-box">
-          <dt>GoBD SHA-256 Nachweis</dt>
+          <dt>SHA-256-Prüfsumme</dt>
           <dd class="mono hash-preview" title="${esc(item.sha256 || '')}">${esc(item.sha256 ? `${item.sha256.slice(0, 20)}…` : '—')}</dd>
           <dd class="meta-sub">Geprüft: ${esc(formatDateTimeDE(item.auditedAt))}</dd>
         </div>
@@ -1205,7 +1280,7 @@ function renderSelectedAudit() {
   const v = item.validation;
   const alreadyShowedXmlErrors = !item.pdfInfo?.isPdf && item.invoice && v.errors.length > 0;
   if (!alreadyShowedXmlErrors) {
-    html += `<h3 class="detail-subhead">EN-16931 &amp; KoSIT BR-DE / BR-CO Regelprüfung</h3>`;
+    html += `<h3 class="detail-subhead">Ausgewählte BR-DE- und BR-CO-Regeln</h3>`;
     if (v.errors.length === 0 && v.warnings.length === 0) {
       html += `<div class="status-msg ok">Alle ${v.passedCount} deterministischen EN-16931-, KoSIT-BR-DE- und IBAN-Modulo-97-Prüfungen bestanden.</div>`;
     } else {
@@ -1336,16 +1411,25 @@ function renderDatevSection() {
   const rowsToShow = state.license.pro ? extf.entries : extf.previewRows;
   const hiddenCount = Math.max(0, extf.entries.length - rowsToShow.length);
 
-  statsEl.innerHTML =
-    `Format 700 · v13 · SKR${esc(state.datevOptions.skr)} · <strong>${extf.columnCount} Spalten</strong> · ` +
-    `<strong>${extf.rowCount} Buchungszeile(n)</strong> exportbereit` +
-    (extf.skippedTrojanerCount > 0 && !state.datevOptions.includeUnsafe
-      ? ` · <span style="color:var(--danger); font-weight:700;">${extf.skippedTrojanerCount} Trojaner-Beleg(e) automatisch gesperrt</span>`
-      : '');
+  const allBlocked = extf.rowCount === 0;
+  const issues = [];
+  if (extf.skippedInvalidCount) issues.push('Fehlerhafte Belege ausgeschlossen: ' + extf.skippedInvalidCount);
+  if (extf.skippedManualCount) issues.push('Manuell zu kontieren und ausgeschlossen: ' + extf.skippedManualCount);
+  if (extf.skippedUnverifiedCount) issues.push('Unvollständige Abgleiche ausgeschlossen: ' + extf.skippedUnverifiedCount);
+  if (extf.skippedTrojanerCount) issues.push('PDF/XML-Abweichungen ausgeschlossen: ' + extf.skippedTrojanerCount);
+  if (state.datevOptions.includeUnsafe) issues.push('Achtung, abweichende PDF/XML-Werte zugelassen');
+  statsEl.textContent = (extf.rowCount === 1 ? '1 Buchungszeile' : extf.rowCount + ' Buchungszeilen') +
+    ' · SKR' + state.datevOptions.skr + ' · ' + extf.columnCount + ' Spalten' +
+    (issues.length ? ' · ' + issues.join(' · ') : '');
+  const override = document.getElementById('optIncludeUnsafe');
+  override.closest('label').hidden = !state.items.some(i => datevExclusionReason(i) === 'mismatch');
+  for (const id of ['downloadExtfBtn', 'downloadZipBtn']) {
+    document.getElementById(id).disabled = allBlocked;
+  }
 
   if (rowsToShow.length === 0) {
     previewBody.innerHTML =
-      '<tr><td colspan="9" style="text-align:center; color:var(--text-muted); padding:18px;">Keine exportierbaren Buchungszeilen vorhanden (z. B. nur gesperrte Trojaner-Belege geladen).</td></tr>';
+      '<tr><td colspan="9" style="text-align:center; color:var(--text-muted); padding:18px;">Keine Buchungszeile für den Export. Prüfen Sie die markierten Belege und laden Sie die korrigierten Dateien neu.</td></tr>';
   } else {
     previewBody.innerHTML =
       rowsToShow
@@ -1437,7 +1521,7 @@ async function init() {
 
   const buyLink = document.getElementById('buyLicenseLink');
   if (buyLink) {
-    buyLink.href = GUMROAD_CHECKOUT_URL;
+    buyLink.href = location.hostname === 'belegtresor.com' ? '/go/belegtresor-pro' : GUMROAD_CHECKOUT_URL;
   }
 
   const fileInput = document.getElementById('fileInput');
@@ -1489,10 +1573,9 @@ async function init() {
   });
 
   document.getElementById('clearAllBtn').addEventListener('click', () => {
-    state.items = [];
-    state.rawFiles.clear();
-    state.selectedIndex = 0;
-    state.datevOptions.rowOverrides = {};
+    if (state.busy) return;
+    clearBatch();
+    showBatchNote('');
     renderAll();
   });
 
@@ -1521,7 +1604,10 @@ async function init() {
     const el = document.getElementById(id);
     if (!el) return;
     el.addEventListener('change', () => {
+      if (key === 'includeUnsafe' && el.checked &&
+          !window.confirm('PDF und XML weichen ab. Haben Sie die abweichenden Werte geprüft und möchten Sie diese Belege trotzdem in diesen Stapel aufnehmen?')) el.checked = false;
       state.datevOptions[key] = isCheckbox ? el.checked : el.value;
+      if (key === 'includeUnsafe' && state.items.length) renderSelectedAudit();
       renderDatevSection();
     });
   };
@@ -1540,7 +1626,7 @@ async function init() {
     }
     const extf = generateDatevExtf(state.items, state.datevOptions);
     if (extf.rowCount === 0) return;
-    triggerBlobDownload(extf.csvBytes, 'EXTF_Buchungsstapel.csv', 'text/csv;charset=windows-1252');
+    triggerBlobDownload(extf.csvBytes, state.hasSamples ? 'MUSTER_EXTF_Buchungsstapel.csv' : 'EXTF_Buchungsstapel.csv', 'text/csv;charset=windows-1252');
   });
 
   document.getElementById('downloadZipBtn').addEventListener('click', () => {
@@ -1550,7 +1636,7 @@ async function init() {
     }
     const pkg = buildDatevBelegpaketZip(state.items, state.rawFiles, state.datevOptions);
     if (pkg.extf.rowCount === 0) return;
-    triggerBlobDownload(pkg.zipBytes, 'DATEV_Belegpaket.zip', 'application/zip');
+    triggerBlobDownload(pkg.zipBytes, state.hasSamples ? 'MUSTER_DATEV_Belegpaket.zip' : 'DATEV_Belegpaket.zip', 'application/zip');
   });
 
   // License Dialog Controls
@@ -1574,7 +1660,8 @@ async function init() {
         // Ignore
       }
       feedback.className = 'status-msg ok';
-      feedback.textContent = `✓ Ed25519-Signatur gültig! ${res.payload.edition || 'Pro'} ist jetzt offline freigeschaltet.`;
+      feedback.textContent = 'BelegTresor Pro ist auf diesem Gerät freigeschaltet.';
+      input.value = '';
       updateLicenseUI();
       renderDatevSection();
     } else {
