@@ -17,7 +17,13 @@
       }
     } catch {}
   </script>
-  <title>Impressum &amp; Datenschutz-Architektur — BelegTresor</title>
+  <title>Impressum, Datenschutz und Nutzung · BelegTresor</title>
+  <style>
+    .guide-page { overflow-wrap:anywhere; }
+    .guide-page article { scroll-margin-top:6rem; }
+    .guide-page article a, .legal-nav a { text-decoration:underline; text-underline-offset:.18em; }
+    .legal-nav { display:flex; flex-wrap:wrap; gap:.65rem 1.25rem; margin-block:1.2rem; }
+  </style>
   <meta name="description" content="Impressum, rechtliche Angaben gemäß § 5 DDG und technische Zero-Upload-Datenschutzerklärung für BelegTresor — betrieben durch die Santoro Capital UG (haftungsbeschränkt).">
   <link rel="canonical" href="https://belegtresor.com/impressum">
   <meta property="og:title" content="Impressum &amp; Datenschutz-Architektur — BelegTresor">
@@ -80,11 +86,14 @@
       <div class="guide-badge">Rechtliche Angaben &amp; Datenschutz</div>
       <h1 class="guide-title">Impressum</h1>
       <p class="guide-lead">
-        Angaben gemäß § 5 Digitale-Dienste-Gesetz (DDG) und § 18 Medienstaatsvertrag (MStV) sowie technische Erläuterung unserer 100 % lokalen Zero-Upload-Architektur.
+        Wer BelegTresor betreibt, welche Daten beim Besuch anfallen und was die Jahreslizenz umfasst.
       </p>
     </section>
 
-    <article class="guide-card">
+    <nav class="legal-nav" aria-label="Auf dieser Seite">
+      <a href="#anbieter">Anbieter</a><a href="#datenschutz">Datenschutz</a><a href="#nutzung">Nutzung und Lizenz</a>
+    </nav>
+    <article id="anbieter" class="guide-card">
       <h2>Angaben gemäß § 5 DDG</h2>
       <p>
         <strong>Santoro Capital UG (haftungsbeschränkt)</strong><br>
@@ -114,8 +123,7 @@
 
       <h3>Umsatzsteuer</h3>
       <p>
-        Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG: wird nachgereicht<br>
-        Steuernummer: 18/291/25531
+        Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG: wird nachgereicht
       </p>
 
       <h3>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h3>
@@ -124,7 +132,7 @@
       </p>
     </article>
 
-    <article class="guide-card">
+    <article id="datenschutz" class="guide-card">
       <h2>Wie BelegTresor Daten verarbeitet</h2>
       <p>Die App liest Ihre Rechnungen direkt im Browser. Sie lädt die Dateien weder zur Prüfung noch für den Export auf einen Server. Der Browser blockiert Netzwerkaufrufe der App per <code>connect-src 'none'</code>. Heruntergeladene Dokumente und Berichte bleiben auf Ihrem Gerät.</p>
       <h3>Website und Reichweitenmessung</h3>
@@ -132,6 +140,17 @@
       <p>Für Demoaufrufe, Musterabrufe und Weiterleitungen zu Gumroad führen wir zusätzlich Tageszähler je Aktion ohne einzelne Besucherkennung. Keiner dieser Zähler enthält Rechnungsdaten.</p>
       <h3>Kauf und Aktivierung</h3>
       <p>Der Kauf erfolgt bei <a href="https://gumroad.com/privacy" target="_blank" rel="noopener noreferrer">Gumroad</a>. Die Aktivierungsseite prüft Ihre Kaufdaten bei Gumroad und stellt einen Schlüssel aus. Diesen prüft die App anschließend auf Ihrem Gerät. Auch für die Aktivierung brauchen wir keine Rechnung aus Ihrer Buchhaltung.</p>
+    </article>
+
+    <article id="nutzung" class="guide-card">
+      <h2>Nutzung und Lizenz</h2>
+      <p>Die Santoro Capital UG (haftungsbeschränkt) betreibt BelegTresor. Sie können ohne Anmeldung eine Rechnung prüfen, einen eindeutigen XML-Anhang speichern und das <a href="./xrechnung-datev-extf-700.html">kostenlose DATEV-Muster</a> ansehen. Die Vorschau zeigt bis zu drei Buchungszeilen.</p>
+      <h3>Was die Prüfung abdeckt</h3>
+      <p>BelegTresor prüft ausgewählte Felder und Rechenregeln. Der Vergleich nutzt auslesbaren PDF-Text und das eingebettete XML. Kontrollieren Sie den sichtbaren Beleg und klären Sie Abweichungen vor einer Zahlung. Prüfen Sie Kontierung und Import in Ihrer eigenen Umgebung. Die Beispiele enthalten fiktive Daten.</p>
+      <h3>BelegTresor Pro</h3>
+      <p>Die Jahreslizenz für den Export eigener Stapel kostet einmalig 24 € und verlängert sich nicht automatisch. Den Endpreis zeigt Gumroad vor dem Kauf. Der automatische Kontierungsvorschlag deckt positive EUR-Beträge der Steuerkategorie S mit 7 oder 19 Prozent ab.</p>
+      <p>Laden Sie das ZIP über den Kaufbeleg herunter, entpacken Sie es und öffnen Sie <strong>START-HIER.html</strong>. Bestätigen Sie den Kauf mit Bestellnummer und E-Mail auf der <a href="https://activate.belegtresor.com/activate?product=belegtresor-pro">Aktivierungsseite</a>. Fügen Sie den Schlüssel unter <strong>Pro</strong> ein.</p>
+      <p>Der öffentliche Quellcode steht unter der <a href="https://github.com/Santoro-Capital-UG/belegtresor/blob/main/LICENSE">MIT-Lizenz</a>. Weitere Informationen finden Sie im <a href="https://belegtresor.com/pricing.md">Leistungsumfang</a> und in den <a href="https://gumroad.com/terms" rel="noopener noreferrer">Bedingungen von Gumroad</a>. Bei Fragen hilft der <a href="#anbieter">Anbieter</a>.</p>
     </article>
 
     <article class="guide-card">
@@ -142,7 +161,7 @@
 
       <h3>Haftung für Inhalte und Verweise</h3>
       <p>
-        Als Diensteanbieter sind wir gemäß § 7 Abs. 1 DDG für eigene Inhalte auf diesen Seiten nach den allgemeinen Gesetzen verantwortlich.
+        Als Diensteanbieter sind wir für eigene Inhalte auf diesen Seiten nach den allgemeinen Gesetzen verantwortlich.
         Unser Angebot enthält ggf. Verweise auf externe Webseiten Dritter, auf deren Inhalte wir keinen Einfluss haben. Für diese fremden Inhalte übernehmen wir keine Gewähr.
       </p>
     </article>
