@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' blob: data:; connect-src 'none';">
+  <title>DATEV-Beleglink prüfen | CSV und document.xml vergleichen</title>
+  <meta name="description" content="Prüfen Sie kostenlos, ob die Beleglinks in einer EXTF-700-CSV zu document.xml und den Dateinamen im ZIP passen. Direkt im Browser, ohne Upload.">
+  <link rel="canonical" href="https://belegtresor.com/datev-beleglink-pruefen">
+  <meta property="og:url" content="https://belegtresor.com/datev-beleglink-pruefen">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="DATEV-Beleglink prüfen | CSV und document.xml vergleichen">
+  <meta property="og:site_name" content="BelegTresor">
+  <meta property="og:description" content="Prüfen Sie kostenlos, ob die Beleglinks in einer EXTF-700-CSV zu document.xml und den Dateinamen im ZIP passen. Direkt im Browser, ohne Upload.">
+  <meta property="og:image" content="https://belegtresor.com/assets/beleglink-share.png">
+  <meta property="og:image:alt" content="BelegTresor vergleicht Beleglink, Dokument-ID und Dateiname im Browser.">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://belegtresor.com/assets/beleglink-share.png">
+  <meta name="twitter:image:alt" content="BelegTresor vergleicht Beleglink, Dokument-ID und Dateiname im Browser.">
+  <meta name="twitter:title" content="DATEV-Beleglink prüfen | CSV und document.xml vergleichen">
+  <meta name="twitter:description" content="Prüfen Sie kostenlos, ob die Beleglinks in einer EXTF-700-CSV zu document.xml und den Dateinamen im ZIP passen. Direkt im Browser, ohne Upload.">
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="./beleglink.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "url": "https://belegtresor.com/datev-beleglink-pruefen",
+      "name": "Beleglink im Buchungsstapel prüfen",
+      "inLanguage": "de",
+      "description": "Prüfen Sie kostenlos, ob die Beleglinks in einer EXTF-700-CSV zu document.xml und den Dateinamen im ZIP passen. Direkt im Browser, ohne Upload.",
+      "image": "https://belegtresor.com/assets/beleglink-share.png",
+      "isPartOf": {
+        "@id": "https://belegtresor.com/#website"
+      },
+      "creator": {
+        "@id": "https://santoro-capital-ug.github.io/#company"
+      },
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "EUR"
+      }
+    }
+  ]
+}
+  </script>
+  <script type="module" src="./beleglink.js"></script>
+</head>
+<body>
+  <header class="mast wrap">
+    <a class="brand" href="./"><img src="./assets/favicon.svg" width="36" height="36" alt="">BelegTresor</a>
+    <nav aria-label="Inhalt"><a href="#ablauf">Prüfumfang</a><a href="#eigene">Eigene Belege</a></nav>
+  </header>
+  <main>
+    <section class="wrap fold" aria-labelledby="test">
+      <div class="intro">
+        <p class="kicker">Buchhaltung &nbsp; / &nbsp; EXTF 700</p>
+        <h1 id="test">DATEV-Beleglink <br>prüfen</h1>
+        <p class="sub">Die Buchung ist da, der Beleg fehlt? Vergleichen Sie die ID aus der CSV mit <code>document.xml</code> und den Dateinamen im ZIP.</p>
+        <p class="privacy"><svg aria-hidden="true" width="18" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M7 10V7a5 5 0 0110 0v3M12 14v4"/></svg>Kostenlos im Browser. Ohne Installation oder Upload.</p>
+      </div>
+      <div class="panel" id="pruefer">
+        <div class="panel-head"><h2>Dateien vergleichen</h2><span id="mode">Bereit</span></div>
+        <div class="drop" id="drop">
+          <label class="picker">
+            <input id="filelist" type="file" accept=".csv,.xml,.zip" multiple aria-describedby="hint" aria-label="ZIP oder CSV und document.xml auswählen">
+            <span class="cta">Dateien auswählen</span>
+          </label>
+          <p id="hint">Ein ZIP oder CSV und <code>document.xml</code> zusammen auswählen oder hier ablegen.</p>
+        </div>
+        <div class="examples"><span>Mit Musterdaten</span>
+          <button type="button" data-demo="problem">Fehlende ID</button>
+          <button type="button" data-demo="match">Passender Link</button>
+        </div>
+        <div role="status" id="result" aria-live="polite" aria-atomic="true"></div>
+        <div id="actions" hidden><button type="button" id="clear">Prüfung leeren</button><a href="#eigene">Ein eigenes Paket erstellen ↓</a></div>
+        <noscript>Für den lokalen Vergleich muss JavaScript aktiviert sein.</noscript>
+      </div>
+      <details class="bounds">
+        <summary>Welche Dateien kann ich prüfen?</summary>
+        <p>Ein EXTF-700-Buchungsstapel in Version 13 mit 125 Feldern, Semikolon und bis zu 10.000 Buchungszeilen (CSV bis 4 MiB) sowie eine <code>document.xml</code> Version 6.0 (bis 2 MiB). Das Werkzeug unterstützt BEDI-Links mit GUID und Dateiverweise des Typs File.</p>
+        <p>Alternativ ein ZIP bis 32 MiB ohne Unterordner, Passwort oder Kommentar. Bei einem abweichenden Format wählen Sie die beiden entpackten Dateien aus. Dann bleibt das Vorhandensein der Belege ungeprüft.</p>
+      </details>
+    </section>
+    <section id="ablauf">
+      <div class="wrap">
+        <div class="section-head">
+          <div><p class="kicker">Ein Beispiel aus der Praxis</p><h2>Wo der Verweis abreißt</h2></div>
+          <a href="./samples/belegtresor-muster.zip" download>Beispiel laden (ZIP, 8 KB) ↓</a>
+        </div>
+        <ol class="steps">
+          <li><span>01 &nbsp; CSV</span><h3>Beleglink finden</h3><p>In Spalte 20 steht im Beispiel <code>BEDI</code> mit einer Dokument-ID. Prüfen Sie in der betroffenen Zeile, ob hier ein Verweis vorgesehen ist.</p></li>
+          <li><span>02 &nbsp; document.xml</span><h3>ID abgleichen</h3><p>Die ID muss zum Eintrag <code>guid</code> in derselben Ausgabe gehören. Eine CSV aus einem älteren Export kann auf eine andere ID zeigen.</p></li>
+          <li><span>03 &nbsp; ZIP</span><h3>Dateinamen vergleichen</h3><p>Der Name am Dateiverweis muss dem Eintrag im ZIP entsprechen. Fehlt eine Datei, prüfen Sie das Originalpaket vor der Übergabe.</p></li>
+        </ol>
+        <p class="limit"><strong>Grenzen der Prüfung.</strong> Verglichen werden die Verweise und im ZIP die Dateinamen. Der Inhalt der Belege, die Kontierung und der Import in DATEV bleiben ungeprüft. Eine leere Beleglink-Spalte kann beabsichtigt sein.</p>
+      </div>
+    </section>
+    <section class="wrap example">
+      <div>
+        <p class="kicker">Schritt für Schritt</p>
+        <h2>Eine ID macht den Unterschied</h2>
+        <p>Im Video wird für das fehlerhafte Beispiel nur die ID im Beleglink vertauscht. Danach sehen Sie, wie der Abgleich mit den ursprünglichen Musterdaten aussieht.</p>
+        <p><a href="#pruefer">Beide Fälle selbst ausprobieren ↑</a></p>
+      </div>
+      <div>
+        <video aria-label="Bildschirmaufnahme des Beleglink-Vergleichs" controls playsinline preload="none" width="1280" height="800" poster="./assets/beleglink-cover.jpg" src="./assets/beleglink.mp4"></video>
+        <details><summary>Die Schritte im Video nachlesen</summary>
+          <p>Wählen Sie „Fehlende ID“. In Zeile 3 findet der Vergleich keine passende ID in der XML-Datei. Wechseln Sie zu „Passender Link“. Der Verweis führt über die Dokument-ID zu einer vorhandenen Datei. Beide Fälle verwenden Testdaten.</p>
+        </details>
+      </div>
+    </section>
+    <section id="eigene" class="wrap handoff">
+      <div>
+        <p class="kicker">Aus eigenen Rechnungen</p>
+        <h2>Ein Paket für die Kanzlei</h2>
+        <p>Öffnen Sie ZUGFeRD oder XRechnung im Prüfstand und sehen Sie bis zu drei Buchungszeilen kostenlos an. Klären Sie Konten und Übertragungsweg mit Ihrer Kanzlei.</p>
+        <a class="cta" href="./">Eigene Rechnungen prüfen</a>
+      </div>
+      <div>
+        <p class="kicker">BelegTresor Pro</p>
+        <h2>24 € für zwölf Monate</h2>
+        <p>Exportieren Sie den eigenen Stapel als CSV oder als ZIP mit <code>document.xml</code> und den zugeordneten Originalen. Einmalzahlung ohne automatische Verlängerung. Der Endpreis inklusive möglicher Steuern steht bei Gumroad.</p>
+        <a data-offer="belegtresor-pro" href="https://santorocapital.gumroad.com/l/belegtresor-pro" target="_blank" rel="noopener noreferrer">Pro bei Gumroad ansehen ↗</a>
+      </div>
+    </section>
+    <aside class="wrap refs">
+      <p><strong>Zum Weiterlesen</strong></p>
+      <a href="./xrechnung-datev-extf-700.html">Vom Beleg zum Buchungsstapel</a>
+      <a href="./datev-buchungsstapel-importfehler-beheben.html">Importfehler eingrenzen</a>
+      <a href="https://developer.datev.de/de/file-formats/details/datev-xml-interface-online/datev-xml-interface" target="_blank" rel="noopener noreferrer">DATEV-Dokumentation zur XML-Schnittstelle ↗</a>
+    </aside>
+  </main>
+  <footer class="wrap foot">
+    <p>Santoro Capital UG (haftungsbeschränkt) · Halstenbek · HRB 14666 PI</p>
+    <nav aria-label="Anbieter"><a href="./impressum.html">Impressum &amp; Datenschutz</a><a href="https://github.com/Santoro-Capital-UG/belegtresor">Prüfcode</a></nav>
+    <p>Eigenständiges Werkzeug von BelegTresor. Es besteht keine Verbindung zur DATEV eG.</p>
+  </footer>
+  <script type="application/json" id="sample">"UEsDBBQAAAgAAJ2Ajl3Gzg+qMgIAADICAAAMAAAAZG9jdW1lbnQueG1sPD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPGFyY2hpdmUgeG1sbnM9Imh0dHA6Ly94bWwuZGF0ZXYuZGUvYmVkaS90cHMvZG9jdW1lbnQvdjA2LjAiCiAgICAgICAgIHhtbG5zOnhzaT0iaHR0cDovL3d3dy53My5vcmcvMjAwMS9YTUxTY2hlbWEtaW5zdGFuY2UiCiAgICAgICAgIHZlcnNpb249IjYuMCIKICAgICAgICAgZ2VuZXJhdGluZ1N5c3RlbT0iQmVsZWdUcmVzb3IgMS4xLjAiPgogIDxoZWFkZXI+CiAgICA8ZGF0ZT4yMDI2LTEyLTE0VDE1OjA0OjU4PC9kYXRlPgogICAgPGRlc2NyaXB0aW9uPkRBVEVWIEJlbGVncGFrZXQgKEVYVEYgNzAwICsgQmVsZWdkYXRlaWVuKTwvZGVzY3JpcHRpb24+CiAgPC9oZWFkZXI+CiAgPGNvbnRlbnQ+CiAgICA8ZG9jdW1lbnQgZ3VpZD0iZDMyYjEyMzgtOWYxMC00MWNiLTgxYzAtMDZlNTU0MWQwYzMzIiB0eXBlPSIxIj4KICAgICAgPGV4dGVuc2lvbiB4c2k6dHlwZT0iRmlsZSIgbmFtZT0iMDFfZ3VlbHRpZ2VfenVnZmVyZF9yZWNobnVuZy5wZGYiLz4KICAgIDwvZG9jdW1lbnQ+CiAgPC9jb250ZW50Pgo8L2FyY2hpdmU+ClBLAwQUAAAIAACdgI5dW/xruAAMAAAADAAAFwAAAEVYVEZfQnVjaHVuZ3NzdGFwZWwuY3N2IkVYVEYiOzcwMDsyMTsiQnVjaHVuZ3NzdGFwZWwiOzEzOzIwMjYxMjE0MTUwNDU4MDAwOzsiQlQiOyIiOyIiOzEwMDE7MTsyMDI2MDEwMTs0OzIwMjYxMjAxOzIwMjYxMjAxOyJNVVNURVIgLSBuaWNodCBidWNoZW4iOyIiOzE7MDswOyJFVVIiOzsiIjs7OyIwMyI7OzsiIjsiQmVsZWdUcmVzb3IgMS4xIg0KVW1zYXR6IChvaG5lIFNvbGwvSGFiZW4tS3opO1NvbGwvSGFiZW4tS2VubnplaWNoZW47V0taIFVtc2F0ejtLdXJzO0Jhc2lzLVVtc2F0ejtXS1ogQmFzaXMtVW1zYXR6O0tvbnRvO0dlZ2Vua29udG8gKG9obmUgQlUtU2NobPxzc2VsKTtCVS1TY2hs/HNzZWw7QmVsZWdkYXR1bTtCZWxlZ2ZlbGQgMTtCZWxlZ2ZlbGQgMjtTa29udG87QnVjaHVuZ3N0ZXh0O1Bvc3RlbnNwZXJyZTtEaXZlcnNlIEFkcmVzc251bW1lcjtHZXNjaORmdHNwYXJ0bmVyYmFuaztTYWNodmVyaGFsdDtaaW5zc3BlcnJlO0JlbGVnbGluaztCZWxlZ2luZm8gLSBBcnQgMTtCZWxlZ2luZm8gLSBJbmhhbHQgMTtCZWxlZ2luZm8gLSBBcnQgMjtCZWxlZ2luZm8gLSBJbmhhbHQgMjtCZWxlZ2luZm8gLSBBcnQgMztCZWxlZ2luZm8gLSBJbmhhbHQgMztCZWxlZ2luZm8gLSBBcnQgNDtCZWxlZ2luZm8gLSBJbmhhbHQgNDtCZWxlZ2luZm8gLSBBcnQgNTtCZWxlZ2luZm8gLSBJbmhhbHQgNTtCZWxlZ2luZm8gLSBBcnQgNjtCZWxlZ2luZm8gLSBJbmhhbHQgNjtCZWxlZ2luZm8gLSBBcnQgNztCZWxlZ2luZm8gLSBJbmhhbHQgNztCZWxlZ2luZm8gLSBBcnQgODtCZWxlZ2luZm8gLSBJbmhhbHQgODtLT1NUMSAtIEtvc3RlbnN0ZWxsZTtLT1NUMiAtIEtvc3RlbnN0ZWxsZTtLb3N0LU1lbmdlO0VVLUxhbmQgdS4gVVN0SUQgKEJlc3RpbW11bmcpO0VVLVN0ZXVlcnNhdHogKEJlc3RpbW11bmcpO0Fidy4gVmVyc3RldWVydW5nc2FydDtTYWNodmVyaGFsdCBMK0w7RnVua3Rpb25zZXJn5G56dW5nIEwrTDtCVSA0OSBIYXVwdGZ1bmt0aW9uc3R5cDtCVSA0OSBIYXVwdGZ1bmt0aW9uc251bW1lcjtCVSA0OSBGdW5rdGlvbnNlcmfkbnp1bmc7WnVzYXR6aW5mb3JtYXRpb24gLSBBcnQgMTtadXNhdHppbmZvcm1hdGlvbi0gSW5oYWx0IDE7WnVzYXR6aW5mb3JtYXRpb24gLSBBcnQgMjtadXNhdHppbmZvcm1hdGlvbi0gSW5oYWx0IDI7WnVzYXR6aW5mb3JtYXRpb24gLSBBcnQgMztadXNhdHppbmZvcm1hdGlvbi0gSW5oYWx0IDM7WnVzYXR6aW5mb3JtYXRpb24gLSBBcnQgNDtadXNhdHppbmZvcm1hdGlvbi0gSW5oYWx0IDQ7WnVzYXR6aW5mb3JtYXRpb24gLSBBcnQgNTtadXNhdHppbmZvcm1hdGlvbi0gSW5oYWx0IDU7WnVzYXR6aW5mb3JtYXRpb24gLSBBcnQgNjtadXNhdHppbmZvcm1hdGlvbi0gSW5oYWx0IDY7WnVzYXR6aW5mb3JtYXRpb24gLSBBcnQgNztadXNhdHppbmZvcm1hdGlvbi0gSW5oYWx0IDc7WnVzYXR6aW5mb3JtYXRpb24gLSBBcnQgODtadXNhdHppbmZvcm1hdGlvbi0gSW5oYWx0IDg7WnVzYXR6aW5mb3JtYXRpb24gLSBBcnQgOTtadXNhdHppbmZvcm1hdGlvbi0gSW5oYWx0IDk7WnVzYXR6aW5mb3JtYXRpb24gLSBBcnQgMTA7WnVzYXR6aW5mb3JtYXRpb24tIEluaGFsdCAxMDtadXNhdHppbmZvcm1hdGlvbiAtIEFydCAxMTtadXNhdHppbmZvcm1hdGlvbi0gSW5oYWx0IDExO1p1c2F0emluZm9ybWF0aW9uIC0gQXJ0IDEyO1p1c2F0emluZm9ybWF0aW9uLSBJbmhhbHQgMTI7WnVzYXR6aW5mb3JtYXRpb24gLSBBcnQgMTM7WnVzYXR6aW5mb3JtYXRpb24tIEluaGFsdCAxMztadXNhdHppbmZvcm1hdGlvbiAtIEFydCAxNDtadXNhdHppbmZvcm1hdGlvbi0gSW5oYWx0IDE0O1p1c2F0emluZm9ybWF0aW9uIC0gQXJ0IDE1O1p1c2F0emluZm9ybWF0aW9uLSBJbmhhbHQgMTU7WnVzYXR6aW5mb3JtYXRpb24gLSBBcnQgMTY7WnVzYXR6aW5mb3JtYXRpb24tIEluaGFsdCAxNjtadXNhdHppbmZvcm1hdGlvbiAtIEFydCAxNztadXNhdHppbmZvcm1hdGlvbi0gSW5oYWx0IDE3O1p1c2F0emluZm9ybWF0aW9uIC0gQXJ0IDE4O1p1c2F0emluZm9ybWF0aW9uLSBJbmhhbHQgMTg7WnVzYXR6aW5mb3JtYXRpb24gLSBBcnQgMTk7WnVzYXR6aW5mb3JtYXRpb24tIEluaGFsdCAxOTtadXNhdHppbmZvcm1hdGlvbiAtIEFydCAyMDtadXNhdHppbmZvcm1hdGlvbi0gSW5oYWx0IDIwO1N0/GNrO0dld2ljaHQ7WmFobHdlaXNlO0ZvcmRlcnVuZ3NhcnQ7VmVyYW5sYWd1bmdzamFocjtadWdlb3JkbmV0ZSBG5GxsaWdrZWl0O1Nrb250b3R5cDtBdWZ0cmFnc251bW1lcjtCdWNodW5nc3R5cDtVU3QtU2NobPxzc2VsIChBbnphaGx1bmdlbik7RVUtTGFuZCAoQW56YWhsdW5nZW4pO1NhY2h2ZXJoYWx0IEwrTCAoQW56YWhsdW5nZW4pO0VVLVN0ZXVlcnNhdHogKEFuemFobHVuZ2VuKTtFcmz2c2tvbnRvIChBbnphaGx1bmdlbik7SGVya3VuZnQtS3o7QnVjaHVuZ3MgR1VJRDtLT1NULURhdHVtO1NFUEEtTWFuZGF0c3JlZmVyZW56O1Nrb250b3NwZXJyZTtHZXNlbGxzY2hhZnRlcm5hbWU7QmV0ZWlsaWd0ZW5udW1tZXI7SWRlbnRpZmlrYXRpb25zbnVtbWVyO1plaWNobmVybnVtbWVyO1Bvc3RlbnNwZXJyZSBiaXM7QmV6ZWljaG51bmcgU29CaWwtU2FjaHZlcmhhbHQ7S2VubnplaWNoZW4gU29CaWwtQnVjaHVuZztGZXN0c2NocmVpYnVuZztMZWlzdHVuZ3NkYXR1bTtEYXR1bSBadW9yZC4gU3RldWVycGVyaW9kZTtG5GxsaWdrZWl0O0dlbmVyYWx1bWtlaHIgKEdVKTtTdGV1ZXJzYXR6O0xhbmQ7QWJyZWNobnVuZ3NyZWZlcmVuejtCVlYtUG9zaXRpb247RVUtTGFuZCB1LiBVU3RJRCAoVXJzcHJ1bmcpO0VVLVN0ZXVlcnNhdHogKFVyc3BydW5nKTtBYncuIFNrb250b2tvbnRvDQoxMTkwLDAwOyJTIjsiRVVSIjs7Ozs0OTgwOzcwMDAwOyI5IjswMTEyOyJSRS0yMDI2LTEwNDIiOyIxNTEyMjYiOzsiTVVTVEVSIC0gbnVyIHp1ciBBbnNpY2h0IC0gbmljaHQgYnVjaGVuIjs7Ozs7OyJCRURJICIiZDMyYjEyMzgtOWYxMC00MWNiLTgxYzAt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"</script>
+</body>
+</html>

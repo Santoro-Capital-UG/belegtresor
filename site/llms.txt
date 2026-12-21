@@ -6,6 +6,7 @@
 
 - [XML aus ZUGFeRD speichern](https://belegtresor.com/zugferd-xml-aus-pdf-extrahieren) liefert den lesbaren Rechnungsanhang ohne Upload. Bei mehreren möglichen Rechnungs-XMLs bleibt der DATEV-Export gesperrt.
 
+- [DATEV-Beleglink prüfen](https://belegtresor.com/datev-beleglink-pruefen) vergleicht BEDI-IDs in einer EXTF-700-CSV mit document.xml und bei einem ZIP auch die referenzierten Dateinamen. Inhalte, Kontierung und ein tatsächlicher DATEV-Import bleiben ungeprüft.
 - [Drei synthetische Belege](https://belegtresor.com/?demo=1) zeigen einen plausiblen Fall, eine Abweichung zwischen PDF und XML sowie eine fehlerhafte XRechnung.
 - Der Ausdruck „ZUGFeRD-Trojaner“ bezeichnet hier mögliche Differenzen zwischen auslesbarem PDF-Text und eingebettetem XML. Ein abweichender Betrag allein beweist keine Manipulation. Es gibt keine OCR oder vollständige Schadsoftwareprüfung.
 - BR-DE-15 betrifft die Käuferreferenz BT-10. BR-CO-15 vergleicht den Bruttobetrag BT-112 mit der Summe aus BT-109 und BT-110. Der offene Betrag BT-115 berücksichtigt zusätzlich Anzahlungen und Rundung. BelegTresor prüft ausgewählte Regeln.

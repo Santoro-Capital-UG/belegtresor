@@ -4,6 +4,14 @@ ZUGFeRD, Factur-X und XRechnung im Browser lesen, prüfen und für die Buchhaltu
 
 **[Drei Beispielrechnungen prüfen](https://belegtresor.com/?demo=1&utm_source=github_bt&utm_medium=readme)** · [Musterpaket herunterladen](site/samples/belegtresor-muster.zip) · [Quellcode der Prüfungen](site/core.js)
 
+## Buchung vorhanden, Beleg fehlt?
+
+[**Beleglink im Browser prüfen**](https://belegtresor.com/datev-beleglink-pruefen?utm_source=beleglink_readme&utm_medium=referral&utm_campaign=winter_2026_12) · [18 Sekunden mit zwei Musterfällen](https://belegtresor.com/assets/beleglink.mp4)
+
+Wählen Sie **Fehlende ID**. In Zeile 3 verweist die Buchung auf eine ID, die im XML fehlt. Wechseln Sie zu **Passender Link**, um den Dateinamen der zugeordneten Rechnung zu sehen.
+
+Mit eigenen Daten funktioniert der Vergleich für einen EXTF-700-Buchungsstapel in Version 13 und eine `document.xml` in Version 6.0. Nur bei einem ZIP lässt sich zusätzlich prüfen, ob der angegebene Name im Paket vorkommt. Der Vergleich prüft weder Beleginhalt noch Kontierung oder die Übernahme in DATEV.
+
 ## Was die Beispiele zeigen
 
 1. Bei der ersten Rechnung stimmen der auslesbare PDF-Text und die geprüften XML-Angaben überein. Sie erscheint in der Buchungsvorschau.
