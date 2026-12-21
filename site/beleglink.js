@@ -79,6 +79,9 @@ for(const event of ['dragenter','dragover','dragleave','drop'])window.addEventLi
 $('clear').addEventListener('click',()=>{current++;reset();input.focus()});
 window.addEventListener('pagehide',()=>{current++;reset()});
 if(location.hostname==='belegtresor.com'){
+  const sampleLink=document.querySelector('a[download][href$="belegtresor-muster.zip"]');
+  sampleLink.href='./samples/belegtresor-muster.zip?download=1';
+  sampleLink.removeAttribute('download');
   document.querySelector('[data-offer="belegtresor-pro"]').href='/go/belegtresor-pro?from=beleglink';
 }
 reset();
