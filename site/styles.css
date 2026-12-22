@@ -4974,3 +4974,45 @@ body.has-files:not(.reveal-landing-sections) .landing-below-fold {
   .settlement dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 350px) { .settlement dl { grid-template-columns: 1fr; } }
+
+/* Export preview follows the current local selection, including mixed-year batches. */
+#proDialog { max-height: min(94dvh, 930px); overscroll-behavior: contain; }
+#proDialog .dialog-body { padding: 18px 20px; }
+#proDialog .dialog-head { padding-block: 12px; }
+#proDialog .dialog-foot { flex-wrap: wrap; }
+#proDialog .btn { white-space: normal; overflow-wrap: anywhere; }
+#proDialog .pro-list { line-height: 1.45; margin: 4px 0 8px; }
+#proDialog .activation-box { margin-top: 12px; }
+#proDialog .activation-steps li { margin-bottom: 3px; }
+#proDialog .pro-feature-title { font-size: .96rem; line-height: 1.45; cursor: pointer; font-weight: 650; color: var(--text); margin: 0; }
+#proDialog .pro-feature-title:hover { text-decoration: underline; }
+#proDialog #proFeatures:not([open]) .pro-feature-title { padding-block: 4px; }
+#proDialog .pro-feature-note, #proDialog .pro-total {
+  color: var(--text-muted);
+  font-size: .84rem;
+  line-height: 1.45;
+  margin: 5px 0 0;
+}
+#proDialog #licenseKeyInput { max-height: 86px; }
+#batchOffer {
+  margin-bottom: 14px;
+  padding: 14px;
+  color: var(--text);
+  background: var(--brand-soft);
+  border: 1px solid var(--brand-border);
+  border-radius: 12px;
+}
+#batchOffer h3 { font: 650 1.03rem/1.26 var(--font-sans); color: var(--brand); margin: 0; }
+#batchOffer p { font-size: .91rem; margin: 5px 0 0; line-height: 1.42; }
+#batchOfferCount { font-weight: 630; font-variant-numeric: tabular-nums; }
+#batchOffer #batchOfferCaution { font-size: .86rem; }
+#batchOffer .btn { margin-top: 10px; }
+#proPurchase { border-top: 1px solid var(--border); margin: 8px 0; padding-top: 10px; }
+#proPurchase p:first-child { margin: 0 0 9px; font-size: .9rem; line-height: 1.42; }
+@media (max-width: 580px) {
+  #proDialog { width: calc(100% - 18px); max-height: 95dvh; }
+  #proDialog .dialog-body, #proDialog .dialog-head, #proDialog .dialog-foot { padding: 12px; }
+  #proDialog .dialog-foot { gap: 7px; }
+  #proDialog .dialog-foot .btn { font-size: .85rem; padding-inline: 10px; }
+  #batchOffer { padding: 11px; }
+}

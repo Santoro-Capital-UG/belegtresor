@@ -4,6 +4,8 @@
 
 ## Umfang und Grenzen
 
+- [Eigenen Stapel prüfen](https://belegtresor.com/#dropzone) zeigt vor dem Kauf die Zahl der enthaltenen Belege und Buchungszeilen. Der Ausdruck eines Prüfberichts ist kostenlos. Pro schaltet den CSV- und ZIP-Export für 12 Monate ab erster Aktivierung frei.
+
 - [XML aus ZUGFeRD speichern](https://belegtresor.com/zugferd-xml-aus-pdf-extrahieren) liefert den lesbaren Rechnungsanhang ohne Upload. Bei mehreren möglichen Rechnungs-XMLs bleibt der DATEV-Export gesperrt.
 
 - [DATEV-Beleglink prüfen](https://belegtresor.com/datev-beleglink-pruefen) vergleicht BEDI-IDs in einer EXTF-700-CSV mit document.xml und bei einem ZIP auch die referenzierten Dateinamen. Inhalte, Kontierung und ein tatsächlicher DATEV-Import bleiben ungeprüft.

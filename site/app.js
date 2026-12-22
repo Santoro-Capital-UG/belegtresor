@@ -145,46 +145,106 @@ function wireLightDismissDialog(dialog) {
 // License Management (Offline WebCrypto Ed25519)
 // ============================================================================
 
-async function restoreSavedLicense() {
-  try {
-    const saved = localStorage.getItem(LICENSE_STORAGE_KEY);
-    if (saved) {
-      const res = await verifyLicenseKey(saved);
-      if (res.valid) {
-        state.license = { pro: true, key: saved, payload: res.payload };
-      }
-    }
-  } catch {
-    // Ignore storage errors
-  }
+// The labels and checkout show the same selection as the actual exports.
+// Leave all filenames, amounts and document identifiers inside the browser.
+let licenseRevision = 0;
+let fromExport = false;
+function emptyLicense() {
+  return { pro: false, key: '', payload: null };
+}
+
+async function restoreSavedLicense(anotherTab = false) {
+  let saved;
+  try { saved = localStorage.getItem(LICENSE_STORAGE_KEY); }
+  catch { if (!anotherTab) updateLicenseUI(); return; }
+  const revision = ++licenseRevision;
+  const result = saved ? await verifyLicenseKey(saved).catch(() => null) : null;
+  if (revision !== licenseRevision) return;
+  state.license = result?.valid ? { pro: true, key: saved, payload: result.payload } : emptyLicense();
   updateLicenseUI();
+  if (!anotherTab) return;
+  document.getElementById('licenseKeyInput').value = '';
+  document.getElementById('licenseFeedback').className = 'status-msg hidden';
+  if (!state.busy && state.items.length) renderDatevSection();
+  if (state.license.pro && document.getElementById('proDialog').open) {
+    document.getElementById('proDialog').close();
+  }
+}
+
+function updateBatchOffer() {
+  const byId = id => document.getElementById(id);
+  const own = state.items.length > 0 && !state.hasSamples;
+  const active = state.license.pro;
+  const pending = state.busy;
+  const link = byId('buyLicenseLink');
+  const box = byId('batchOffer');
+  const message = byId('batchOfferCaution');
+  const demo = !pending && state.hasSamples;
+  const hasSelection = !pending && state.items.length > 0;
+  let direct = false;
+  let blocked = pending;
+  box.hidden = active || (!pending && !hasSelection);
+  for (const id of ['proActivation','proKeyField','verifyLicenseBtn']) byId(id).hidden = active;
+  byId('usePrivateBatch').hidden = !demo;
+  byId('reviewBatch').hidden = true;
+  byId('batchOfferTitle').textContent = pending ? 'Prüfung läuft' : '';
+  byId('batchOfferCount').textContent = pending ? 'Bitte warten Sie, bis alle Belege eingelesen sind.' : '';
+  message.textContent = '';
+  if (!box.hidden && hasSelection) {
+    const extf = generateDatevExtf(state.items, state.datevOptions);
+    const total = state.items.length;
+    const count = planDatevBatch(state.items, state.datevOptions).exportable.length;
+    const held = total - count;
+    const rows = extf.rowCount === 1 ? '1 Buchungszeile' : extf.rowCount + ' Buchungszeilen';
+    const title = demo ? 'Musterbelege' : 'Ihr Stapel';
+    byId('batchOfferTitle').textContent = title + (extf.year ? ' · ' + extf.year : '');
+    byId('batchOfferCount').textContent = (total === 1 ? (count ? '1 Beleg' : 'Kein Beleg') : count + ' von ' + total + ' Belegen') + ' im Export · ' + rows + ' · SKR' + state.datevOptions.skr;
+    const hints = [];
+    if (demo) {
+      hints.push('Das kostenlose Musterpaket enthält Beispieldaten. Prüfen Sie Ihre eigenen Belege vor dem Kauf.');
+    } else if (!count || !extf.rowCount) {
+      blocked = true;
+      hints.push(extf.skippedPeriodCount ? 'Wählen Sie zuerst ein Kalenderjahr.' :
+        'Für diese Auswahl gibt es keine Buchungszeile. Pro ändert die Ausschlussgründe nicht.');
+    } else {
+      if (held) hints.push(held === 1 ? 'Ein Beleg bleibt außerhalb dieser Auswahl.' :
+        held + ' Belege bleiben außerhalb dieser Auswahl.');
+      if (state.datevOptions.includeUnsafe) {
+        hints.push('Sie haben Abweichungen zwischen PDF und XML zugelassen. Prüfen Sie die Werte vor dem Export.');
+      }
+      direct = fromExport && !state.datevOptions.includeUnsafe;
+    }
+    byId('reviewBatch').hidden = !own || !(blocked || state.datevOptions.includeUnsafe);
+    message.textContent = hints.join(' ');
+  }
+  message.hidden = !message.textContent;
+  byId('proFeatures').hidden = active || blocked;
+  byId('proFeatures').open = !own || !fromExport;
+  byId('proPurchase').hidden = active || blocked || (demo && fromExport);
+  const live = location.hostname === 'belegtresor.com';
+  link.href = live ? '/go/belegtresor-pro' + (direct ? '?from=stapel' : '') :
+    GUMROAD_CHECKOUT_URL + (direct ? '?wanted=true' : '');
+  link.textContent = direct ? 'CSV und ZIP für 24 € freischalten' : 'Für 24 € bei Gumroad kaufen';
 }
 
 function updateLicenseUI() {
+  const active = state.license.pro;
   const pill = document.getElementById('licenseStatusBtn');
   const proBanner = document.getElementById('proActiveBanner');
-  const removeBtn = document.getElementById('removeLicenseBtn');
-  const exportHint = document.getElementById('exportGateHint');
-
-  if (state.license.pro) {
-    pill.className = 'btn btn-ok btn-sm btn-license';
-    pill.textContent = '✓ Pro aktiv';
-    proBanner.classList.remove('hidden');
-    proBanner.innerHTML =
-      `Aktivierte Offline-Lizenz: <strong>${esc(state.license.payload?.edition || 'BelegTresor Pro')}</strong> ` +
-      `(ID: <span class="mono">${esc(state.license.payload?.licenseId || '—')}</span>, gültig bis ${esc(state.license.payload?.exp || 'unbegrenzt')}).`;
-    removeBtn.classList.remove('hidden');
-    exportHint.textContent =
-      'Pro aktiv: Unbegrenzter Monatsstapel, voller EXTF-700-CSV- & Belegpaket-ZIP-Download freigeschaltet.';
-  } else {
-    pill.className = 'btn btn-sm btn-license';
-    pill.textContent = 'Pro · 24 €/Jahr';
-    proBanner.classList.add('hidden');
-    removeBtn.classList.add('hidden');
-    exportHint.textContent =
-      'Kostenlos: Einzelprüfung, Sichtbild-vs.-XML-Abgleich, Prüfbericht & 3-Zeilen DATEV-Kontierung. Voller CSV- & ZIP-Export mit Pro (24 € / Jahr).';
-  }
+  pill.className = 'btn btn-sm btn-license' + (active ? ' btn-ok' : '');
+  pill.textContent = active ? '✓ Pro aktiv' : 'Pro · 24 €/Jahr';
+  proBanner.classList.toggle('hidden', !active);
+  proBanner.textContent = active ? 'Pro ist aktiv.' +
+    (state.license.payload?.exp ? ' Gültig bis ' + state.license.payload.exp + '.' : '') : '';
+  document.getElementById('removeLicenseBtn').classList.toggle('hidden', !active);
+  document.getElementById('exportGateHint').textContent = active ?
+    'Pro ist aktiv. Sie können die CSV oder das ZIP mit CSV, Zuordnung und Originalbelegen speichern.' :
+    'Prüfbericht und Vorschau sind kostenlos. CSV und ZIP kosten einmalig 24 € zzgl. MwSt. für 12 Monate ab erster Aktivierung.';
+  document.getElementById('csvAction').textContent = active ? 'EXTF_Buchungsstapel.csv' : 'CSV-Export prüfen · Pro';
+  document.getElementById('packageAction').textContent = active ? 'DATEV_Belegpaket.zip (document.xml v6)' : 'Belegpaket prüfen · Pro';
+  updateBatchOffer();
 }
+
 
 // ============================================================================
 // File Ingestion & Samples
@@ -285,6 +345,7 @@ async function handleFileList(fileList) {
     renderAll();
   } finally {
     state.busy = false;
+    if (document.getElementById('proDialog').open) updateBatchOffer();
   }
 }
 
@@ -321,6 +382,7 @@ async function loadAllSamples({ compactDemo = false, scroll = true, exampleId = 
     if (scroll && !compactDemo) document.getElementById('resultsAnchor')?.scrollIntoView({ block: 'start' });
   } finally {
     state.busy = false;
+    if (document.getElementById('proDialog').open) updateBatchOffer();
   }
 }
 
@@ -1646,12 +1708,24 @@ async function init() {
   const proDialog = document.getElementById('proDialog');
   wireLightDismissDialog(proDialog);
 
-  const buyLink = document.getElementById('buyLicenseLink');
-  if (buyLink) {
-    buyLink.href = location.hostname === 'belegtresor.com' ? '/go/belegtresor-pro' : GUMROAD_CHECKOUT_URL;
-  }
-
   const fileInput = document.getElementById('fileInput');
+  document.getElementById('usePrivateBatch').addEventListener('click', () => {
+    proDialog.close();
+    fileInput.click();
+  });
+  document.getElementById('reviewBatch').addEventListener('click', () => {
+    proDialog.close();
+    const chooseYear = document.getElementById('optCalendarYear');
+    const target = chooseYear.offsetWidth && !chooseYear.value ? chooseYear : document.getElementById('datevStats');
+    if (target !== chooseYear) target.tabIndex = -1;
+    target.focus({preventScroll: true});
+    target.scrollIntoView({block:'center'});
+  });
+  window.addEventListener('storage', event => {
+    if (event.key !== LICENSE_STORAGE_KEY && event.key !== null) return;
+    try { if (event.storageArea !== localStorage) return; } catch { return; }
+    void restoreSavedLicense(true);
+  });
   const dropzone = document.getElementById('dropzone');
 
   dropzone.addEventListener('click', () => fileInput.click());
@@ -1751,30 +1825,40 @@ async function init() {
 
   // Export Buttons (Pro-gated with instant Ed25519 unlock dialog)
   document.getElementById('downloadExtfBtn').addEventListener('click', () => {
-    if (!state.license.pro) {
-      proDialog.showModal();
-      return;
-    }
+    if (!canDownload()) return;
     const extf = generateDatevExtf(state.items, state.datevOptions);
     if (extf.rowCount === 0) return;
     triggerBlobDownload(extf.csvBytes, state.hasSamples ? 'MUSTER_EXTF_Buchungsstapel.csv' : 'EXTF_Buchungsstapel.csv', 'text/csv;charset=windows-1252');
   });
 
   document.getElementById('downloadZipBtn').addEventListener('click', () => {
-    if (!state.license.pro) {
-      proDialog.showModal();
-      return;
-    }
+    if (!canDownload()) return;
     const pkg = buildDatevBelegpaketZip(state.items, state.rawFiles, state.datevOptions);
     if (pkg.extf.rowCount === 0) return;
     triggerBlobDownload(pkg.zipBytes, state.hasSamples ? 'MUSTER_DATEV_Belegpaket.zip' : 'DATEV_Belegpaket.zip', 'application/zip');
   });
 
   // License Dialog Controls
-  const openProDialog = () => {
+  function canDownload() {
+    if (state.busy) return false;
+    const end = state.license.payload?.exp;
+    if (end && Date.parse(end + 'T23:59:59Z') < Date.now()) {
+      state.license = emptyLicense();
+      updateLicenseUI();
+      renderDatevSection();
+    }
+    if (state.license.pro) return true;
+    openProDialog(true);
+    return false;
+  }
+
+  function openProDialog(exportRequested = false) {
+    fromExport = exportRequested === true;
     document.getElementById('licenseFeedback').className = 'status-msg hidden';
+    updateBatchOffer();
     proDialog.showModal();
-  };
+    proDialog.scrollTop = 0;
+  }
 
   document.getElementById('licenseStatusBtn').addEventListener('click', openProDialog);
   document.getElementById('openPricingProBtn')?.addEventListener('click', openProDialog);
@@ -1782,9 +1866,12 @@ async function init() {
   document.getElementById('verifyLicenseBtn').addEventListener('click', async () => {
     const input = document.getElementById('licenseKeyInput');
     const feedback = document.getElementById('licenseFeedback');
-    const res = await verifyLicenseKey(input.value);
+    const candidate = input.value.trim();
+    const revision = ++licenseRevision;
+    const res = await verifyLicenseKey(candidate);
+    if (revision !== licenseRevision || input.value.trim() !== candidate) return;
     if (res.valid) {
-      state.license = { pro: true, key: input.value.trim(), payload: res.payload };
+      state.license = { pro: true, key: candidate, payload: res.payload };
       try {
         localStorage.setItem(LICENSE_STORAGE_KEY, state.license.key);
       } catch {
@@ -1794,7 +1881,8 @@ async function init() {
       feedback.textContent = 'BelegTresor Pro ist auf diesem Gerät freigeschaltet.';
       input.value = '';
       updateLicenseUI();
-      renderDatevSection();
+      if (!state.busy && state.items.length) renderDatevSection();
+      proDialog.scrollTop = 0;
     } else {
       feedback.className = 'status-msg error';
       feedback.textContent = `✕ ${res.reason}`;
@@ -1802,7 +1890,8 @@ async function init() {
   });
 
   document.getElementById('removeLicenseBtn').addEventListener('click', () => {
-    state.license = { pro: false, key: '', payload: null };
+    licenseRevision++;
+    state.license = emptyLicense();
     try {
       localStorage.removeItem(LICENSE_STORAGE_KEY);
     } catch {
@@ -1813,7 +1902,7 @@ async function init() {
     feedback.className = 'status-msg ok';
     feedback.textContent = 'Offline-Lizenz entfernt. Anwendung läuft wieder im Free-Modus.';
     updateLicenseUI();
-    renderDatevSection();
+    if (!state.busy && state.items.length) renderDatevSection();
   });
 
   await restoreSavedLicense();

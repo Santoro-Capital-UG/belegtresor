@@ -4,6 +4,12 @@ ZUGFeRD, Factur-X und XRechnung im Browser lesen, prüfen und für die Buchhaltu
 
 **[Drei Beispielrechnungen prüfen](https://belegtresor.com/?demo=1&utm_source=github_bt&utm_medium=readme)** · [Musterpaket herunterladen](site/samples/belegtresor-muster.zip) · [Quellcode der Prüfungen](site/core.js)
 
+## Welche Belege landen im Export?
+
+[Eigenen Stapel kostenlos prüfen](https://belegtresor.com/?utm_source=stapel_readme&utm_medium=referral&utm_campaign=stapel#dropzone). Öffnen Sie Ihre Belege, wählen Sie das Kalenderjahr und klicken Sie auf **Belegpaket prüfen**. Vor dem Kauf sehen Sie, wie viele Belege und Buchungszeilen in dieser Auswahl bleiben. Der Prüfbericht ist kostenlos. Eine Pro-Lizenz hebt keine Ausschlussgründe auf.
+
+[Pro für 24 € zzgl. MwSt.](https://santorocapital.gumroad.com/l/belegtresor-pro) schaltet die CSV und das ZIP mit Originalbelegen und Zuordnung für zwölf Monate ab erster Aktivierung frei. Lassen Sie den Tab mit den Belegen offen. Prüfen Sie vor dem Import Konten und Einstellungen mit Ihrer Buchhaltung.
+
 ## Buchung vorhanden, Beleg fehlt?
 
 [**Beleglink im Browser prüfen**](https://belegtresor.com/datev-beleglink-pruefen?utm_source=beleglink_readme&utm_medium=referral&utm_campaign=winter_2026_12) · [18 Sekunden mit zwei Musterfällen](https://belegtresor.com/assets/beleglink.mp4)

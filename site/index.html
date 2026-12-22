@@ -86,7 +86,7 @@
           "name": "Kann ich den Export vor dem Kauf sehen?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Ja. Das kostenlose Muster enthält eine synthetische Rechnung, eine CSV-Datei mit einer Buchung und die Zuordnung in document.xml. Prüfen Sie die Kontierung jedes Stapels vor dem Import."
+            "text": "Ja. Für Ihre eigenen Belege sehen Sie die Zahl der enthaltenen Belege und Buchungszeilen sowie bis zu drei Zeilen der CSV. Den Prüfbericht können Sie kostenlos drucken. Das Musterpaket zeigt eine Buchung mit ihrer Zuordnung in document.xml. Prüfen Sie Kontierung und Einstellungen vor dem Import."
           }
         },
         {
@@ -391,11 +391,11 @@
             <div class="export-actions">
               <button type="button" id="downloadExtfBtn" class="btn btn-primary">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                EXTF_Buchungsstapel.csv
+                <span id="csvAction">CSV-Export prüfen · Pro</span>
               </button>
               <button type="button" id="downloadZipBtn" class="btn btn-primary">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
-                DATEV_Belegpaket.zip (document.xml v6)
+                <span id="packageAction">Belegpaket prüfen · Pro</span>
               </button>
             </div>
           </div>
@@ -450,7 +450,8 @@
                 <li>Unbegrenzte Einzelbelege prüfen</li>
                 <li>PDF und XML vergleichen, XML-Anhang speichern</li>
                 <li>Ausgewählte Rechnungsregeln und IBAN-Prüfung</li>
-                <li>3-Zeilen DATEV-Kontierungsvorschau</li>
+                <li>Bis zu drei Buchungszeilen in der Vorschau</li>
+                <li>Prüfbericht mit SHA-256-Prüfsumme drucken</li>
               </ul>
             </div>
             <div class="plan-foot">
@@ -468,10 +469,9 @@
                 <span class="plan-term">/ Jahr (zzgl. MwSt.)</span>
               </div>
               <ul class="plan-list">
-                <li>Mehrere Belege für den Export zusammenstellen</li>
+                <li>Kontierung für alle enthaltenen Buchungszeilen bearbeiten</li>
                 <li>EXTF-700-Export für EUR-Standardfälle mit 7 oder 19 %</li>
                 <li>Komplettes Belegpaket-ZIP (<span class="mono">document.xml</span> v6)</li>
-                <li>Druckbarer Prüfbericht mit SHA-256-Prüfsumme</li>
               </ul>
             </div>
             <div class="plan-foot">
@@ -479,7 +479,7 @@
                 Pro ansehen · 24&nbsp;€ für 12 Monate
               </button>
               <p class="plan-caption">
-                Einmalzahlung für 12 Monate · Keine automatische Verlängerung
+                12 Monate ab erster Aktivierung · Keine automatische Verlängerung
               </p>
             </div>
           </div>
@@ -490,7 +490,7 @@
         <h2 id="questionsTitle">Fragen zu Prüfung und Export</h2>
         <details><summary>Was bedeutet eine Abweichung zwischen PDF und XML?</summary><div class="guide-faq-answer"><p>Eine ZUGFeRD-Rechnung kann im sichtbaren Text andere Werte zeigen als im eingebetteten XML. Vergleichen Sie Betrag und IBAN und klären Sie die Abweichung mit dem Absender. Auch Anzahlungen oder schwer lesbarer PDF-Text können einen Hinweis auslösen.</p></div></details>
         <details><summary>Was bedeuten BR-DE-15 und BR-CO-15?</summary><div class="guide-faq-answer"><p>BR-DE-15 verlangt in einer XRechnung die Käuferreferenz (BT-10). BR-CO-15 prüft, ob der Bruttobetrag (BT-112) dem Nettobetrag (BT-109) plus Umsatzsteuer (BT-110) entspricht. Für die vollständige Prüfung benötigen Sie einen XRechnungsvalidator.</p></div></details>
-        <details><summary>Kann ich den Export vor dem Kauf sehen?</summary><div class="guide-faq-answer"><p>Ja. Das kostenlose Muster enthält eine synthetische Rechnung, eine CSV-Datei mit einer Buchung und die Zuordnung in document.xml. Prüfen Sie die Kontierung jedes Stapels vor dem Import.</p></div></details>
+        <details><summary>Kann ich den Export vor dem Kauf sehen?</summary><div class="guide-faq-answer"><p>Ja. Für Ihre eigenen Belege sehen Sie die Zahl der enthaltenen Belege und Buchungszeilen sowie bis zu drei Zeilen der CSV. Den Prüfbericht können Sie kostenlos drucken. Das Musterpaket zeigt eine Buchung mit ihrer Zuordnung in document.xml. Prüfen Sie Kontierung und Einstellungen vor dem Import.</p></div></details>
         <details><summary>Wo bleiben meine Rechnungen?</summary><div class="guide-faq-answer"><p>Beim Prüfen und Exportieren verarbeitet BelegTresor die Dateien im Browser. Die Website erhält dabei keine Rechnungsinhalte. Der Abruf der Website sowie Kauf und Aktivierung benötigen eine Internetverbindung.</p></div></details>
         <p><a href="./xrechnung-datev-extf-700.html">Das DATEV-Muster und seine drei Dateien ansehen</a> · <a href="./datev-beleglink-pruefen.html" target="_blank" rel="noopener">Beleglink im ZIP prüfen</a></p>
       </section>
@@ -512,36 +512,41 @@
     <div class="dialog-body">
       <div id="proActiveBanner" class="status-msg ok hidden"></div>
 
-      <div>
-        <p style="margin:0 0 8px; font-size:0.9rem;">
-          <strong>24&nbsp;€ zzgl. MwSt. für 12 Monate</strong> · Einmalzahlung ohne automatische Verlängerung
-        </p>
-        <ul class="pro-list">
-          <li>DATEV-CSV mit 125 Spalten für EUR-Standardfälle mit 7 oder 19 %</li>
-          <li>Belegpaket mit Originalen und Beleglinks</li>
-          <li>Druckbarer Prüfbericht für Ihre Unterlagen</li>
-        </ul>
-        <a class="example-link" href="./samples/belegtresor-muster.zip" download>Musterpaket vor dem Kauf ansehen (ZIP, 8 KB)</a>
-      </div>
+      <section id="batchOffer" aria-labelledby="batchOfferTitle" hidden>
+        <h3 id="batchOfferTitle"></h3>
+        <p id="batchOfferCount"></p>
+        <p id="batchOfferCaution" hidden></p>
+        <button id="usePrivateBatch" class="btn btn-primary w-100" type="button" hidden>Eigene Belege prüfen</button>
+        <button id="reviewBatch" class="btn w-100" type="button" hidden>Zurück zum Stapel</button>
+      </section>
 
-      <div style="margin: 14px 0; text-align: center;">
+      <details id="proFeatures" open>
+        <summary class="pro-feature-title">CSV und Belegpaket mit Pro</summary>
+        <ul class="pro-list">
+          <li>EXTF-700-CSV mit 125 Spalten für EUR-Standardfälle mit 7 oder 19 %</li>
+          <li>ZIP mit CSV, Zuordnung und den zugehörigen Originalen</li>
+        </ul>
+        <p class="pro-feature-note">Den Prüfbericht können Sie kostenlos drucken. Prüfen Sie vor dem Import die Kontierung und die Einstellungen Ihrer Buchhaltung.</p>
+        <a class="example-link" href="./samples/belegtresor-muster.zip" download>Kostenloses Musterpaket ansehen (ZIP, 8 KB)</a>
+      </details>
+
+      <div id="proPurchase">
+        <p>24&nbsp;€ zzgl. MwSt. einmalig für 12 Monate ab erster Aktivierung. Keine automatische Verlängerung.</p>
         <a id="buyLicenseLink" href="https://santorocapital.gumroad.com/l/belegtresor-pro" target="_blank" rel="noopener noreferrer" class="btn btn-primary w-100" style="padding:10px 16px;">
           Für 24&nbsp;€ bei Gumroad kaufen
         </a>
-        <div style="font-size:0.76rem; color:var(--text-faint); margin-top:6px;">
-          Den Endpreis einschließlich Steuern sehen Sie bei Gumroad.
-        </div>
+        <p class="pro-total">Den Endpreis einschließlich Steuern sehen Sie bei Gumroad.</p>
       </div>
 
-      <div class="activation-box">
+      <div class="activation-box" id="proActivation">
         <div class="activation-title">Schon gekauft?</div>
         <ol class="activation-steps">
           <li><a href="https://activate.belegtresor.com/activate?product=belegtresor-pro" target="_blank" rel="noopener noreferrer">Aktivierung öffnen</a> und Bestellnummer und E-Mail-Adresse aus dem Gumroad-Beleg eingeben.</li>
-          <li>Den erzeugten Offline-Schlüssel kopieren und hier einfügen. Ihre Rechnungen bleiben lokal.</li>
+          <li>Diesen Tab offen lassen und den Offline-Schlüssel hier einfügen. Die Belege bleiben auf Ihrem Gerät.</li>
         </ol>
       </div>
 
-      <div class="field">
+      <div class="field" id="proKeyField">
         <label for="licenseKeyInput">Offline-Lizenzschlüssel einfügen (<span class="mono">BTPRO-...</span>)</label>
         <textarea id="licenseKeyInput" rows="3" class="mono" autocomplete="off" spellcheck="false" placeholder="BTPRO-…"></textarea>
       </div>
